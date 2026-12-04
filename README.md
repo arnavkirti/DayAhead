@@ -19,14 +19,15 @@ Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)*
 | LLM picks tiers, guardrails enforce the value cap and budget | working; deposit sizing fixed after test-4, 6 guardrail tests |
 | Exit, claim, spend a credit, receive a completion | working (test-4) |
 | A completion checked against its source, with a retry and an extractive fallback | working; caught an empty output and a clean retry (test-5) |
-| Sweep currency and unsold credits | working and idempotent (test-3, test-4, test-5 all swept) |
+| Sweep currency and unsold credits | working and idempotent (test-3, test-4, test-5 graduated; test-7 unsold tokens, which is not graduation-gated) |
 | `BidCapHook` anti-hoarding | live on test-5: published as `dayahead.hook`, three bids validated |
 | Governed bid through the Bloxchain account | **whole leg proven on test-5**: bid, exit, claim, spend, completion |
 | Rejection of an unapproved auction | **captured on test-6** as a mined failed tx |
 | Console: reasoning, supply sold, redemptions, governance | header, price curve and bid table only |
 | `monitor` agent | ran in test-6, bid 200 credits, redeemed a verified completion |
+| A day that does not graduate, with real bids and logged refunds | **done on test-7**: 0.01485 ETH raised against 0.03, four bids, four refund txs, 0.02395 ETH returned, unsold supply swept back |
 
-`forge build` clean, `forge test` 8/8, `npm run test:guardrails` 6/6, `npm run typecheck` clean with no unused
+`forge build` clean, `forge test` 8/8, `npm run test:guardrails` 9/9, `npm test` 35/35, `npm run typecheck` clean with no unused
 locals or parameters.
 
 A job may buy a fraction of a credit (`npm run redeem -- batch all test-5`), so an outbid bidder's dust is

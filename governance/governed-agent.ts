@@ -2,12 +2,12 @@
 //   npx tsx --env-file=.env governance/governed-agent.ts treasury          (normal run)
 //   FAKE_AUCTION=0x... npx tsx --env-file=.env governance/governed-agent.ts treasury   (the rejection demo)
 import { readFileSync } from 'node:fs';
-import { encodeAbiParameters, parseEventLogs, parseAbiParameters, type Address } from 'viem';
+import { encodeAbiParameters, formatEther, parseEther, parseEventLogs, parseAbiParameters, type Address } from 'viem';
 import { publicClient, walletFor, env, etherscan } from '../shared/config';
 import { discover } from '../shared/ens';
 import { prevTickHint, auctionAbi, q96ToEth } from '../shared/cca';
 import { readMarket } from '../agents/market';
-import { decide, type Profile } from '../agents/strategy';
+import { decide, affordableCredits, type Profile } from '../agents/strategy';
 import { initializedTicks } from '../agents/bid';
 import { settle } from '../agents/settle';
 import { redeem } from '../agents/redeem';
@@ -16,6 +16,9 @@ import { creditAbi } from '../shared/abis';
 import { weiToCredits } from '../shared/credits';
 import { logEvent, reason } from '../agents/eventlog';
 import { agentCall, account, SUBMIT_BID, SPEND } from './blox';
+
+// Kept back for the day's remaining transactions: bid, exit, claim, redeem.
+const GAS_RESERVE = parseEther('0.0025');
 
 const label = process.argv[2] ?? 'treasury';
 const profile: Profile = JSON.parse(readFileSync(`agents/profiles/${label}.json`, 'utf8'));
@@ -42,6 +45,20 @@ const targetStart = target.toLowerCase() === (day.auction as string).toLowerCase
   : (await publicClient.readContract({ address: target, abi: auctionAbi, functionName: 'startBlock' }) as bigint);
 const bidIds: bigint[] = [];
 for (const b of bids) {
+  // Same wallet cap as the plain agents: the account's balance is the constraint, the profile only a preference.
+  const spendable = (await publicClient.getBalance({ address: acct })) - GAS_RESERVE;
+  const afford = affordableCredits(b.credits, b.maxPriceQ96, spendable);
+  if (afford.credits < 1) {
+    log({ step: 'bid-skipped', day: day.name, kind: b.kind, credits: b.credits, amountWei: b.amountWei, via: 'BasicAccount',
+      reason: `cannot afford at ${q96ToEth(b.maxPriceQ96)}: spendable ${formatEther(spendable)} ETH buys 0 credits (needs ${formatEther(b.amountWei)} ETH)` });
+    continue;
+  }
+  if (afford.scaled) {
+    log({ step: 'guardrail', day: day.name, kind: b.kind, credits: afford.credits, via: 'BasicAccount',
+      note: `${b.credits} credits for ${formatEther(b.amountWei)} ETH -> ${afford.credits} (wallet cap: ${formatEther(spendable)} ETH spendable)` });
+    b.credits = afford.credits;
+    b.amountWei = afford.amountWei;
+  }
   const hint = prevTickHint(await initializedTicks(target, targetStart), b.maxPriceQ96);
   const params = encodeAbiParameters(parseAbiParameters('uint256, uint128, address, uint256, bytes'), [b.maxPriceQ96, b.amountWei, acct, hint, '0x']);
   // The market moves between the decision and the send: re-read the clearing price and skip a bid that is no

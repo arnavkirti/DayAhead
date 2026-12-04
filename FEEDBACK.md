@@ -182,3 +182,27 @@ assertInnerSuccess(receipt, { address: account() });   // the documented case, s
 post-mortem. `simulationMode: 'skip'` is supported by `executeWriteContract` but is not mentioned in the
 guard-controller docs; with it the refusal becomes a mined, explorer-visible revert, which is what a
 "rejected action onchain" requirement actually asks for.
+
+## 15. A non-graduating auction still has an unsold-token sweep, and only the currency sweep is gated
+
+The interface puts `sweepCurrency()` and `sweepUnsoldTokens()` next to each other with the same shape
+(`sweep…Block()` getters, the same recipient rule, the same one-shot revert), and the docs describe them as the
+post-auction pair. The natural reading — and what our script did — is: no graduation, no sweep.
+
+That is half true. On `test-7` (raised 0.01485 ETH against a 0.03 threshold):
+`cast call sweepCurrency()` → reverted `0xd66173a5`, while `cast call sweepUnsoldTokens()` → returned cleanly.
+Only the currency leg depends on graduating; unsold tokens are the seller's to reclaim on **any** ended auction,
+including one where every bid was refunded.
+
+The cost of guessing: the script printed "did not graduate … nothing to sweep" and exited, and the provider's
+1,000 credits stayed in the auction contract. Nothing reverted, nothing alarm-belled — the same failure shape as
+the rest of this file: a confident message standing in front of an unrun call.
+
+```bash
+# the check that should come before any "nothing to sweep" claim
+cast call "$AUCTION" "sweepUnsoldTokens()" --from "$SELLER" --rpc-url "$RPC"   # clean output = it will work
+cast call "$AUCTION" "sweepCurrency()"    --from "$SELLER" --rpc-url "$RPC"   # reverts unless it graduated
+```
+
+One line in the interface comment — "`sweepUnsoldTokens` applies to every ended auction; `sweepCurrency` requires
+graduation" — would have saved the whole detour.

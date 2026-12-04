@@ -47,6 +47,43 @@ Bidders: research `0x1f9A7E57A2EE739cE3cD27Ed579005EA705bE8fB` (630.64 credits l
 4. **Bids buy more credits than the plan asks for.** CCA bids are currency bids: monitor asked for 200 credits, deposited 0.004 ETH, and received 302.62 credits at the 1.336e-5 clearing price. `agents/strategy.ts` sizes the deposit as `credits × expectedClearing`, so the `credits` field in the log is a request, not a bound.
 5. **test-4 completed the loop but the completions are unusable.** monitor returned three invented headlines (an Optimism–Apple partnership, a zkSync "Era 2.0" launch); research refused to summarise news from its own future. The product works; the demo output does not.
 
+## Test-7: a day that does not graduate, and four refunds on the ledger
+
+Auction `0x661E6D97f0177f66F1bEf8A763CE15e69991B49B`, credit `0x45c0a150…5eee`, blocks 12,269,938–12,270,059,
+opened with `REQUIRED_RAISE=0.03` — above anything four agents can raise, on purpose. The day **did not
+graduate**: raised **0.01485 ETH** against the 0.03 threshold, 990 of 1,000 credits cleared at **1.5e-5**.
+
+Every bid took the full-refund path, and each refund is a transaction:
+
+| Agent | Deposited | Refunded | Exit tx |
+| --- | --- | --- | --- |
+| batch | 0.012000 ETH | **0.012000** | `0x2e254e2f…0a2b2d` |
+| monitor | 0.008000 ETH | **0.008000** | `0xc89fea23…18378ad` |
+| research | 0.002000 ETH | **0.002000** | `0x5dd81b10…ff67ae3` |
+| treasury | 0.001950 ETH | **0.001950** | `0x6485882b…ae0215f` |
+
+Total refunded **0.02395 ETH**; the auction then held **0 ETH and 0 credits**, and the seller's 1,000 unsold
+credits were swept back at block 12,270,080 (`0x68b172aa…e848228b`). `tokensFilled` is 0 on every exit:
+nothing was claimed because nothing graduated, which is the difference from `test-5` and `test-6`.
+
+### The seller's sweep does not depend on graduating
+
+`sweepCurrency()` reverts on this day — no currency was raised, every bidder took it back — so the sweep script
+exited early with "did not graduate … nothing to sweep". That message was false: `sweepUnsoldTokens()` is not
+graduation-gated. A `cast call` simulation succeeded while `sweepCurrency()` reverted, and the run above swept
+the full supply. The script no longer stops on a non-graduating day; it skips the currency leg and still
+recovers the tokens. Without that check the provider's 1,000 credits would have sat in the auction contract for
+good, behind our own reassurance.
+
+### `walletCapEth` is a preference; the balance is a fact
+
+`research` decided 300 credits at 6e-5 ETH — 0.018 ETH deposited — while holding 0.014999, and the send
+reverted `insufficient funds` before it left the wallet. The profile's `walletCapEth` (0.02) had been treated as
+the budget, but the wallet was funded with less. `affordableCredits()` now measures every bid against the live
+balance minus a 0.0025 ETH gas reserve and scales it down to whole credits that fit; research re-ran and bid
+100 credits instead, and the log says so (`guardrail … -> 100 (wallet cap)`). Three tests cover the pass-through,
+the scale-down and the dust case that scales to zero.
+
 ## Test-6: four of four agents, the full 121 blocks, and a mined rejection
 
 Auction `0x49e0C35b2Cd9CEAa4b9359C67Bc946763D493618`, credit `0xf47af8a8…7288`, blocks 12,269,709–12,269,830

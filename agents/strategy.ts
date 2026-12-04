@@ -52,6 +52,18 @@ export const weiForCredits = (credits: number, priceQ96: bigint) => BigInt(credi
 export const creditsForWei = (amountWei: bigint, priceQ96: bigint) => Number((amountWei * Q96) / (priceQ96 * 10n ** 18n));
 
 /**
+ * The whole credits a bid may keep given what the wallet can actually spend. `walletCapEth` is a preference in
+ * the profile; a balance is a fact. test-7's research decided 300 credits at 0.018 ETH while holding 0.014999,
+ * and the send reverted before it left the wallet, so every bid is measured here and scaled to what fits.
+ */
+export function affordableCredits(asked: number, maxPriceQ96: bigint, spendableWei: bigint) {
+  const want = weiForCredits(asked, maxPriceQ96);
+  if (want <= spendableWei) return { credits: asked, amountWei: want, scaled: false as const };
+  const credits = creditsForWei(spendableWei, maxPriceQ96);
+  return { credits, amountWei: weiForCredits(credits, maxPriceQ96), scaled: true as const };
+}
+
+/**
  * Every check between the LLM and the chain, and nothing else. Pure on purpose: no model, no network,
  * so `npm run test:guardrails` can assert each rule without a key.
  */

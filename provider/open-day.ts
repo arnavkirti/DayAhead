@@ -18,7 +18,10 @@ const FLOOR = TICK * 100n;                          // 1e-5 ETH per credit (must
 const STEPS = process.env.FAST === '1'
   ? [{ mps: 300_000, blocks: 20 }, { mps: 4_000_000, blocks: 1 }]
   : [{ mps: 50_000, blocks: 120 }, { mps: 4_000_000, blocks: 1 }];
-const REQUIRED = parseEther('0.005');               // graduation threshold: half the supply at the floor
+// Graduation threshold: half the supply at the floor by default. REQUIRED_RAISE overrides it, which is how a
+// non-graduating day is opened on purpose: set it above what the agents can raise and the day must fail to
+// graduate, so every bid takes the full-refund exit path.
+const REQUIRED = parseEther(process.env.REQUIRED_RAISE ?? '0.005');
 const LEAD_BLOCKS = 25n;                            // ~5 min on Sepolia to finish setup before bidding opens
 
 const provider = walletFor('PROVIDER_PK');

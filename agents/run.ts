@@ -1,10 +1,14 @@
 // agents/run.ts: one plain-wallet agent, end to end.  npx tsx --env-file=.env agents/run.ts research
 import { readFileSync } from 'node:fs';
+import { formatEther, parseEther } from 'viem';
 import { publicClient, walletFor, env, etherscan } from '../shared/config';
 import { discover } from '../shared/ens';
 import { readMarket } from './market';
-import { decide, type Profile } from './strategy';
+import { decide, affordableCredits, type Profile } from './strategy';
 import { q96ToEth } from '../shared/cca';
+
+// Kept back for the rest of the day's transactions: bid, exit, claim, redeem, each a few hundred thousand gas.
+const GAS_RESERVE = parseEther('0.0025');
 import { submitBid } from './bid';
 import { settle } from './settle';
 import { redeem, payFromWallet } from './redeem';
@@ -38,6 +42,10 @@ log({ step: 'decided', day: day.name, auction: day.auction, rationale: plan.rati
 
 const deployBlock = m.startBlock; // bids, new ticks and checkpoints only happen from startBlock on
 const bidIds: bigint[] = [];
+// walletCapEth is a preference in the profile; the balance is the constraint. `test-7`'s research decided a
+// 0.018 ETH bid holding 0.015, and the send reverted before it left the wallet. Every bid is now measured
+// against what is actually spendable, and scaled down to whole credits the balance can cover.
+let spendable = (await publicClient.getBalance({ address: me })) - GAS_RESERVE;
 for (const b of bids) {
   // The market moves between the decision and the send. Re-read the clearing price and skip a bid that is no
   // longer above it instead of sending a transaction that must revert (test-6's treasury hit exactly this).
@@ -47,6 +55,19 @@ for (const b of bids) {
       reason: `priced out at submit: live clearing ${q96ToEth(live.clearingQ96)} >= max ${q96ToEth(b.maxPriceQ96)}` });
     continue;
   }
+  const afford = affordableCredits(b.credits, b.maxPriceQ96, spendable);
+  if (afford.credits < 1) {
+    log({ step: 'bid-skipped', day: day.name, kind: b.kind, credits: b.credits, amountWei: b.amountWei,
+      reason: `cannot afford at ${q96ToEth(b.maxPriceQ96)}: spendable ${formatEther(spendable)} ETH buys 0 credits (needs ${formatEther(b.amountWei)} ETH)` });
+    continue;
+  }
+  if (afford.scaled) {
+    log({ step: 'guardrail', day: day.name, kind: b.kind, credits: afford.credits,
+      note: `${b.credits} credits for ${formatEther(b.amountWei)} ETH -> ${afford.credits} (wallet cap: ${formatEther(spendable)} ETH spendable)` });
+    b.credits = afford.credits;
+    b.amountWei = afford.amountWei;
+  }
+  spendable -= b.amountWei;
   try {
     const { bidId, hash } = await submitBid(wallet, day.auction, me, b.maxPriceQ96, b.amountWei, deployBlock);
     bidIds.push(bidId);

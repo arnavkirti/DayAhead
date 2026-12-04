@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseEther } from 'viem';
-import { applyGuardrails, creditsForWei, weiForCredits, type Plan, type Profile } from './strategy';
+import { applyGuardrails, affordableCredits, creditsForWei, weiForCredits, type Plan, type Profile } from './strategy';
 import type { Market } from './market';
 import { Q96, ethToQ96, roundDownToTick } from '../shared/cca';
 
@@ -81,4 +81,32 @@ test('an unknown workload is dropped with a reason', () => {
   ]));
   assert.equal(bids.length, 0);
   assert.deepEqual(dropped, ['haiku: unknown workload']);
+});
+
+test('affordableCredits: a bid above the balance is scaled to whole credits the wallet can pay for', () => {
+  // test-7: research asked for 300 credits at 6e-5 ETH (0.018 ETH) holding 0.014999.
+  const price = ethToQ96('0.00006');
+  const afford = affordableCredits(300, price, parseEther('0.014999'));
+  assert.equal(afford.scaled, true);
+  assert.equal(afford.credits, 249);                                   // floor(0.014999 / 0.00006)
+  assert.ok(afford.amountWei <= parseEther('0.014999'));               // never asks for more than it holds
+  assert.ok(afford.amountWei > parseEther('0.0149'));                  // and does not leave money on the table
+});
+
+test('affordableCredits: a bid the balance covers is passed through untouched', () => {
+  const price = ethToQ96('0.00001');
+  const afford = affordableCredits(100, price, parseEther('0.01'));
+  assert.equal(afford.scaled, false);
+  assert.equal(afford.credits, 100);
+  // the price was rounded down to a tick, so the deposit lands a wei under a clean 0.001 ETH: still exact
+  assert.equal(afford.amountWei, weiForCredits(100, price));
+  assert.ok(afford.amountWei <= parseEther('0.001'));
+});
+
+test('affordableCredits: dust that cannot buy a whole credit scales to zero, which the loop skips', () => {
+  // Fractional credits are for redemption; a bid is still a whole credit, so dust has nothing to bid with.
+  const afford = affordableCredits(10, ethToQ96('0.00006'), parseEther('0.00001'));
+  assert.equal(afford.credits, 0);
+  assert.equal(afford.scaled, true);
+  assert.equal(afford.amountWei, 0n);
 });
