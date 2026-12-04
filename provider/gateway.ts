@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { encodePacked, keccak256, parseEventLogs, type Address, type Hex } from 'viem';
 import { publicClient, env, addr } from '../shared/config';
 import { redeemerAbi } from '../shared/abis';
-import { discover } from '../shared/ens';
+import { discover, type Day } from '../shared/ens';
 import { body, extract, uncovered } from '../shared/coverage';
 import { creditsToWei, maxTokensFor, maxWordsFor, weiToCredits } from '../shared/credits';
 
@@ -17,8 +17,24 @@ type Job = { agent: Address; prompt: string; creditsWei: bigint; credit: Address
 const jobs = new Map<Hex, Job>();
 const redeemer = addr('REDEEMER');
 const ROOT = env('PROVIDER_ENS');
-let day = (await discover(publicClient, ROOT)).day; // refresh when the provider opens a new day
-setInterval(async () => { try { day = (await discover(publicClient, ROOT)).day; } catch {} }, 60_000);
+
+// A hosted gateway must not die because ENS was slow at boot: the platform restarts anything that exits, so a
+// one-off read failure becomes a crash loop. Resolution retries in the background and requests say so until it
+// lands. Locally the first read almost always succeeds, so this is the same behaviour with a safety net.
+let day: Day | undefined;
+let dayError = '';
+async function resolveDay(): Promise<boolean> {
+  try {
+    day = (await discover(publicClient, ROOT)).day;
+    dayError = '';
+    return true;
+  } catch (e) {
+    dayError = String((e as Error).message).split('\n')[0].slice(0, 200);
+    return false;
+  }
+}
+if (!(await resolveDay())) console.warn(`gateway: ${ROOT} not resolved yet · ${dayError}`);
+setInterval(() => { void resolveDay(); }, 60_000);
 
 const SUMMARY_SYSTEM = `You summarize only the text you are given. Never add a fact, name or number that is not in
 it. Reply with plain text, no preamble and no offer to help further.`;
@@ -62,11 +78,20 @@ async function complete(job: Job): Promise<Omit<Done, 'txHash'>> {
 
 const app = express();
 app.use(express.json());
+// Preflight: agents are Node processes and never send it, but a browser page calling the gateway does.
+app.use((req, res, next) => {
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    return res.sendStatus(204);
+  }
+  next();
+});
 app.use((_req, res, next) => { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', 'content-type'); next(); }); // the console calls this from the browser
 
 app.post('/v1/jobs', (req, res) => {
   const { agent, prompt, credits = 1, source } = req.body as { agent: Address; prompt: string; credits?: number | string; source?: string };
   if (!agent || !prompt) return res.status(400).json({ error: 'agent and prompt are required' });
+  if (!day) return res.status(503).json({ error: `no day resolved for ${ROOT}`, detail: dayError || 'still resolving' });
   let creditsWei: bigint;
   // A job may buy a fraction of a credit: an outbid bidder's dust is otherwise unspendable.
   try { creditsWei = creditsToWei(credits); } catch (e) { return res.status(400).json({ error: (e as Error).message }); }
@@ -103,4 +128,18 @@ app.get('/v1/agent-log', (_req, res) => {
   const lines = existsSync('agents/log.jsonl') ? readFileSync('agents/log.jsonl', 'utf8').trim().split('\n').slice(-200) : [];
   res.json(lines.filter(Boolean).map((l) => JSON.parse(l)));
 });
-app.listen(Number(process.env.PORT ?? 8787), () => console.log('gateway up'));
+// The platform's health check needs a route that answers before the day resolves: a 503 readiness probe would
+// restart a service that is merely waiting on ENS.
+app.get('/healthz', (_req, res) => res.json({ ok: true, root: ROOT, day: day?.name ?? null, resolving: !day, error: dayError || undefined }));
+
+app.get('/', (_req, res) => res.json({
+  service: 'dayahead-gateway',
+  root: ROOT,
+  redeemer,
+  day: day?.name ?? null,
+  flow: ['POST /v1/jobs {agent, prompt, credits?, source?} -> 402 {jobId, pay}', 'POST /v1/jobs/:id/complete {txHash} -> {output, verified, attempts}'],
+  feeds: ['GET /v1/jobs', 'GET /v1/agent-log', 'GET /healthz'],
+}));
+
+const port = Number(process.env.PORT ?? 8787);
+app.listen(port, () => console.log(`gateway up on ${port} · ${ROOT}${day ? ` · ${day.name}` : ' · day unresolved'}`));

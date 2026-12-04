@@ -1,0 +1,29 @@
+# render.yaml: the gateway as a hosted service. Render reads this on "New + Blueprint"; the same values are what
+# you type into the manual "New Web Service" form.
+#
+# No private key is needed: this process reads Sepolia, verifies payment events and calls the model. The two
+# secrets (an RPC URL and an LLM key) are marked sync:false so Render asks for them instead of taking them from git.
+services:
+  - type: web
+    name: dayahead-gateway
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install
+    startCommand: npx tsx provider/gateway.ts
+    healthCheckPath: /healthz
+    envVars:
+      - key: SEPOLIA_RPC_URL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: PROVIDER_ENS
+        value: dayahead.eth
+      - key: REDEEMER
+        value: 0xeb2120ae2BF34ae49aF52452FAe8989f015627eb
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: GATEWAY_MODEL
+        value: openai/gpt-oss-120b
+      - key: NODE_VERSION
+        value: 22.12.0
