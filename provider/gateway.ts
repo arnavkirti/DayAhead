@@ -11,6 +11,9 @@ import { redeemerAbi } from '../shared/abis';
 import { discover, type Day } from '../shared/ens';
 import { body, extract, uncovered } from '../shared/coverage';
 import { creditsToWei, maxTokensFor, maxWordsFor, weiToCredits } from '../shared/credits';
+import { readMarket } from '../agents/market';
+import { auctionAbi, q96ToEth } from '../shared/cca';
+import { inChunks } from '../shared/logs';
 
 type Done = { output: string; txHash: Hex; verified: boolean; method: 'model' | 'extractive'; missing: number; attempts: number };
 type Job = { agent: Address; prompt: string; creditsWei: bigint; credit: Address; source?: string; done?: Done };
@@ -126,6 +129,46 @@ app.get('/v1/jobs', (_req, res) => res.json([...jobs.entries()].map(([id, j]) =>
   done: !!j.done, verified: j.done?.verified, method: j.done?.method, missing: j.done?.missing,
   attempts: j.done?.attempts, output: j.done?.output?.slice(0, 400),
 }))));
+
+// ---- live market ---------------------------------------------------------------
+// The console polls this so a judge can watch a delivery day as it happens, served by the same process that
+// sells the credits. Bids are appended to a cache and only new blocks are scanned: the public RPC caps
+// eth_getLogs at a 10-block range, and a live panel cannot afford a full rescan per poll.
+type LiveBid = { owner: Address; credits: number; maxPriceEth: number; block: number };
+const bidCache = new Map<string, { scannedTo: bigint; bids: LiveBid[] }>();
+
+app.get('/v1/day', async (_req, res) => {
+  if (!day) return res.status(503).json({ error: `no day resolved for ${ROOT}`, detail: dayError || 'still resolving' });
+  try {
+    const m = await readMarket(day.auction);
+    const cache = bidCache.get(day.auction) ?? { scannedTo: m.startBlock - 1n, bids: [] as LiveBid[] };
+    if (m.head > cache.scannedTo) {
+      const from = cache.scannedTo + 1n > m.startBlock ? cache.scannedTo + 1n : m.startBlock;
+      const fresh = await inChunks(from, m.head, (f, t) =>
+        publicClient.getContractEvents({ address: day!.auction, abi: auctionAbi, eventName: 'BidSubmitted', fromBlock: f, toBlock: t }));
+      for (const l of fresh) {
+        // amount is currency (wei), not credits: the bid's credit count is its deposit divided by its ceiling.
+        const amountEth = Number(l.args.amount!) / 1e18;
+        const maxPriceEth = Number(q96ToEth(l.args.priceQ96!));
+        cache.bids.push({ owner: l.args.owner!, credits: maxPriceEth > 0 ? amountEth / maxPriceEth : 0, maxPriceEth, block: Number(l.blockNumber) });
+      }
+      cache.scannedTo = m.head;
+      bidCache.set(day.auction, cache);
+    }
+    const phase = m.head < m.startBlock ? 'before' : m.head > m.endBlock ? 'settled' : 'bidding';
+    res.json({
+      day: day.name, auction: day.auction, phase,
+      head: Number(m.head), start: Number(m.startBlock), end: Number(m.endBlock),
+      clearingEth: Number(m.clearingQ96) / 2 ** 96, raisedEth: Number(m.raisedWei) / 1e18,
+      soldCredits: (Number(m.supply) / 1e18) * (m.soldPct / 100),   // mps released so far, as credits
+      soldPct: m.soldPct, supplyCredits: Number(m.supply) / 1e18, graduated: m.graduated,
+      bids: cache.bids, updatedAt: Math.floor(Date.now() / 1000),
+    });
+  } catch (e) {
+    res.status(500).json({ error: String((e as Error).message).split('\n')[0].slice(0, 200) });
+  }
+});
+
 // The console's reasoning feed: the agents' JSON-lines log, newest last.
 app.get('/v1/agent-log', (_req, res) => {
   const lines = existsSync('agents/log.jsonl') ? readFileSync('agents/log.jsonl', 'utf8').trim().split('\n').slice(-200) : [];

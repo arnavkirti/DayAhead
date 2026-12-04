@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Run, Snapshot } from './useSnapshot';
+import { useLiveDay } from './useSnapshot';
 
 const eth = (n?: number, d = 6) => (n === undefined ? '—' : n.toFixed(d));
 const exp = (n?: number) => (n === undefined ? '—' : n.toExponential(2));
@@ -19,6 +20,47 @@ export function Head({ num, title, sub }: { num: string; title: string; sub?: st
       <div className="sec-head"><span className="num">{num}</span><h2>{title}</h2></div>
       {sub && <p className="sec-sub">{sub}</p>}
     </>
+  );
+}
+
+/* 00 — the running day, polled from the hosted gateway */
+export function LiveBand({ url }: { url?: string }) {
+  const { live, error } = useLiveDay(url);
+  const [tick, setTick] = useState(0);              // a button that forces one more read
+  if (!url) return null;
+  const pct = live ? Math.max(0, Math.min(100, ((live.head - live.start) / Math.max(1, live.end - live.start)) * 100)) : 0;
+  const phase = live?.phase ?? 'connecting';
+  const label = phase === 'bidding' ? 'live' : phase === 'settled' ? 'settled' : phase === 'before' ? 'opens soon' : 'connecting';
+
+  return (
+    <div className="live">
+      <div className="live-top">
+        <span className={`dot ${phase === 'bidding' ? 'on' : ''}`} />
+        <span className="mono live-label">{label}</span>
+        {live && <span className="mono dim live-day">{live.day}</span>}
+        {live && <span className="mono dim live-blocks">block {live.head} / {live.end}</span>}
+        <span style={{ flex: 1 }} />
+        {live && <span className="mono dim">clearing {live.clearingEth.toExponential(2)} ETH</span>}
+        {live && <span className="mono dim">sold {live.soldPct.toFixed(1)}% of supply</span>}
+        {live && <span className="mono dim">{live.bids.length} bid(s)</span>}
+        <button className="micro" onClick={() => setTick(tick + 1)}>refresh</button>
+      </div>
+      {live && (
+        <div className="bar" title={`${pct.toFixed(1)}% of the window elapsed`}>
+          <div className="fill" style={{ width: `${pct}%` }} />
+          {live.bids.map((b, i) => (
+            <span key={i} className="bidtick" style={{ left: `${Math.min(100, Math.max(0, ((b.block - live.start) / Math.max(1, live.end - live.start)) * 100))}%` }}
+              title={`bid ${b.credits.toFixed(0)} credits at ${b.maxPriceEth.toExponential(2)} ETH · block ${b.block}`} />
+          ))}
+        </div>
+      )}
+      {error && (
+        <div className="mono live-err">
+          gateway unreachable · {error} — on a free instance this is usually a cold start, press refresh
+        </div>
+      )}
+      {!live && !error && <div className="mono dim live-err">asking the hosted gateway for the current day…</div>}
+    </div>
   );
 }
 

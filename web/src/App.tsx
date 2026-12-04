@@ -2,7 +2,7 @@
 import './styles.css';
 import { useSnapshot } from './useSnapshot';
 import { Footer, Stack } from './footer';
-import { Agents, Feed, Governance, History, Learnings, Market, Mechanism, Problem } from './sections';
+import { Agents, Feed, Governance, History, Learnings, LiveBand, Market, Mechanism, Problem } from './sections';
 
 export default function App() {
   const { snap, error } = useSnapshot();
@@ -42,6 +42,8 @@ export default function App() {
             <div className="stat"><div className="n">{snap ? `${snap.totals.raisedEth.toFixed(4)}` : '—'}</div><div className="k">ETH raised, all days</div></div>
             <div className="stat"><div className="n">{snap ? `${snap.totals.verifiedCompletions}/${snap.totals.completions}` : '—'}</div><div className="k">completions verified</div></div>
           </div>
+
+          <LiveBand url={snap?.governance.gateway} />
 
           <div className="links">
             <a href="#market">see the market ↓</a>

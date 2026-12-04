@@ -39,6 +39,8 @@ browser, no live polling, and every figure on it is traceable to a transaction t
 
 - **01 why this exists** — the three failures the market is built against, each with the run that produced it
 - **02 how a day works** — four transactions, four contract calls
+- **live band** — the running day, polled from the hosted gateway: block progress, clearing price, released
+  supply and a tick for every bid as it lands (`GET /v1/day`)
 - **03 the market** — per-day chain facts, the clearing-price curve, bids, refunds, claims and the work bought
 - **04 agents** — the four personas and their last recorded reasoning
 - **05 governance** — the account's whitelists, plus both verdicts on chain: an allowed bid and a mined refusal

@@ -41,3 +41,44 @@ export function useSnapshot() {
   }, []);
   return { snap, error };
 }
+
+export type LiveDay = {
+  day: string; auction: string; phase: 'before' | 'bidding' | 'settled';
+  head: number; start: number; end: number;
+  clearingEth: number; raisedEth: number; soldCredits: number; soldPct: number; supplyCredits: number; graduated: boolean;
+  bids: { owner: string; credits: number; maxPriceEth: number; block: number }[];
+  updatedAt: number;
+};
+
+/**
+ * Polls the hosted gateway for the running day, so the page can show a live auction instead of a snapshot.
+ * Polling stops once the day is settled. Failures are surfaced rather than hidden: a free instance that is
+ * asleep and a gateway that is broken look identical from the browser, and the reader deserves to know which.
+ */
+export function useLiveDay(url?: string, intervalMs = 12_000) {
+  const [live, setLive] = useState<LiveDay>();
+  const [error, setError] = useState<string>();
+  useEffect(() => {
+    if (!url) return;
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = async () => {
+      if (stop) return;
+      try {
+        const r = await fetch(`${url}/v1/day`);
+        if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 120)}`);
+        const j: LiveDay = await r.json();
+        if (stop) return;
+        setLive(j);
+        setError(undefined);
+        if (j.phase === 'settled') return;
+      } catch (e) {
+        if (!stop) setError(String(e).slice(0, 160));
+      }
+      timer = setTimeout(tick, intervalMs);
+    };
+    tick();
+    return () => { stop = true; clearTimeout(timer); };
+  }, [url, intervalMs]);
+  return { live, error };
+}
