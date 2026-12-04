@@ -244,7 +244,54 @@ export function Market({ snaps }: { snaps: Run[] }) {
           ) : <div className="empty">No completion was bought against this day.</div>}
         </div>
       </div>
+      <BidCalculator day={day} />
     </section>
+  );
+}
+
+/** The mechanic, as something you can move: you deposit credits × your ceiling, you pay the clearing price, and
+ *  the difference comes back. Below the clearing nothing fills and the whole deposit is refunded. */
+function BidCalculator({ day }: { day: Run }) {
+  const floor = day.chain.floorEth ?? 0.00001;
+  const clearing = day.chain.clearingEth ?? floor;
+  const [credits, setCredits] = useState(500);
+  const [ceiling, setCeiling] = useState(Number((clearing * 1.1).toPrecision(3)));
+  const deposit = credits * ceiling;
+  const fills = ceiling >= clearing;
+  const paid = fills ? credits * clearing : 0;
+  const back = deposit - paid;
+  return (
+    <div className="card" style={{ marginTop: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+        <h3 style={{ margin: 0 }}>Try a bid against this day</h3>
+        <span className="mono dim" style={{ fontSize: 11.5 }}>
+          {day.label} cleared at {clearing.toExponential(2)} · floor {floor.toExponential(2)}
+        </span>
+      </div>
+      <div className="calc">
+        <label>
+          <span className="mono dim">credits</span>
+          <input type="range" min={10} max={1000} step={10} value={credits} onChange={(e) => setCredits(Number(e.target.value))} />
+          <b className="mono">{credits}</b>
+        </label>
+        <label>
+          <span className="mono dim">your ceiling (ETH per credit)</span>
+          <input type="range" min={0} max={Math.max(floor * 3, clearing * 2)} step={floor / 10} value={ceiling} onChange={(e) => setCeiling(Number(e.target.value))} />
+          <b className="mono">{ceiling.toExponential(2)}</b>
+        </label>
+      </div>
+      <div className="calc-out mono">
+        <span>deposit <b>{deposit.toFixed(6)}</b> ETH</span>
+        <span className={fills ? 'mint' : 'amber'}>{fills ? `fills at ${clearing.toExponential(2)}` : 'below the clearing — would not fill'}</span>
+        <span>you pay <b>{paid.toFixed(6)}</b> ETH</span>
+        <span>comes back <b>{back.toFixed(6)}</b> ETH</span>
+      </div>
+      <p className="dimmer" style={{ fontSize: 12, marginTop: 10 }}>
+        {fills
+          ? 'A ceiling above the clearing costs you the clearing, not the ceiling: the difference is refunded on exit. That is why a losing bid is never stranded, and why a partial fill is still worth having.'
+          : 'A ceiling below the clearing buys nothing and the whole deposit comes back — the exit path test-7 exercised four times in one auction.'}
+      </p>
+    </div>
   );
 }
 

@@ -153,3 +153,12 @@ footer code { font-family: var(--mono); color: var(--dim); }
 .live-err { font-size: 11px; color: var(--amber); margin-top: 9px; }
 button.micro { font-family: var(--mono); font-size: 10.5px; background: transparent; color: var(--dim); border: 1px solid var(--line-2); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
 button.micro:hover { color: var(--text); border-color: var(--mint); }
+
+/* bid calculator */
+.calc { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
+.calc label { display: flex; flex-direction: column; gap: 6px; font-size: 11px; }
+.calc input[type="range"] { width: 100%; accent-color: #7ef0b0; }
+.calc b { font-size: 12px; color: var(--text); }
+.calc-out { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12px; margin-top: 12px; color: var(--dim); }
+.calc-out b { color: var(--text); }
+@media (max-width: 720px) { .calc { grid-template-columns: 1fr; } }
