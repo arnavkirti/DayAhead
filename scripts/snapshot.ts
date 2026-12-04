@@ -89,12 +89,16 @@ const whitelisted = async (selector: Hex) =>
     account: owner.account,
   }).catch(() => []) as readonly Address[]);
 
+// The gateway URL comes from ENS, the same record the agents read, so the page cannot point somewhere stale.
+const record = await discover(publicClient, ROOT).catch(() => undefined);
 const gov = {
   account: account(),
   submitBidTargets: await whitelisted(SUBMIT_BID),
   spendTargets: await whitelisted(SPEND),
   redeemer: addr('REDEEMER'),
   root: ROOT,
+  gateway: record?.gateway,
+  nextDay: record?.day.name,
 };
 
 const rejection = lastRejection(log);

@@ -4,8 +4,8 @@ import { formatEther, parseEther } from 'viem';
 import { publicClient, walletFor, env, etherscan } from '../shared/config';
 import { discover } from '../shared/ens';
 import { readMarket } from './market';
-import { decide, affordableCredits, type Profile } from './strategy';
-import { q96ToEth } from '../shared/cca';
+import { decide, affordableCredits, raceRetryPrice, weiForCredits, type Profile } from './strategy';
+import { ethToQ96, q96ToEth } from '../shared/cca';
 
 // Kept back for the rest of the day's transactions: bid, exit, claim, redeem, each a few hundred thousand gas.
 const GAS_RESERVE = parseEther('0.0025');
@@ -74,7 +74,24 @@ for (const b of bids) {
     log({ step: 'bid', day: day.name, kind: b.kind, bidId, credits: b.credits, maxPriceQ96: b.maxPriceQ96, amountWei: b.amountWei, tx: etherscan(hash) });
   } catch (e) {
     // test-1 was a whole day of decisions that never reached the chain and wrote nothing at all. Never again.
-    log({ step: 'bid-skipped', day: day.name, kind: b.kind, credits: b.credits, amountWei: b.amountWei, reason: reason(e) });
+    const why = reason(e);
+    // One retry when another bid moved the clearing past ours in the block between our read and the send; the
+    // auction demands a price strictly above clearing. Never above what the workload is worth.
+    if (/0x5f259e52|BidMustBeAboveClearingPrice/.test(why) && !b.retried) {
+      const live2 = await readMarket(day.auction);
+      const cap = ethToQ96(String(profile.workload.find((w) => w.kind === b.kind)?.valueEthPerRequest ?? 0));
+      const bumped = raceRetryPrice(live2.clearingQ96, live2.tickQ96, cap);
+      if (bumped !== undefined) {
+        log({ step: 'guardrail', day: day.name, kind: b.kind,
+          note: `clearing moved under the bid; retrying once at ${q96ToEth(bumped)} (was ${q96ToEth(b.maxPriceQ96)})` });
+        bids.splice(bids.indexOf(b) + 1, 0, { ...b, maxPriceQ96: bumped, amountWei: weiForCredits(b.credits, bumped), retried: true });
+      } else {
+        log({ step: 'bid-skipped', day: day.name, kind: b.kind, credits: b.credits, amountWei: b.amountWei,
+          reason: `${why} · clearing ran past the value cap, not chasing it` });
+      }
+      continue;
+    }
+    log({ step: 'bid-skipped', day: day.name, kind: b.kind, credits: b.credits, amountWei: b.amountWei, reason: why });
   }
 }
 if (bidIds.length === 0) {

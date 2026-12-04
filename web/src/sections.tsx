@@ -273,7 +273,66 @@ export function Governance({ gov, days }: { gov: Snapshot['governance']; days: R
           </div>
         </div>
       </div>
+      <LiveGateway url={gov.gateway} />
     </section>
+  );
+}
+
+/** Calls the hosted gateway from the browser: no funds move, but the 402 is real and comes from the service ENS
+ *  points at. On a free host the first call may pay a cold start, which is itself worth showing. */
+function LiveGateway({ url }: { url?: string }) {
+  const [health, setHealth] = useState<string>();
+  const [job, setJob] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  if (!url) return null;
+
+  const ask = async () => {
+    setBusy(true);
+    setJob('asking…');
+    try {
+      const r = await fetch(`${url}/v1/jobs`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ agent: '0xbE73855F65DaD63F4306aAA824bA25bd7E2B0417', prompt: 'a 0.25-credit probe', credits: '0.25' }),
+      });
+      const j = await r.json();
+      setJob(r.status === 402
+        ? `402 · pay ${j.pay.amount} wei of ${short(j.pay.credit)} to ${short(j.pay.redeemer)} via ${j.pay.fn}`
+        : `${r.status} · ${JSON.stringify(j).slice(0, 160)}`);
+    } catch (e) {
+      setJob(`unreachable · ${String(e).slice(0, 120)}`);
+    }
+    setBusy(false);
+  };
+
+  return (
+    <div className="card" style={{ marginTop: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+        <h3 style={{ margin: 0 }}>The service a credit buys, answering live</h3>
+        <span className="mono dim" style={{ fontSize: 11.5 }}>{url.replace('https://', '')}</span>
+      </div>
+      <p style={{ marginTop: 8 }}>
+        The gateway is a hosted process, not a local script. It resolves the current day from ENS, quotes a price in
+        credit base units, verifies the <code className="mono">Spent</code> event on chain, then calls the model.
+      </p>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 12, flexWrap: 'wrap' }}>
+        <button
+          className="day-btn"
+          onClick={async () => {
+            setHealth('checking…');
+            try { const r = await fetch(`${url}/healthz`); setHealth(JSON.stringify(await r.json())); }
+            catch (e) { setHealth(`unreachable · ${String(e).slice(0, 100)}`); }
+          }}
+        >GET /healthz</button>
+        <button className="day-btn" onClick={ask} disabled={busy}>POST /v1/jobs</button>
+        <span className="mono dim" style={{ fontSize: 11.5, overflowWrap: 'anywhere' }}>{health ?? ''}</span>
+      </div>
+      {job && (
+        <div className="mono" style={{ fontSize: 11.5, marginTop: 10, color: job.startsWith('402') ? 'var(--mint)' : 'var(--amber)', overflowWrap: 'anywhere' }}>
+          {job}
+        </div>
+      )}
+    </div>
   );
 }
 

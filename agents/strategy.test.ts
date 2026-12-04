@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseEther } from 'viem';
-import { applyGuardrails, affordableCredits, creditsForWei, weiForCredits, type Plan, type Profile } from './strategy';
+import { applyGuardrails, affordableCredits, raceRetryPrice, creditsForWei, weiForCredits, type Plan, type Profile } from './strategy';
 import type { Market } from './market';
 import { Q96, ethToQ96, roundDownToTick } from '../shared/cca';
 
@@ -109,4 +109,18 @@ test('affordableCredits: dust that cannot buy a whole credit scales to zero, whi
   assert.equal(afford.credits, 0);
   assert.equal(afford.scaled, true);
   assert.equal(afford.amountWei, 0n);
+});
+
+test('raceRetryPrice: bumps past the new clearing, and refuses to overpay', () => {
+  const tick = Q96 / 10_000_000n;                       // 1e-7 ETH per credit, as the day is opened
+  const clearing = ethToQ96('0.00001407');
+  const bumped = raceRetryPrice(clearing, tick, ethToQ96('0.00002'));
+  assert.ok(bumped !== undefined);
+  assert.ok(bumped > clearing);                          // strictly above, which is what the auction demands
+  assert.ok(bumped <= ethToQ96('0.00002'));              // and inside the workload's own value
+});
+
+test('raceRetryPrice: a clearing above the value cap yields no retry', () => {
+  const tick = Q96 / 10_000_000n;
+  assert.equal(raceRetryPrice(ethToQ96('0.000025'), tick, ethToQ96('0.00002')), undefined);
 });

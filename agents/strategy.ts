@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { parseEther } from 'viem';
 import { chatJSON } from './llm';
 import { describe, type Market } from './market';
-import { ethToQ96, roundDownToTick, maxBidPriceQ96, Q96, q96ToEth } from '../shared/cca';
+import { ethToQ96, roundDownToTick, roundUpToTick, maxBidPriceQ96, Q96, q96ToEth } from '../shared/cca';
 
 export type Workload = { kind: string; requests: number; deadline: 'in-window' | 'flexible'; valueEthPerRequest: number };
 export type Profile = { label: string; persona: string; workload: Workload[]; walletCapEth: number };
@@ -40,6 +40,8 @@ export type GuardedBid = {
   /** The LLM's forecast. Logged, never used to size the deposit. */
   expectedClearingEth: number;
   amountWei: bigint;
+  /** Set on the single retry after BidMustBeAboveClearingPrice, so a race cannot loop. */
+  retried?: boolean;
 };
 
 export type Biased = { bids: GuardedBid[]; dropped: string[]; guardrails: string[] };
@@ -56,6 +58,16 @@ export const creditsForWei = (amountWei: bigint, priceQ96: bigint) => Number((am
  * the profile; a balance is a fact. test-7's research decided 300 credits at 0.018 ETH while holding 0.014999,
  * and the send reverted before it left the wallet, so every bid is measured here and scaled to what fits.
  */
+/**
+ * A bid priced above the clearing can still lose a block: test-8's treasury reverted BidMustBeAboveClearingPrice
+ * because other bids moved the clearing between our read and its transaction. One retry at clearing + two ticks,
+ * and never above what the workload is worth to the agent, because overpaying to win is not winning.
+ */
+export function raceRetryPrice(clearingQ96: bigint, tickQ96: bigint, capQ96: bigint): bigint | undefined {
+  const bumped = roundUpToTick(clearingQ96 + tickQ96 * 2n, tickQ96);
+  return bumped <= capQ96 ? bumped : undefined;
+}
+
 export function affordableCredits(asked: number, maxPriceQ96: bigint, spendableWei: bigint) {
   const want = weiForCredits(asked, maxPriceQ96);
   if (want <= spendableWei) return { credits: asked, amountWei: want, scaled: false as const };

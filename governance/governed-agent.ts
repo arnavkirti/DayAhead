@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs';
 import { encodeAbiParameters, formatEther, parseEther, parseEventLogs, parseAbiParameters, type Address } from 'viem';
 import { publicClient, walletFor, env, etherscan } from '../shared/config';
 import { discover } from '../shared/ens';
-import { prevTickHint, auctionAbi, q96ToEth } from '../shared/cca';
+import { prevTickHint, auctionAbi, ethToQ96, q96ToEth } from '../shared/cca';
 import { readMarket } from '../agents/market';
-import { decide, affordableCredits, type Profile } from '../agents/strategy';
+import { decide, affordableCredits, raceRetryPrice, weiForCredits, type Profile } from '../agents/strategy';
 import { initializedTicks } from '../agents/bid';
 import { settle } from '../agents/settle';
 import { redeem } from '../agents/redeem';
@@ -83,9 +83,26 @@ for (const b of bids) {
     log({ step: 'bid', day: day.name, kind: b.kind, bidId: ev?.args.id, credits: b.credits, maxPriceQ96: b.maxPriceQ96,
       amountWei: b.amountWei, owner: acct, via: 'BasicAccount', tx: etherscan(rcpt.transactionHash) });
   } catch (e) {
+    // One retry when the clearing moved under the bid: the auction demands a price strictly above it, and another
+    // agent's bid can land between our read and our transaction. Never above what this workload is worth.
+    const why = reason(e);
+    if (/0x5f259e52|BidMustBeAboveClearingPrice/.test(why) && !b.retried) {
+      const live2 = await readMarket(target);
+      const cap = ethToQ96(String(profile.workload.find((w) => w.kind === b.kind)?.valueEthPerRequest ?? 0));
+      const bumped = raceRetryPrice(live2.clearingQ96, live2.tickQ96, cap);
+      if (bumped !== undefined) {
+        log({ step: 'guardrail', day: day.name, kind: b.kind, via: 'BasicAccount',
+          note: `clearing moved under the bid; retrying once at ${q96ToEth(bumped)} (was ${q96ToEth(b.maxPriceQ96)})` });
+        bids.splice(bids.indexOf(b) + 1, 0, { ...b, maxPriceQ96: bumped, amountWei: weiForCredits(b.credits, bumped), retried: true } as typeof b);
+      } else {
+        log({ step: 'bid-skipped', day: day.name, kind: b.kind, credits: b.credits, amountWei: b.amountWei, via: 'BasicAccount',
+          target, reason: `${why} · clearing ran past the value cap, not chasing it`, tx: sent ? etherscan((sent.transactionHash ?? sent.hash)!) : undefined });
+      }
+      continue;
+    }
     // The rejection demo lands here: the outer transaction is mined, the call inside the account reverted.
     log({ step: 'bid-skipped', day: day.name, kind: b.kind, credits: b.credits, amountWei: b.amountWei, via: 'BasicAccount',
-      target, reason: reason(e), tx: sent ? etherscan((sent.transactionHash ?? sent.hash)!) : undefined });
+      target, reason: why, tx: sent ? etherscan((sent.transactionHash ?? sent.hash)!) : undefined });
   }
 }
 if (process.env.FAKE_AUCTION) { log({ step: 'rejection-demo', target, bids: bids.length }); process.exit(0); }

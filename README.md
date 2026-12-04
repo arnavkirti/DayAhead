@@ -1,7 +1,8 @@
 # DayAhead
 
 **Live console: [dayahead.vercel.app](https://dayahead.vercel.app)** — every number on it is read from the
-Sepolia auctions and the agents' own log.
+Sepolia auctions and the agents' own log. **Gateway: [dayahead-gateway.onrender.com](https://dayahead-gateway.onrender.com)**
+(`dayahead.gateway` in ENS) — it turned two of test-8's credits into completions.
 
 A day-ahead market for AI compute. A provider auctions tomorrow's inference capacity in a Uniswap
 Continuous Clearing Auction (CCA) on Sepolia, publishes the day under its ENS name, and AI agents bid a

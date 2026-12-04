@@ -26,6 +26,7 @@ export type Snapshot = {
     skips: { agent: string; kind: string; credits?: number; reason: string; day: string }[] }[];
   feed: { t: number; agent: string; step: string; line: string; tx?: string }[];
   governance: { account: string; redeemer: string; root: string; submitBidTargets: string[]; spendTargets: string[];
+    gateway?: string; nextDay?: string;
     lastRejection?: { target?: string; tx?: string; reason?: string }; minedRejections: number; attempts: number };
 };
 

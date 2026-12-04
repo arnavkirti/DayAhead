@@ -78,15 +78,18 @@ async function complete(job: Job): Promise<Omit<Done, 'txHash'>> {
 
 const app = express();
 app.use(express.json());
-// Preflight: agents are Node processes and never send it, but a browser page calling the gateway does.
-app.use((req, res, next) => {
-  if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-    return res.sendStatus(204);
-  }
+// CORS first, and the preflight answer has to carry the origin header too: sent before this middleware, the 204
+// looked fine in curl and the browser still blocked the POST behind it. Agents never preflight; a page does.
+app.use((_req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'content-type');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   next();
 });
-app.use((_req, res, next) => { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', 'content-type'); next(); }); // the console calls this from the browser
+app.use((req, res, next) => {
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 
 app.post('/v1/jobs', (req, res) => {
   const { agent, prompt, credits = 1, source } = req.body as { agent: Address; prompt: string; credits?: number | string; source?: string };

@@ -47,6 +47,36 @@ Bidders: research `0x1f9A7E57A2EE739cE3cD27Ed579005EA705bE8fB` (630.64 credits l
 4. **Bids buy more credits than the plan asks for.** CCA bids are currency bids: monitor asked for 200 credits, deposited 0.004 ETH, and received 302.62 credits at the 1.336e-5 clearing price. `agents/strategy.ts` sizes the deposit as `credits × expectedClearing`, so the `credits` field in the log is a request, not a bound.
 5. **test-4 completed the loop but the completions are unusable.** monitor returned three invented headlines (an Optimism–Apple partnership, a zkSync "Era 2.0" launch); research refused to summarise news from its own future. The product works; the demo output does not.
 
+## Test-8: the first completion served by a hosted gateway
+
+Auction `0x68bEaD4239492d21ffb4E5682aF116D021f579Ba`, credit `0xca945096…6ec5`, blocks 12,270,584–12,270,705,
+opened after the gateway moved to Render and the `dayahead.gateway` text record was pointed at it. Graduated:
+**0.0191 ETH raised, 995 of 1,000 credits sold at 1.9196e-5**.
+
+| Agent | Bid | Outcome |
+| --- | --- | --- |
+| research | 300 credits → **185** (wallet cap scaled it), 0.0111 ETH | claimed, completion **358 chars, verified** |
+| monitor | 200 credits, 0.008 ETH | claimed, completion **241 chars, verified** |
+| batch | 800 credits, 0.012 ETH | outbid to zero credits → `redeem-skipped` |
+| treasury | 150 credits | reverted `BidMustBeAboveClearingPrice` — see below |
+
+**The hosted gateway is what produced those completions.** Both jobs appear in the Render service's own
+`/v1/jobs` feed as `done: true, verified: true`, which means the loop crossed the network: an agent on this
+machine resolved `dayahead.gateway` from ENS, POSTed the job to Render, signed the `Spend` against the Redeemer,
+and Render verified the `Spent` event before calling the model. Nothing about that leg was simulated.
+
+### Two failures, both fixed
+
+1. **A bid lost a block race the pre-send check could not see.** The treasury read a clearing of 1.33e-5, priced
+   above it, and another agent's bid landed in the block before its transaction: `BidMustBeAboveClearingPrice`.
+   Checking immediately before the send is not the same as checking in the block the transaction lands in. Both
+   loops now retry **once** at `clearing + 2 ticks`, and refuse if that would exceed the workload's own value —
+   two tests cover the bump and the refusal to chase.
+2. **The browser could not reach the gateway even though curl could.** The preflight answered `204` before the
+   middleware that sets `Access-Control-Allow-Origin`, so a `POST` from the console failed with `Failed to fetch`
+   while `GET /healthz` worked. The headers are now set first, and the console's live panel shows the gateway's
+   real `402` in the browser.
+
 ## Test-7: a day that does not graduate, and four refunds on the ledger
 
 Auction `0x661E6D97f0177f66F1bEf8A763CE15e69991B49B`, credit `0x45c0a150…5eee`, blocks 12,269,938–12,270,059,
