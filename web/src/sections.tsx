@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Run, Snapshot } from './useSnapshot';
-import { useLiveDay } from './useSnapshot';
+import { jsonOrThrow, useLiveDay } from './useSnapshot';
 
 const eth = (n?: number, d = 6) => (n === undefined ? '—' : n.toFixed(d));
 const exp = (n?: number) => (n === undefined ? '—' : n.toExponential(2));
@@ -301,8 +301,84 @@ function BidCalculator({ day }: { day: Run }) {
   );
 }
 
+/** Runs one agent's decision in the hosted gateway: the same persona file, the same guardrails, the same model
+ *  that serves completions — with the send removed, so a visitor can drive the AI without moving money. */
+function AgentRunner({ url }: { url?: string }) {
+  const [agent, setAgent] = useState('monitor');
+  const [busy, setBusy] = useState(false);
+  const [out, setOut] = useState<any>();
+  const [err, setErr] = useState<string>();
+  if (!url) return null;
+
+  const run = async () => {
+    setBusy(true);
+    setErr(undefined);
+    setOut(undefined);
+    try {
+      const j = await jsonOrThrow(await fetch(`${url}/v1/agents/decide`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ agent }),
+      }));
+      setOut(j);
+    } catch (e) { setErr(String(e).slice(0, 180)); }
+    setBusy(false);
+  };
+
+  return (
+    <div className="card" style={{ marginTop: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+        <h3 style={{ margin: 0 }}>Run one yourself</h3>
+        <span className="mono dim" style={{ fontSize: 11.5 }}>{url.replace('https://', '')}/v1/agents/decide</span>
+      </div>
+      <p style={{ marginTop: 8 }}>
+        Pick an agent and let it decide against the live market. It reads its own profile, calls the model, and passes
+        the result through the guardrails that run before any transaction exists — then stops. Nothing is signed.
+      </p>
+      <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+        {['research', 'batch', 'monitor', 'treasury'].map((a) => (
+          <button key={a} className="day-btn" data-on={a === agent ? '1' : '0'} onClick={() => setAgent(a)}>{a}</button>
+        ))}
+        <button className="day-btn" onClick={run} disabled={busy} style={{ marginLeft: 4 }}>
+          {busy ? 'thinking…' : 'let it decide'}
+        </button>
+      </div>
+      {err && <div className="mono" style={{ fontSize: 11.5, color: 'var(--amber)', marginTop: 10 }}>{err}</div>}
+      {out && (
+        <div style={{ marginTop: 12 }}>
+          <div className="mono dim" style={{ fontSize: 11.5 }}>
+            {out.agent} · {out.persona} · wallet cap {out.walletCapEth} ETH · {out.market.phase} · {out.ms} ms ·{' '}
+            <span className="mint">not sent</span>
+          </div>
+          <p style={{ marginTop: 8, color: 'var(--dim)', fontSize: 13 }}>{out.rationale}</p>
+          {out.bids.length ? (
+            <table style={{ marginTop: 6 }}>
+              <thead>
+                <tr><th>workload</th><th className="right">credits</th><th className="right">ceiling</th><th className="right">deposit</th></tr>
+              </thead>
+              <tbody>
+                {out.bids.map((b: any, i: number) => (
+                  <tr key={i}>
+                    <td className="mono">{b.kind}</td>
+                    <td className="mono right">{b.credits}</td>
+                    <td className="mono right">{b.maxPriceEth.toExponential(2)}</td>
+                    <td className="mono right">{b.amountEth.toFixed(6)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <div className="empty">No bid survived the guardrails on this market.</div>}
+          {(out.dropped.length > 0 || out.guardrails.length > 0) && (
+            <div className="mono dim" style={{ fontSize: 11.5, marginTop: 8 }}>
+              guardrails: {[...out.dropped, ...out.guardrails].join(' · ')}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* 04 — the four agents */
-export function Agents({ agents }: { agents: Snapshot['agents'] }) {
+export function Agents({ agents, url }: { agents: Snapshot['agents']; url?: string }) {
   const role: Record<string, string> = {
     research: 'newsletter desk', batch: 'archive batch job', monitor: 'alert watcher', treasury: 'governed treasury',
   };
@@ -324,6 +400,7 @@ export function Agents({ agents }: { agents: Snapshot['agents'] }) {
         Every decision passes the same guardrails before a transaction exists: value cap, price cap, wallet budget,
         and a live balance check. A bid that would break one is scaled down or skipped and the log says which.
       </p>
+      <AgentRunner url={url} />
     </section>
   );
 }
@@ -390,7 +467,7 @@ function LiveGateway({ url }: { url?: string }) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ agent: '0xbE73855F65DaD63F4306aAA824bA25bd7E2B0417', prompt: 'a 0.25-credit probe', credits: '0.25' }),
       });
-      const j = await r.json();
+      const j = await jsonOrThrow(r);
       setJob(r.status === 402
         ? `402 · pay ${j.pay.amount} wei of ${short(j.pay.credit)} to ${short(j.pay.redeemer)} via ${j.pay.fn}`
         : `${r.status} · ${JSON.stringify(j).slice(0, 160)}`);
@@ -465,11 +542,54 @@ export function History({ days }: { days: Run[] }) {
   );
 }
 
+/** Paste any Sepolia hash and the page says what it was, decoded by the same service that runs the market. */
+function TxAudit({ url }: { url?: string }) {
+  const [hash, setHash] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [out, setOut] = useState<any>();
+  const [err, setErr] = useState<string>();
+  if (!url) return null;
+
+  const check = async () => {
+    setBusy(true); setErr(undefined); setOut(undefined);
+    try {
+      setOut(await jsonOrThrow(await fetch(`${url}/v1/tx/${hash.trim()}`)));
+    } catch (e) { setErr(String(e).slice(0, 200)); }
+    setBusy(false);
+  };
+
+  return (
+    <div className="card" style={{ marginBottom: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+        <h3 style={{ margin: 0 }}>Check any transaction yourself</h3>
+        <span className="mono dim" style={{ fontSize: 11.5 }}>don't take the table's word for it</span>
+      </div>
+      <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+        <input className="inp" value={hash} onChange={(e) => setHash(e.target.value)} placeholder="0x… transaction hash on Sepolia" spellCheck={false} />
+        <button className="day-btn" onClick={check} disabled={busy || hash.trim().length < 10}>{busy ? 'reading…' : 'decode'}</button>
+      </div>
+      {err && <div className="mono" style={{ fontSize: 11.5, color: 'var(--amber)', marginTop: 10 }}>{err}</div>}
+      {out && (
+        <div style={{ marginTop: 10 }}>
+          <div className="mono dim" style={{ fontSize: 11.5 }}>
+            block {out.block} · <span className={out.status === 'success' ? 'mint' : 'red'}>{out.status}</span> · {out.logs} log(s) ·{' '}
+            <a href={out.explorer} target="_blank" rel="noreferrer">etherscan</a>
+          </div>
+          {out.summary.length
+            ? <ul className="audit">{out.summary.map((s: string, i: number) => <li key={i} className="mono">{s}</li>)}</ul>
+            : <div className="empty">No market event in this transaction — a plain transfer, a checkpoint, or a call this page does not decode.</div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* 07 — the reasoning feed */
-export function Feed({ feed }: { feed: Snapshot['feed'] }) {
+export function Feed({ feed, url }: { feed: Snapshot['feed']; url?: string }) {
   return (
     <section id="feed">
       <Head num="07" title="What the agents actually said and did" sub="The newest entries from the append-only log the agents write; the page reads the same lines the run notes quote." />
+      <TxAudit url={url} />
       <div className="tbl-wrap feed">
         {feed.slice(0, 22).map((f, i) => (
           <div className="feed-row" key={i}>

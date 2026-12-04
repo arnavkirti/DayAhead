@@ -60,10 +60,10 @@ export default function App() {
             <Problem rejectionTx={snap.governance.lastRejection?.tx} />
             <Mechanism />
             <Market snaps={snap.days} />
-            <Agents agents={snap.agents} />
+            <Agents agents={snap.agents} url={snap.governance.gateway} />
             <Governance gov={snap.governance} days={snap.days} />
             <History days={snap.days} />
-            <Feed feed={snap.feed} />
+            <Feed feed={snap.feed} url={snap.governance.gateway} />
             <Learnings />
             <Stack totals={snap.totals} root={snap.root} generatedAt={snap.generatedAt} logLines={snap.logLines} />
             <Footer totals={snap.totals} generatedAt={snap.generatedAt} logLines={snap.logLines} />

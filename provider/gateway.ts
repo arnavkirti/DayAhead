@@ -12,6 +12,7 @@ import { discover, type Day } from '../shared/ens';
 import { body, extract, uncovered } from '../shared/coverage';
 import { creditsToWei, maxTokensFor, maxWordsFor, weiToCredits } from '../shared/credits';
 import { readMarket } from '../agents/market';
+import { decide } from '../agents/strategy';
 import { auctionAbi, q96ToEth } from '../shared/cca';
 import { inChunks } from '../shared/logs';
 
@@ -38,6 +39,10 @@ async function resolveDay(): Promise<boolean> {
 }
 if (!(await resolveDay())) console.warn(`gateway: ${ROOT} not resolved yet · ${dayError}`);
 setInterval(() => { void resolveDay(); }, 60_000);
+
+// agents/strategy.ts asks for LLM_MODEL; this process was configured with GATEWAY_MODEL. Point one at the other
+// so a judge running an agent here uses the same model that serves completions.
+if (!process.env.LLM_MODEL) process.env.LLM_MODEL = process.env.GATEWAY_MODEL;
 
 const SUMMARY_SYSTEM = `You summarize only the text you are given. Never add a fact, name or number that is not in
 it. Reply with plain text, no preamble and no offer to help further.`;
@@ -166,6 +171,71 @@ app.get('/v1/day', async (_req, res) => {
     });
   } catch (e) {
     res.status(500).json({ error: String((e as Error).message).split('\n')[0].slice(0, 200) });
+  }
+});
+
+
+// ---- run an agent from the page -------------------------------------------------
+// Same persona files and the same guardrails the real agents use, so what a judge sees here is the code path that
+// bids on chain — minus the send. Nothing is signed and no funds move.
+const PROFILES = ['research', 'batch', 'monitor', 'treasury'];
+
+app.post('/v1/agents/decide', async (req, res) => {
+  const label = String((req.body ?? {}).agent ?? 'research');
+  if (!PROFILES.includes(label)) return res.status(400).json({ error: `agent must be one of ${PROFILES.join(', ')}` });
+  if (!day) return res.status(503).json({ error: `no day resolved for ${ROOT}`, detail: dayError || 'still resolving' });
+  try {
+    const profile = JSON.parse(readFileSync(`agents/profiles/${label}.json`, 'utf8'));
+    const m = await readMarket(day.auction);
+    const started = Date.now();
+    const decision = await decide(profile, m);
+    res.json({
+      agent: label, persona: profile.persona, walletCapEth: profile.walletCapEth,
+      day: day.name, sent: false, ms: Date.now() - started,
+      market: {
+        clearingEth: Number(m.clearingQ96) / 2 ** 96, soldPct: m.soldPct, floorEth: Number(m.floorQ96) / 2 ** 96,
+        head: Number(m.head), end: Number(m.endBlock), graduated: m.graduated,
+        phase: m.head < m.startBlock ? 'before' : m.head > m.endBlock ? 'settled' : 'bidding',
+      },
+      rationale: decision.plan.rationale,
+      asked: decision.plan.bids.map((b) => ({ kind: b.kind, credits: b.credits, maxPriceEth: b.maxPriceEth })),
+      bids: decision.bids.map((b) => ({ kind: b.kind, credits: b.credits, maxPriceEth: b.maxPriceEth,
+        amountEth: Number(b.amountWei) / 1e18 })),
+      dropped: decision.dropped, guardrails: decision.guardrails,
+    });
+  } catch (e) {
+    res.status(500).json({ error: String((e as Error).message).split('\n')[0].slice(0, 240) });
+  }
+});
+
+// ---- audit a transaction ----------------------------------------------------
+// Reads a hash and says what it did, decoded from the three contracts this project uses. A sceptical judge can
+// check any claim on the page without trusting the table it came from.
+app.get('/v1/tx/:hash', async (req, res) => {
+  const hash = String(req.params.hash);
+  if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) return res.status(400).json({ error: 'a transaction hash is 0x followed by 64 hex characters' });
+  try {
+    const rcpt = await publicClient.getTransactionReceipt({ hash: hash as Hex });
+    const events: { name: string; address: string; args: Record<string, string> }[] = [];
+    const summary: string[] = [];
+    const eth = (v: unknown) => (Number(BigInt(v as bigint)) / 1e18).toFixed(6);
+    for (const [name, abi] of [['auction', auctionAbi], ['redeemer', redeemerAbi]] as const) {
+      let parsed: any[] = [];
+      try { parsed = parseEventLogs({ abi: abi as any, logs: rcpt.logs }); } catch { parsed = []; }
+      for (const ev of parsed) {
+        const args: Record<string, string> = {};
+        for (const [k, v] of Object.entries(ev.args ?? {})) args[k] = typeof v === 'bigint' ? v.toString() : String(v);
+        events.push({ name: `${name}.${ev.eventName}`, address: ev.address, args });
+        if (ev.eventName === 'BidSubmitted') summary.push(`bid #${args.id} placed by ${args.owner.slice(0, 10)}… at ${(Number(BigInt(args.priceQ96)) / 2 ** 96).toExponential(2)} ETH/credit, depositing ${eth(args.amount)} ETH`);
+        if (ev.eventName === 'BidExited') summary.push(`bid #${args.bidId} exited: ${(Number(BigInt(args.tokensFilled)) / 1e18).toFixed(4)} credits filled, ${eth(args.currencyRefunded)} ETH refunded`);
+        if (ev.eventName === 'TokensClaimed') summary.push(`bid #${args.bidId} claimed ${(Number(BigInt(args.tokensFilled)) / 1e18).toFixed(4)} credits`);
+        if (ev.eventName === 'Spent') summary.push(`credit spend: ${(Number(BigInt(args.amount)) / 1e18).toFixed(6)} credits burned for job ${args.jobId.slice(0, 10)}… by ${args.spender.slice(0, 10)}…`);
+      }
+    }
+    res.json({ hash, block: Number(rcpt.blockNumber), status: rcpt.status, to: rcpt.to, logs: rcpt.logs.length, events, summary,
+      explorer: `https://sepolia.etherscan.io/tx/${hash}` });
+  } catch (e) {
+    res.status(404).json({ error: `not found on Sepolia: ${String((e as Error).message).split('\n')[0].slice(0, 140)}` });
   }
 });
 

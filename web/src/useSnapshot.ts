@@ -30,6 +30,22 @@ export type Snapshot = {
     lastRejection?: { target?: string; tx?: string; reason?: string }; minedRejections: number; attempts: number };
 };
 
+/**
+ * Read a gateway response without assuming it is JSON. A service older than the page answers 404 with an HTML
+ * error page, and `await r.json()` turns that into a SyntaxError that tells the reader nothing.
+ */
+export async function jsonOrThrow(r: Response) {
+  const text = await r.text();
+  let body: any;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw new Error(`gateway answered ${r.status}: ${text.replace(/\s+/g, ' ').slice(0, 80)}`);
+  }
+  if (!r.ok) throw new Error(body?.error ? String(body.error) : `gateway ${r.status}`);
+  return body;
+}
+
 export function useSnapshot() {
   const [snap, setSnap] = useState<Snapshot>();
   const [error, setError] = useState<string>();
@@ -65,9 +81,7 @@ export function useLiveDay(url?: string, intervalMs = 12_000) {
     const tick = async () => {
       if (stop) return;
       try {
-        const r = await fetch(`${url}/v1/day`);
-        if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 120)}`);
-        const j: LiveDay = await r.json();
+        const j: LiveDay = await jsonOrThrow(await fetch(`${url}/v1/day`));
         if (stop) return;
         setLive(j);
         setError(undefined);

@@ -162,3 +162,12 @@ button.micro:hover { color: var(--text); border-color: var(--mint); }
 .calc-out { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12px; margin-top: 12px; color: var(--dim); }
 .calc-out b { color: var(--text); }
 @media (max-width: 720px) { .calc { grid-template-columns: 1fr; } }
+
+/* interactive inputs */
+.inp { flex: 1 1 320px; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--line-2);
+  border-radius: 8px; padding: 6px 10px; font-family: var(--mono); font-size: 12px; }
+.inp:focus { outline: none; border-color: var(--mint); }
+.inp::placeholder { color: var(--dimmer); }
+ul.audit { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--text); }
+ul.audit li { margin: 4px 0; color: var(--dim); }
+ul.audit li::marker { color: var(--mint); }

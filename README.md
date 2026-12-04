@@ -45,7 +45,10 @@ browser, no live polling, and every figure on it is traceable to a transaction t
 - **04 agents** — the four personas and their last recorded reasoning
 - **05 governance** — the account's whitelists, plus both verdicts on chain: an allowed bid and a mined refusal
 - **06 history** — seven days side by side, read back from the auctions
-- **07 feed** — the newest lines of the append-only log
+- **04 agents → run one yourself** — pick a persona and let it decide against the live market: real model, real
+  guardrails, nothing signed (`POST /v1/agents/decide`)
+- **07 feed → check any transaction** — paste a Sepolia hash and the page decodes it into plain English, so a
+  sceptical judge can audit any claim here without trusting the table it came from (`GET /v1/tx/:hash`)
 - **08 what it cost us** — the findings that changed the code, and the known limits
 
 `forge build` clean, `forge test` 8/8, `npm run test:guardrails` 9/9, `npm test` 35/35, `npm run typecheck` clean with no unused
