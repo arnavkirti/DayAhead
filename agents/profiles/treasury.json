@@ -1,0 +1,3 @@
+{ "label": "treasury", "persona": "Treasury analyst agent for a small DAO; its account is governed by the DAO's treasurer",
+  "workload": [ { "kind": "risk-notes", "requests": 150, "deadline": "in-window", "valueEthPerRequest": 0.00005 } ],
+  "walletCapEth": 0.002 }

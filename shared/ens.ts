@@ -1,0 +1,63 @@
+// shared/ens.ts: DayAhead's ENS layout. Every name is served by the root name's Permissioned Resolver
+// (ENSv2 "subnames as resolver records"), so the provider writes all records with one multicall.
+import { encodeFunctionData, parseAbi, toHex, type Address, type Hex, type PublicClient, type WalletClient } from 'viem';
+import { normalize, packetToBytes } from 'viem/ens';
+
+export const resolverAbi = parseAbi([
+  'function setText(bytes name, string key, string value)',
+  'function setAddress(bytes name, uint256 coinType, bytes addressBytes)',
+  'function multicall(bytes[] data) returns (bytes[])',
+  'function grantSetterRoles(bytes setter, address account)',
+]);
+export const dns = (name: string): Hex => toHex(packetToBytes(normalize(name)));
+
+/** Text-record keys. `agent-context` comes from ENSIP-26 (draft); the rest are DayAhead's own. */
+export const KEYS = {
+  description: 'description',
+  agentContext: 'agent-context',
+  gateway: 'dayahead.gateway',
+  redeemer: 'dayahead.redeemer',
+  next: 'dayahead.next', // label of the next delivery day, e.g. "dec-05"
+  agents: 'dayahead.agents', // comma-separated agent labels
+  auction: 'dayahead.auction',
+  credit: 'dayahead.credit',
+  window: 'dayahead.window', // "<unix start>-<unix end>"
+  hook: 'dayahead.hook',
+  status: (label: string) => `dayahead.status.${label}`,
+} as const;
+
+export type Rec = { name: string; key: string; value: string } | { name: string; addr: Address };
+
+export async function writeRecords(wallet: WalletClient, client: PublicClient, root: string, recs: Rec[]) {
+  const resolver = await client.getEnsResolver({ name: normalize(root) }); // look it up fresh, never hardcode
+  const calls = recs.map((r) =>
+    'addr' in r
+      ? encodeFunctionData({ abi: resolverAbi, functionName: 'setAddress', args: [dns(r.name), 60n, r.addr] })
+      : encodeFunctionData({ abi: resolverAbi, functionName: 'setText', args: [dns(r.name), r.key, r.value] }),
+  );
+  return wallet.writeContract({
+    address: resolver, abi: resolverAbi, functionName: 'multicall', args: [calls],
+    account: wallet.account!, chain: wallet.chain,
+  });
+}
+
+export type Day = { label: string; name: string; auction: Address; credit: Address; window: [bigint, bigint]; hook?: Address };
+
+/** Everything an agent or the console needs, starting from nothing but the provider's name.
+ *  `dayLabel` reads a day other than `dayahead.next`, which is what sweeping an older day needs. */
+export async function discover(client: PublicClient, root: string, dayLabel?: string) {
+  const text = (name: string, key: string) => client.getEnsText({ name: normalize(name), key });
+  const [gateway, redeemer, next, agents] = await Promise.all([
+    text(root, KEYS.gateway), text(root, KEYS.redeemer), text(root, KEYS.next), text(root, KEYS.agents),
+  ]);
+  if (!gateway || !redeemer || !next) throw new Error(`${root} is missing DayAhead records`);
+  const label = dayLabel ?? next;
+  const dayName = `${label}.${root}`;
+  const [auction, credit, window, hook] = await Promise.all([
+    text(dayName, KEYS.auction), text(dayName, KEYS.credit), text(dayName, KEYS.window), text(dayName, KEYS.hook),
+  ]);
+  if (!auction || !credit || !window) throw new Error(`${dayName} is missing auction records`);
+  const [s, e] = window.split('-').map(BigInt);
+  const day: Day = { label, name: dayName, auction: auction as Address, credit: credit as Address, window: [s, e], hook: (hook || undefined) as Address | undefined };
+  return { gateway, redeemer: redeemer as Address, day, agentLabels: agents ? agents.split(',') : [] };
+}

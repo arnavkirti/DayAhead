@@ -1,0 +1,89 @@
+# FEEDBACK
+
+Surprises found in `agents/log.jsonl` (13 lines, 2 auction days, 2 agents). Line numbers are 1-indexed.
+"Surprise" = something the log says or does that contradicts the code in `agents/`, the arithmetic in the log
+itself, or a fact another line reports. Re-derived amounts: `price = priceQ96 / 2^96`; per `agents/strategy.ts`
+`amountWei = credits × expectedClearingEth` (not `credits × maxPrice`).
+
+Nothing here was verified on-chain; the checks are log-vs-code and log-vs-log.
+
+---
+
+## 1. Day 1 decisions never became bids, but day 1 still reports a settlement
+**L1–L4** are `discovered` + `decided` for research and monitor on `test-1`; the very next entries are `test-2` discovery (**L5**).
+There is not a single `bid` line for `test-1` (the first is **L8**, `test-2`).
+
+Why it is surprising: `agents/run.ts` awaits `submitBid` for every guarded bid and throws if it fails, so a decision
+with no `bid` line should be impossible. And if the day really ended bid-less, the `settled` line for it is meaningless.
+The log cannot tell "decided but never submitted" apart from "submitted but the log line was lost".
+
+## 2. `settled` lines drop the day and the auction
+**L12** and **L13** carry only `agent`, `step`, and `graduated`, while `discovered`/`decided` carry `day` and `auction`.
+Both settlements read `graduated:false`, so it is impossible to attribute which day failed, with which bid ids, for how
+much fill, or how much was refunded. There is no `redeemed` line anywhere either (correct only if graduation never happened).
+
+## 3. Neither auction graduated — every rationale assumed it would
+Five bids priced a clearing forecast of 0.000011–0.000012 ETH/credit ("forecast clearing ~0.000011", "modest rise to
+~0.000012"). Both days settled `graduated:false`, so the clearing never reached the graduation threshold and all escrow
+came back empty: 0.003131 ETH declared on day 1 (0.001991 + 0.001140) and 0.003984 ETH actually escrowed on day 2
+(0.001992 monitor + 0.001200 + 0.000792 research). No rationale ever considers the "auction does not graduate, we get
+zero requests" branch, although it is the branch that occurred twice out of two.
+
+## 4. Same auction, two agents, contradictory facts about the floor
+Both day-1 agents read the same auction `0xE5F8D3a2…`:
+- **L2** (research): floor ~0.00001, forecast ~0.000011.
+- **L4** (monitor): "the forecasted clearing price is slightly above the current floor (≈0.00002)", forecast 0.00002.
+
+The floor is a value read from the market by `readMarket`, not an opinion, so at least one rationale is fabricating a
+number it was given. Day 1's two forecasts differ 1.8x on the same auction. This is a prompt-fidelity problem, not a
+disagreement.
+
+## 5. Research reverses its own workload policy between days
+**L2**: "The backfill workload … would reduce the total value captured if we diverted any of the limited budget from
+the higher-value daily-brief. Hence we place a single bid for daily-brief only."
+**L9**: two bids — 100 daily-brief and **66 backfill**.
+
+The wallet cap is 0.002 ETH on both days and backfill's value is unchanged, so nothing new justifies the reversal.
+The exact argument the agent made on day 1 (splitting the cap lowers value captured) is the argument against its own day-2 plan.
+
+## 6. Its max-price discipline flips too, from value-cap to two-thirds of value
+- **L2**: daily-brief `maxPriceQ96 = 4753689750855860255612400` = exactly 0.00006 ETH = full `valueEthPerRequest`, zero margin.
+- **L9**: daily-brief `maxPriceQ96 = 3169126500570573503741600` = 0.00004, i.e. 2/3 of value, while the rationale calls it
+  "the higher max price".
+
+Two different pricing rules for the same workload from the same agent, neither explained, and day 1's rule (bid exactly
+at value) leaves no headroom if clearing rises — the opposite of the "safety margin" monitor argues for in **L4**.
+
+## 7. Monitor's stated affordability math uses the wrong constraint
+**L4**: "the highest number of credits affordable at a max price of 0.000035 ETH is 57 (≈0.001995 ETH total)".
+The escrowed `amountWei` is 0.001140 ETH = 57 × 0.000020 — credits × *forecast*, per `strategy.ts`. So 0.001995 is
+57 × maxPrice, a figure that is never deposited and is 75% higher than the real one. **L7** is self-consistent
+(166 × 0.000012 = 0.001992), which makes L4 look like the agent reasoning about the wrong quantity rather than a rounding slip.
+
+## 8. Same cap and same max price, 2.9x different size
+Monitor: 0.002 cap and 0.000035 max price on both days, yet **L4** bids 57 credits and **L7** bids 166. The only input
+that moved is the forecast (0.00002 → 0.000012). By its own day-1 arithmetic the cap allowed 100 credits even at the
+0.00002 forecast, so day 1 left 28% of the budget uncommitted and covered 57 of 200 required requests (28.5%).
+Coverage jumped to 83% on day 2 with no strategy change — pure forecast noise.
+
+## 9. Splitting the budget halved the high-value workload and still spent the whole cap
+Research covered 181 daily-brief credits on day 1 (**L2**) and only 100 on day 2 (**L9**), with the same 0.002 cap.
+Adding the 66 backfill credits brought the total to 0.001992 ETH — 99.6% of the cap. So the extra bid captured low-value
+work at the cost of 81 high-value requests. The day-1 rationale predicted exactly this; the day-2 agent did not notice it
+had just committed the error it named.
+
+## 10. The guardrails leave no trace
+`dropped` is `[]` in all five `decided` lines, including the day research explicitly argued for skipping a workload, and
+nothing records whether guardrail 3 (pro-rata budget scaling in `strategy.ts`) rewrote any `amountWei`. Every agent lands
+on 0.001992 of 0.002 ETH, which is only explainable if the LLM is already sizing to the cap or if scaling silently ran.
+A bid that was clipped or dropped is currently indistinguishable from one the model chose.
+
+---
+
+## What I would change first
+1. Add `day` and `auction` to the `settled` line, plus `bidIds`, `filled`, `spent`, and the final clearing price.
+2. Log a `bid-skipped`/`decide-failed` line whenever a decided bid produces no tx — day 1 currently shows neither.
+3. Log `expectedClearingEth` and any guardrail rewrite (`maxPrice` clipped, `credits` clipped, `amountWei` scaled) as a
+   `guardrails` field so the prose rationale can be checked against what was sent.
+4. Put the floor and current clearing into the prompt verbatim and reject a rationale that restates a different floor.
+5. Add non-graduation as an explicit branch in the system prompt: "if you expect no graduation, bid nothing".

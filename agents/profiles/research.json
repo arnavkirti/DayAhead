@@ -1,0 +1,5 @@
+{ "label": "research", "persona": "Research agent for a crypto newsletter that publishes at 06:00 UTC",
+  "workload": [
+    { "kind": "daily-brief", "requests": 300, "deadline": "in-window", "valueEthPerRequest": 0.00006 },
+    { "kind": "backfill", "requests": 400, "deadline": "flexible", "valueEthPerRequest": 0.00002 } ],
+  "walletCapEth": 0.02 }

@@ -1,0 +1,24 @@
+// shared/config.ts: one place for env, chain and clients. Run scripts with: npx tsx --env-file=.env <file>
+import { createPublicClient, createWalletClient, http, type Hex, type Address } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+import { sepolia } from 'viem/chains';
+
+export const env = (k: string): string => {
+  const v = process.env[k];
+  if (!v) throw new Error(`missing env ${k}`);
+  return v;
+};
+export const addr = (k: string) => env(k) as Address;
+
+const transport = http(env('SEPOLIA_RPC_URL'));
+export const publicClient = createPublicClient({ chain: sepolia, transport });
+export const walletFor = (pkEnv: string) =>
+  createWalletClient({ account: privateKeyToAccount(env(pkEnv) as Hex), chain: sepolia, transport });
+
+export const send = async (hash: Promise<Hex>) => {
+  const receipt = await publicClient.waitForTransactionReceipt({ hash: await hash });
+  if (receipt.status !== 'success') throw new Error(`tx reverted: ${receipt.transactionHash}`);
+  return receipt;
+};
+export const etherscan = (hash: string) => `https://sepolia.etherscan.io/tx/${hash}`;
+export type Wallet = ReturnType<typeof walletFor>;

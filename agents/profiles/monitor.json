@@ -1,0 +1,3 @@
+{ "label": "monitor", "persona": "On-chain monitoring agent that must answer alerts within minutes",
+  "workload": [ { "kind": "alerts", "requests": 200, "deadline": "in-window", "valueEthPerRequest": 0.00004 } ],
+  "walletCapEth": 0.008 }

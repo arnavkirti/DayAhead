@@ -1,0 +1,3 @@
+{ "label": "batch", "persona": "Batch summarizer for an archive; nothing is urgent",
+  "workload": [ { "kind": "archive-summaries", "requests": 800, "deadline": "flexible", "valueEthPerRequest": 0.000015 } ],
+  "walletCapEth": 0.012 }
