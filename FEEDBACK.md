@@ -153,3 +153,32 @@ We now read the getter directly in `governance/check.ts` and print `ok`/`MISSING
 role on the account. Querying it from the owner's EOA as `from` is fine; querying the EOA itself as the contract
 returns `0x` and silently looks like "no targets", which is how the first version of our own check reported
 zero.
+
+## 14. A guard refusal has two different on-chain shapes, and the docs describe one
+
+The same refusal — an unapproved target — surfaces two ways depending on where the guard says no:
+
+| Where the guard refuses | Outer tx status | Account's record | SDK signal |
+| --- | --- | --- | --- |
+| Inside the handler that the account calls | `success` | `FAILED` | `assertInnerSuccess` throws |
+| In the top-level frame (as with `submitBid` against an unapproved auction) | **`0x0`** | **none written** | nothing throws |
+
+Bloxchain's guide is explicit that "the outer transaction reports success while the call inside fails", and
+`assertInnerSuccess` implements exactly that. It says nothing about the second shape, where the transaction
+itself reverts and there is no record to inspect — so a caller who only checks for the FAILED record sees a
+successful action. Ours did: `test-6` logged a governed bid into the treasurer-approved auction's *lookalike*
+as `bid` with `bidId: null`, from receipts whose status was `0x0`.
+
+The check that catches both is cheap and should be in the first example of the guard docs:
+
+```ts
+const receipt = await res.wait();
+if (receipt.status !== 'success') throw new Error(`outer transaction reverted: ${receipt.transactionHash}`);
+assertInnerSuccess(receipt, { address: account() });   // the documented case, still needed
+```
+
+**Related, same area:** a `requestAndApproveExecution` that will be refused is caught by the SDK's pre-flight
+`simulateContract`, so the default path never sends anything and there is no transaction to link in a demo or a
+post-mortem. `simulationMode: 'skip'` is supported by `executeWriteContract` but is not mentioned in the
+guard-controller docs; with it the refusal becomes a mined, explorer-visible revert, which is what a
+"rejected action onchain" requirement actually asks for.

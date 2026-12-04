@@ -47,6 +47,57 @@ Bidders: research `0x1f9A7E57A2EE739cE3cD27Ed579005EA705bE8fB` (630.64 credits l
 4. **Bids buy more credits than the plan asks for.** CCA bids are currency bids: monitor asked for 200 credits, deposited 0.004 ETH, and received 302.62 credits at the 1.336e-5 clearing price. `agents/strategy.ts` sizes the deposit as `credits × expectedClearing`, so the `credits` field in the log is a request, not a bound.
 5. **test-4 completed the loop but the completions are unusable.** monitor returned three invented headlines (an Optimism–Apple partnership, a zkSync "Era 2.0" launch); research refused to summarise news from its own future. The product works; the demo output does not.
 
+## Test-6: four of four agents, the full 121 blocks, and a mined rejection
+
+Auction `0x49e0C35b2Cd9CEAa4b9359C67Bc946763D493618`, credit `0xf47af8a8…7288`, blocks 12,269,709–12,269,830
+(the full 121-block day, ~24 minutes). Graduated, clearing **1.5e-5**, **995 of 1,000 credits sold for 0.01492
+ETH**, swept at 12,269,854 and 12,269,855. Credit supply ended at **998**: research and monitor each burned one.
+
+| Agent | Decision | Outcome | Completion |
+| --- | --- | --- | --- |
+| research | daily-brief 300 + backfill 400 | bids landed, settled, claimed | `redeemed verified=true` (358 chars) |
+| monitor | alerts 200 | **first run ever**, bid landed, settled, claimed | `redeemed verified=true` (275 chars) |
+| batch | archive-summaries 800 | bid landed, outbid to **0 credits** | `redeem-failed` — see below |
+| treasury | risk-notes 150 | **priced out at submit** (`BidMustBeAboveClearingPrice`) | none |
+
+All four agents discovered and decided in the same day for the first time — the 121-block window is what made
+that possible: a full day gives the LLM room, and every decision in `test-5`'s 21-block day was a race.
+
+### Four failures this run exposed, all fixed
+
+1. **A failed transaction was recorded as a bid.** The treasury's rejection attempts produced receipts with
+   `status 0x0`, but the run logged `bid` with `bidId: null` — `assertInnerSuccess` looks for a FAILED record
+   inside the account, and a guard that refuses in the top-level frame reverts the whole transaction instead,
+   leaving no record to find. `waitInner` now checks the outer status first, and a bid requires a
+   `BidSubmitted` event or it is a failure. Without this, `test-6` "proved" a governed bid into an unapproved
+   auction.
+2. **`bid-skipped` lost the error identity.** viem puts the custom-error selector on the second line of the
+   message, so the first-line truncation logged `reverted with the following signature:` and nothing else.
+   `shared/errors.ts` now names the selectors we have met and always includes the 4-byte value.
+3. **Rejection demos used the wrong auction's ticks.** The hint came from the real day, so the lookalike
+   answered `TickPreviousPriceInvalid` before the guard was ever reached. The hint is now read from the target,
+   and the demo gates on the *target's* block window — it previously failed with `AuctionNotStarted` and then
+   refused to run once the real day had ended.
+4. **The market moved between decide and send.** treasury's 1.33e-5 maximum was above the clearing at decision
+   time and below it (~1.407e-5) by the time its meta-transaction executed. Both agents now re-read the clearing
+   price immediately before each send and skip with `priced out at submit: live clearing … >= max …`.
+
+Also fixed: an agent holding nothing tried to spend a whole credit (`ERC20InsufficientBalance`). Both loops now
+read their balance and either spend what they hold (dust included) or log `redeem-skipped: no credits`.
+
+### The rejection, captured
+
+```bash
+LOOKALIKE=1 DEMO_WINDOW=1 npm run provider:open-day -- fake-07
+FAKE_AUCTION=<lookalike> FORCE_ONCHAIN=1 npm run gov:agent -- treasury
+# bid-skipped · outer transaction reverted:
+#   https://sepolia.etherscan.io/tx/0xd5cda1639b0029b4c455d5a0b8e6a500b7eb509810c6220499aff4d877c09463
+```
+
+`FORCE_ONCHAIN=1` passes `simulationMode: 'skip'` to the SDK, so the refusal is a mined transaction a judge can
+open rather than a simulation error that never touched the chain. The treasurer's approval is the only difference
+between this and the `test-5`/`test-6` bids that landed: same account, same function, different target.
+
 ## Test-5, three agents and both exit paths
 
 Auction `0x1BF0bf55…18CC`, credit `0xdb3bec54…692c`, clearing **1.8e-5** (the backfill bid's own maximum),

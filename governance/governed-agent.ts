@@ -5,13 +5,15 @@ import { readFileSync } from 'node:fs';
 import { encodeAbiParameters, parseEventLogs, parseAbiParameters, type Address } from 'viem';
 import { publicClient, walletFor, env, etherscan } from '../shared/config';
 import { discover } from '../shared/ens';
-import { prevTickHint, auctionAbi } from '../shared/cca';
+import { prevTickHint, auctionAbi, q96ToEth } from '../shared/cca';
 import { readMarket } from '../agents/market';
 import { decide, type Profile } from '../agents/strategy';
 import { initializedTicks } from '../agents/bid';
 import { settle } from '../agents/settle';
 import { redeem } from '../agents/redeem';
 import { sourceFor } from '../agents/source';
+import { creditAbi } from '../shared/abis';
+import { weiToCredits } from '../shared/credits';
 import { logEvent, reason } from '../agents/eventlog';
 import { agentCall, account, SUBMIT_BID, SPEND } from './blox';
 
@@ -42,6 +44,14 @@ const bidIds: bigint[] = [];
 for (const b of bids) {
   const hint = prevTickHint(await initializedTicks(target, targetStart), b.maxPriceQ96);
   const params = encodeAbiParameters(parseAbiParameters('uint256, uint128, address, uint256, bytes'), [b.maxPriceQ96, b.amountWei, acct, hint, '0x']);
+  // The market moves between the decision and the send: re-read the clearing price and skip a bid that is no
+  // longer above it rather than send a transaction that must revert (test-6's treasury hit BidMustBeAboveClearingPrice).
+  const live = await readMarket(day.auction);
+  if (b.maxPriceQ96 <= live.clearingQ96) {
+    log({ step: 'bid-skipped', day: day.name, kind: b.kind, credits: b.credits, amountWei: b.amountWei, via: 'BasicAccount',
+      reason: `priced out at submit: live clearing ${q96ToEth(live.clearingQ96)} >= max ${q96ToEth(b.maxPriceQ96)}` });
+    continue;
+  }
   let sent: { hash?: `0x${string}`; transactionHash?: `0x${string}` } | undefined;
   try {
     const res = await agentCall(target, SUBMIT_BID, params, b.amountWei, 'CCA_BID',
@@ -49,7 +59,10 @@ for (const b of bids) {
     sent = res;
     const rcpt = await res.wait();
     const [ev] = parseEventLogs({ abi: auctionAbi, logs: rcpt.logs, eventName: 'BidSubmitted' });
-    if (ev) bidIds.push(ev.args.id!);
+    // No event means no bid, whatever the receipts said: logging a `bid` with a null id is how test-6 recorded
+    // two failed transactions as filled positions.
+    if (!ev) throw new Error(`no BidSubmitted event in ${rcpt.transactionHash}: the bid did not land`);
+    bidIds.push(ev.args.id!);
     log({ step: 'bid', day: day.name, kind: b.kind, bidId: ev?.args.id, credits: b.credits, maxPriceQ96: b.maxPriceQ96,
       amountWei: b.amountWei, owner: acct, via: 'BasicAccount', tx: etherscan(rcpt.transactionHash) });
   } catch (e) {
@@ -75,8 +88,12 @@ catch (e) {
 log({ step: 'settled', day: day.name, auction: day.auction, ...settled });
 if (settled.graduated) {
   const kind = profile.workload[0].kind;
+  // Never spend more than the account holds: a fully outbid bidder has nothing, a partial fill can be dust, and
+  // the gateway charges fractional credits, so the balance itself is a valid amount.
+  const balance = await publicClient.readContract({ address: day.credit, abi: creditAbi, functionName: 'balanceOf', args: [acct] }) as bigint;
+  if (balance === 0n) { log({ step: 'redeem-skipped', day: day.name, kind, reason: 'no credits after the auction' }); process.exit(0); }
   try {
-    const receipt = await redeem(gateway, acct, { prompt: `${kind}: draft a two-line risk note`, credits: 1, source: sourceFor(kind) },
+    const receipt = await redeem(gateway, acct, { prompt: `${kind}: draft a two-line risk note`, credits: weiToCredits(balance < 10n ** 18n ? balance : 10n ** 18n), source: sourceFor(kind) },
       async (p) => {
         const params = encodeAbiParameters(parseAbiParameters('address, uint256, bytes32'), [p.credit, p.amount, p.jobId]);
         return (await (await agentCall(p.redeemer, SPEND, params, 0n, 'CREDIT_SPEND')).wait()).transactionHash;

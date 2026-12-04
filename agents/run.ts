@@ -4,10 +4,13 @@ import { publicClient, walletFor, env, etherscan } from '../shared/config';
 import { discover } from '../shared/ens';
 import { readMarket } from './market';
 import { decide, type Profile } from './strategy';
+import { q96ToEth } from '../shared/cca';
 import { submitBid } from './bid';
 import { settle } from './settle';
 import { redeem, payFromWallet } from './redeem';
 import { sourceFor } from './source';
+import { creditAbi } from '../shared/abis';
+import { weiToCredits } from '../shared/credits';
 import { logEvent, reason } from './eventlog';
 
 const label = process.argv[2] ?? 'research';
@@ -36,6 +39,14 @@ log({ step: 'decided', day: day.name, auction: day.auction, rationale: plan.rati
 const deployBlock = m.startBlock; // bids, new ticks and checkpoints only happen from startBlock on
 const bidIds: bigint[] = [];
 for (const b of bids) {
+  // The market moves between the decision and the send. Re-read the clearing price and skip a bid that is no
+  // longer above it instead of sending a transaction that must revert (test-6's treasury hit exactly this).
+  const live = await readMarket(day.auction);
+  if (b.maxPriceQ96 <= live.clearingQ96) {
+    log({ step: 'bid-skipped', day: day.name, kind: b.kind, credits: b.credits, amountWei: b.amountWei,
+      reason: `priced out at submit: live clearing ${q96ToEth(live.clearingQ96)} >= max ${q96ToEth(b.maxPriceQ96)}` });
+    continue;
+  }
   try {
     const { bidId, hash } = await submitBid(wallet, day.auction, me, b.maxPriceQ96, b.amountWei, deployBlock);
     bidIds.push(bidId);
@@ -61,9 +72,14 @@ catch (e) {
 log({ step: 'settled', day: day.name, auction: day.auction, ...settled });
 if (settled.graduated) {
   const kind = profile.workload[0].kind;
+  // Never spend more than we hold: a fully outbid bidder has nothing, and a partial fill can be dust. The
+  // gateway charges fractional credits, so the balance itself is a valid amount.
+  const balance = await publicClient.readContract({ address: day.credit, abi: creditAbi, functionName: 'balanceOf', args: [me] }) as bigint;
   try {
+    if (balance === 0n) { log({ step: 'redeem-skipped', day: day.name, kind, reason: 'no credits after the auction' }); process.exit(0); }
     const receipt = await redeem(gateway, me,
-      { prompt: `${kind}: summarize these headlines in 80 words`, credits: 1, source: sourceFor(kind) }, payFromWallet(wallet));
+      { prompt: `${kind}: summarize these headlines in 80 words`, credits: weiToCredits(balance < 10n ** 18n ? balance : 10n ** 18n), source: sourceFor(kind) },
+      payFromWallet(wallet));
     log({ step: 'redeemed', day: day.name, ...receipt });
   } catch (e) {
     // The credit may already be burned. Say so: test-5's treasury redeem left no line at all.

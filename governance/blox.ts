@@ -56,9 +56,14 @@ async function priceInner(to: Address, data: Hex, value: bigint, label: string):
 }
 const outerGas = (inner: bigint) => inner + OUTER_OVERHEAD;
 
-/** Wait for the receipt, then throw if the call inside the account failed. */
+/** Wait for the receipt, then throw if either the outer transaction or the call inside the account failed. */
 async function waitInner(res: { wait: () => Promise<any> }) {
   const receipt = await res.wait();
+  // The outer status is checked first. A guard that refuses in the top-level frame reverts the whole
+  // transaction (status 0x0) and leaves no FAILED record for assertInnerSuccess to find, so checking only the
+  // record reported a rejected bid as a successful one in test-6.
+  if (receipt.status !== 'success')
+    throw new Error(`outer transaction reverted: https://sepolia.etherscan.io/tx/${receipt.transactionHash}`);
   assertInnerSuccess(receipt, { address: account() });
   return receipt;
 }

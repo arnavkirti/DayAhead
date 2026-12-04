@@ -22,9 +22,9 @@ Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)*
 | Sweep currency and unsold credits | working and idempotent (test-3, test-4, test-5 all swept) |
 | `BidCapHook` anti-hoarding | live on test-5: published as `dayahead.hook`, three bids validated |
 | Governed bid through the Bloxchain account | **whole leg proven on test-5**: bid, exit, claim, spend, completion |
-| `TargetNotWhitelisted` rejection | wired, **no recorded run yet** |
+| Rejection of an unapproved auction | **captured on test-6** as a mined failed tx |
 | Console: reasoning, supply sold, redemptions, governance | header, price curve and bid table only |
-| `monitor` agent | profile exists, **never run** |
+| `monitor` agent | ran in test-6, bid 200 credits, redeemed a verified completion |
 
 `forge build` clean, `forge test` 8/8, `npm run test:guardrails` 6/6, `npm run typecheck` clean with no unused
 locals or parameters.
