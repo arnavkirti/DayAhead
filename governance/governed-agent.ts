@@ -6,6 +6,7 @@ import { encodeAbiParameters, formatEther, parseEther, parseEventLogs, parseAbiP
 import { publicClient, walletFor, env, etherscan } from '../shared/config';
 import { discover } from '../shared/ens';
 import { prevTickHint, auctionAbi, ethToQ96, q96ToEth } from '../shared/cca';
+import { historyFor } from '../shared/history';
 import { readMarket } from '../agents/market';
 import { decide, affordableCredits, raceRetryPrice, weiForCredits, type Profile } from '../agents/strategy';
 import { initializedTicks } from '../agents/bid';
@@ -14,7 +15,7 @@ import { redeem } from '../agents/redeem';
 import { sourceFor } from '../agents/source';
 import { creditAbi } from '../shared/abis';
 import { weiToCredits } from '../shared/credits';
-import { logEvent, reason } from '../agents/eventlog';
+import { logEvent, reason, readLog } from '../agents/eventlog';
 import { agentCall, account, SUBMIT_BID, SPEND } from './blox';
 
 // Kept back for the day's remaining transactions: bid, exit, claim, redeem.
@@ -34,8 +35,9 @@ log({ step: 'discovered', day: day.name, auction: day.auction, governed: acct, t
 let m = await readMarket(target);
 while (m.head < m.startBlock) { await new Promise((r) => setTimeout(r, 12_000)); m = await readMarket(target); }
 if (m.head >= m.endBlock) throw new Error(`${target} ended at block ${m.endBlock}; open a fresh lookalike first`);
-const { plan, bids, dropped, guardrails } = await decide(profile, m);
-log({ step: 'decided', day: day.name, auction: day.auction, rationale: plan.rationale, bids, dropped, guardrails });
+const anchor = historyFor(label, readLog());
+const { plan, bids, dropped, guardrails } = await decide(profile, m, anchor);
+log({ step: 'decided', day: day.name, auction: day.auction, rationale: plan.rationale, bids, asked: plan.bids, dropped, guardrails, history: anchor });
 
 const deployBlock = m.startBlock;
 // The hint must come from the auction the bid is actually sent to. Using the real day's ticks for a lookalike
@@ -89,7 +91,7 @@ for (const b of bids) {
     if (/0x5f259e52|BidMustBeAboveClearingPrice/.test(why) && !b.retried) {
       const live2 = await readMarket(target);
       const cap = ethToQ96(String(profile.workload.find((w) => w.kind === b.kind)?.valueEthPerRequest ?? 0));
-      const bumped = raceRetryPrice(live2.clearingQ96, live2.tickQ96, cap);
+      const bumped = raceRetryPrice(live2.clearingQ96, live2.tickQ96, cap, b.maxPriceQ96);
       if (bumped !== undefined) {
         log({ step: 'guardrail', day: day.name, kind: b.kind, via: 'BasicAccount',
           note: `clearing moved under the bid; retrying once at ${q96ToEth(bumped)} (was ${q96ToEth(b.maxPriceQ96)})` });

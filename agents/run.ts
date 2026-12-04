@@ -6,6 +6,7 @@ import { discover } from '../shared/ens';
 import { readMarket } from './market';
 import { decide, affordableCredits, raceRetryPrice, weiForCredits, type Profile } from './strategy';
 import { ethToQ96, q96ToEth } from '../shared/cca';
+import { historyFor } from '../shared/history';
 
 // Kept back for the rest of the day's transactions: bid, exit, claim, redeem, each a few hundred thousand gas.
 const GAS_RESERVE = parseEther('0.0025');
@@ -15,7 +16,7 @@ import { redeem, payFromWallet } from './redeem';
 import { sourceFor } from './source';
 import { creditAbi } from '../shared/abis';
 import { weiToCredits } from '../shared/credits';
-import { logEvent, reason } from './eventlog';
+import { logEvent, reason, readLog } from './eventlog';
 
 const label = process.argv[2] ?? 'research';
 const profile: Profile = JSON.parse(readFileSync(`agents/profiles/${label}.json`, 'utf8'));
@@ -33,12 +34,15 @@ while (m.head < m.startBlock) { await new Promise((r) => setTimeout(r, 12_000));
 if (m.head >= m.endBlock) throw new Error(`${day.name} ended at block ${m.endBlock}; open a new day first`);
 // The LLM can return malformed JSON; zod rejects it. Retry up to 3 times with a fresh market read.
 let decision: Awaited<ReturnType<typeof decide>> | undefined;
+// The price anchor: what previous days cleared at, and how often this agent's bids were filled. Named `anchor`
+// rather than `history`, which is a DOM global the typechecker used to accept for it (see tsconfig lib).
+const anchor = historyFor(label, readLog());
 for (let i = 0; i < 3 && !decision; i++) {
-  try { decision = await decide(profile, m); } catch (e) { log({ step: 'decide-failed', reason: reason(e) }); m = await readMarket(day.auction); }
+  try { decision = await decide(profile, m, anchor); } catch (e) { log({ step: 'decide-failed', reason: reason(e) }); m = await readMarket(day.auction); }
 }
 if (!decision) throw new Error('no valid plan after 3 tries');
 const { plan, bids, dropped, guardrails } = decision;
-log({ step: 'decided', day: day.name, auction: day.auction, rationale: plan.rationale, bids, dropped, guardrails });
+log({ step: 'decided', day: day.name, auction: day.auction, rationale: plan.rationale, bids, asked: plan.bids, dropped, guardrails, history: anchor });
 
 const deployBlock = m.startBlock; // bids, new ticks and checkpoints only happen from startBlock on
 const bidIds: bigint[] = [];
@@ -80,7 +84,7 @@ for (const b of bids) {
     if (/0x5f259e52|BidMustBeAboveClearingPrice/.test(why) && !b.retried) {
       const live2 = await readMarket(day.auction);
       const cap = ethToQ96(String(profile.workload.find((w) => w.kind === b.kind)?.valueEthPerRequest ?? 0));
-      const bumped = raceRetryPrice(live2.clearingQ96, live2.tickQ96, cap);
+      const bumped = raceRetryPrice(live2.clearingQ96, live2.tickQ96, cap, b.maxPriceQ96);
       if (bumped !== undefined) {
         log({ step: 'guardrail', day: day.name, kind: b.kind,
           note: `clearing moved under the bid; retrying once at ${q96ToEth(bumped)} (was ${q96ToEth(b.maxPriceQ96)})` });

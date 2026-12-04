@@ -21,7 +21,7 @@
     "web": "npm run web:snapshot && vite web",
     "typecheck": "tsc -p . && tsc -p tsconfig.web.json",
     "test:guardrails": "node --import tsx --test agents/strategy.test.ts",
-    "test": "node --import tsx --test agents/strategy.test.ts shared/coverage.test.ts shared/credits.test.ts shared/dotenv.test.ts shared/errors.test.ts shared/panel.test.ts",
+    "test": "node --import tsx --test agents/strategy.test.ts shared/coverage.test.ts shared/credits.test.ts shared/dotenv.test.ts shared/errors.test.ts shared/panel.test.ts shared/history.test.ts",
     "web:snapshot": "tsx --env-file=.env scripts/snapshot.ts",
     "web:build": "npm run web:snapshot && npm run build && node scripts/scrub-falsepositives.mjs",
     "build": "vite build web --outDir ../dist-web",

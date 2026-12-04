@@ -13,6 +13,8 @@ export type LogEntry = {
   refundedWei?: string; spentWei?: string; exits?: Exit[]; claims?: { bidId: string; tokens: string; tx: string }[];
   verified?: boolean; outputLen?: number; method?: string; missing?: number; attempts?: number; output?: string;
   target?: string; bids?: number; auction?: string; owner?: string; via?: string;
+  /** The LLM's own plan, kept so its forecast can be compared with what the auction actually cleared at. */
+  asked?: { kind?: string; credits?: number; maxPriceEth?: number; expectedClearingEth?: number }[];
 };
 
 import { formatUnits } from 'viem';
@@ -39,6 +41,8 @@ export type Run = {
   label: string; name: string; auction?: string;
   bids: RunBid[]; skips: RunSkip[]; refunds: RunRefund[]; claims: RunClaim[]; redeems: RunRedeem[];
   graduated?: boolean; clearingEth?: number; refundedEth: number; spentEth: number;
+  /** What the agents forecast the clearing would be, averaged over the day's asked bids. */
+  forecastEth?: number;
   /** Blocks the day ran for, when the log says: they differ (21-block dry runs vs the full 121). */
   firstSeen?: number; lastSeen?: number;
 };
@@ -54,6 +58,7 @@ const num = (v: number | string | undefined) => (v === undefined ? 0 : typeof v 
 
 export function runs(log: LogEntry[]): Run[] {
   const byLabel = new Map<string, Run>();
+  const forecastSamples = new Map<string, { sum: number; n: number }>();
   const get = (label: string, name: string) => {
     let r = byLabel.get(label);
     if (!r) {
@@ -86,6 +91,21 @@ export function runs(log: LogEntry[]): Run[] {
           currencyRefundedEth: eth(x.currencyRefunded), tx: x.tx });
       for (const c of e.claims ?? [])
         r.claims.push({ agent: e.agent, bidId: c.bidId, tokens: Number(BigInt(c.tokens)) / 1e18, tx: c.tx });
+    } else if (e.step === 'decided' && Array.isArray(e.asked)) {
+      // The forecast lives on the LLM's own plan, logged as `asked` so it can be compared with what the auction
+      // actually cleared at. Days before this was recorded simply have no forecast.
+      const forecasts = (e.asked as unknown as { expectedClearingEth?: number }[])
+        .map((b) => Number(b?.expectedClearingEth))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      // Average across every agent that decided that day, not the last one to write a line: a market forecast is
+      // the crowd's, and taking the last writer made it one agent's opinion.
+      if (forecasts.length) {
+        const acc = forecasts.reduce((a, b) => a + b, 0);
+        const seen = (forecastSamples.get(label) ?? { sum: 0, n: 0 });
+        forecastSamples.set(label, { sum: seen.sum + acc, n: seen.n + forecasts.length });
+        const total = forecastSamples.get(label)!;
+        r.forecastEth = total.sum / total.n;
+      }
     } else if (e.step === 'redeemed') {
       r.redeems.push({ agent: e.agent, credits: eth(e.amountWei), verified: !!e.verified, outputLen: num(e.outputLen),
         method: e.method ?? '?', missing: num(e.missing), attempts: num(e.attempts) || 1, output: e.output ?? '', tx: e.txHash });

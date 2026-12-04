@@ -1,2 +1,2 @@
-{ "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler", "strict": true, "skipLibCheck": true, "noEmit": true, "resolveJsonModule": true, "types": ["node"] },
+{ "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler", "strict": true, "skipLibCheck": true, "lib": ["ES2022"], "noEmit": true, "resolveJsonModule": true, "types": ["node"] },
   "include": ["shared", "provider", "agents", "governance"] }

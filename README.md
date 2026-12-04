@@ -57,6 +57,8 @@ browser, no live polling, and every figure on it is traceable to a transaction t
 - **04 agents** — the four personas and their last recorded reasoning
 - **05 governance** — the account's whitelists, plus both verdicts on chain: an allowed bid and a mined refusal
 - **06 history** — seven days side by side, read back from the auctions
+- **memory** — before deciding, each agent is given the last five days' clearing and how often its own bids
+  filled (`shared/history.ts`), and the day panel prints **forecast vs actual** side by side
 - **04 agents → run one yourself** — pick a persona and let it decide against the live market: real model, real
   guardrails, nothing signed (`POST /v1/agents/decide`)
 - **07 feed → check any transaction** — paste a Sepolia hash and the page decodes it into plain English, so a

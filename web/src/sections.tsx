@@ -158,6 +158,19 @@ export function Market({ snaps }: { snaps: Run[] }) {
             <dt>credit</dt><dd><a href={`https://sepolia.etherscan.io/address/${c.credit}`} target="_blank" rel="noreferrer">{short(c.credit)}</a></dd>
             <dt>window</dt><dd>blocks {c.startBlock} → {c.endBlock}</dd>
             <dt>clearing</dt><dd>{exp(c.clearingEth)} ETH / credit</dd>
+            {day.forecastEth !== undefined && (
+              <>
+                <dt>forecast</dt>
+                <dd>
+                  {exp(day.forecastEth)} → {exp(c.clearingEth)}{' '}
+                  <span className={Math.abs((day.forecastEth - (c.clearingEth ?? 0)) / (c.clearingEth || 1)) < 0.1 ? 'mint' : 'amber'}>
+                    ({day.forecastEth > (c.clearingEth ?? 0) ? '+' : ''}
+                    {(((day.forecastEth - (c.clearingEth ?? 0)) / (c.clearingEth || 1)) * 100).toFixed(0)}%)
+                  </span>{' '}
+                  <span className="dimmer">what the agents expected, against what the auction did</span>
+                </dd>
+              </>
+            )}
             <dt>sold</dt><dd>{c.soldCredits?.toFixed(2)} of {c.supplyCredits} credits</dd>
             <dt>swept</dt><dd>{c.graduated ? `currency at ${c.sweepCurrencyBlock}, unsold at ${c.sweepUnsoldBlock}` : `unsold supply at ${c.sweepUnsoldBlock}`}</dd>
           </dl>
@@ -216,16 +229,29 @@ export function Market({ snaps }: { snaps: Run[] }) {
           <div className="tbl-title">outcomes · refunds and claims</div>
           {day.refunds.length || day.claims.length ? (
             <table>
-              <thead><tr><th>agent</th><th>path</th><th className="right">credits</th><th className="right">refunded</th><th>tx</th></tr></thead>
+              <thead><tr><th>agent</th><th>path</th><th className="right">credits</th><th className="right">of asked</th><th className="right">refunded</th><th>tx</th></tr></thead>
               <tbody>
-                {day.refunds.map((r, i) => (
-                  <tr key={`r${i}`}><td className="mono">{r.agent}</td><td className="dim mono">{r.path}</td>
-                    <td className="mono right">{r.tokensFilled.toFixed(4)}</td><td className="mono right amber">{eth(r.currencyRefundedEth)}</td>
-                    <td className="mono">{r.tx ? <a href={unhex(r.tx)} target="_blank" rel="noreferrer">{short(txLink(r.tx))}</a> : '—'}</td></tr>
-                ))}
+                {day.refunds.map((r, i) => {
+                  // A partial fill is the interesting row: credits filled against credits asked for.
+                  const asked = day.bids.filter((b) => b.agent === r.agent).reduce((t, b) => t + b.credits, 0);
+                  const pct = asked > 0 ? (r.tokensFilled / asked) * 100 : undefined;
+                  const partial = pct !== undefined && pct > 0 && pct < 99.9;
+                  return (
+                    <tr key={`r${i}`}><td className="mono">{r.agent}</td><td className="dim mono">{r.path}</td>
+                      <td className="mono right">{r.tokensFilled.toFixed(4)}</td>
+                      <td className={`mono right ${partial ? 'amber' : 'dim'}`}
+                        title={pct !== undefined && pct > 100
+                          ? 'more than asked: a deposit buys credits at the clearing price, which came in below this bid’s ceiling'
+                          : partial ? 'partially filled: the rest of the deposit came back' : undefined}>
+                        {pct === undefined ? '—' : `${pct.toFixed(pct < 1 ? 2 : 0)}%`}
+                      </td>
+                      <td className="mono right amber">{eth(r.currencyRefundedEth)}</td>
+                      <td className="mono">{r.tx ? <a href={unhex(r.tx)} target="_blank" rel="noreferrer">{short(txLink(r.tx))}</a> : '—'}</td></tr>
+                  );
+                })}
                 {day.claims.map((r, i) => (
                   <tr key={`c${i}`}><td className="mono">{r.agent}</td><td className="dim mono">claimed</td>
-                    <td className="mono right mint">{r.tokens.toFixed(4)}</td><td className="mono right dim">—</td>
+                    <td className="mono right mint">{r.tokens.toFixed(4)}</td><td className="mono right dim">—</td><td className="mono right dim">—</td>
                     <td className="mono">{r.tx ? <a href={unhex(r.tx)} target="_blank" rel="noreferrer">{short(txLink(r.tx))}</a> : '—'}</td></tr>
                 ))}
               </tbody>

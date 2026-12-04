@@ -47,6 +47,35 @@ Bidders: research `0x1f9A7E57A2EE739cE3cD27Ed579005EA705bE8fB` (630.64 credits l
 4. **Bids buy more credits than the plan asks for.** CCA bids are currency bids: monitor asked for 200 credits, deposited 0.004 ETH, and received 302.62 credits at the 1.336e-5 clearing price. `agents/strategy.ts` sizes the deposit as `credits × expectedClearing`, so the `credits` field in the log is a request, not a bound.
 5. **test-4 completed the loop but the completions are unusable.** monitor returned three invented headlines (an Optimism–Apple partnership, a zkSync "Era 2.0" launch); research refused to summarise news from its own future. The product works; the demo output does not.
 
+## Test-10 and test-11: the agents start remembering
+
+**test-10** (`0x92bFBDcC…44C6`, a small day) did not graduate: 195 credits cleared at the 1e-5 floor against a
+0.005 threshold, and the treasury took its deposit back in full. It exists here for one reason: it is the day the
+memory change broke. `agents/run.ts` had named its price anchor `history`, which TypeScript accepts because
+`history` is a DOM global, and Node has no such global — the batch agent died between deciding and bidding with
+`ReferenceError: history is not defined`. The server tsconfig now compiles with `lib: ["ES2022"]` and no DOM, so
+that class of bug is a compile error, and the anchor is computed by a tested helper (`historyFor`).
+
+**test-11** (`0xD8f79AAd…5e7f`) is the first day with memory. All four agents logged the same anchor before
+deciding:
+
+> `clearing averaged 1.64e-5 ETH/credit over the last 5 day(s), trend down; your bids were filled 75% of the time`
+
+and the rationales cite it. Graduated: **0.021 ETH raised, 990 credits sold at 2.1212e-5**, swept at
+12,271,876/877. research filled **707.14 credits from a 300-credit ask** — a CCA deposit buys credits *at the
+clearing*, so asking for 300 at a 6e-5 ceiling and clearing at 1.02e-5 buys more than was asked. The console shows
+that as `237%` with a tooltip rather than hiding it.
+
+The race retry also fired for the first time in production, and immediately earned its guard:
+
+```
+research guardrail · clearing moved under the bid; retrying once at 0.0000101999 (was 0.0000159999)
+```
+
+It re-priced a 1.6e-5 bid **down** to 1.02e-5, because the live clearing happened to be at the floor, and then
+failed again. A retry may raise a ceiling, never lower one; `raceRetryPrice` now takes the price that just failed
+and returns the maximum of the two.
+
 ## Test-9: a governed bid that landed, and an agent that could not pay
 
 Auction `0xF227238F3e25A96F4Ed3eE419c546362fb278075`, credit `0xa0519b27…bd75`, blocks 12,270,802–12,270,923.

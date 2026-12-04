@@ -7,7 +7,8 @@ import { ethToQ96 } from './cca';
 const D = 'test-7.dayahead.eth';
 const day: LogEntry[] = [
   { t: 1, agent: 'research', step: 'discovered', day: D, auction: '0x1111111111111111111111111111111111111111' },
-  { t: 2, agent: 'research', step: 'decided', day: D, rationale: 'the brief is worth more than the backfill' },
+  { t: 2, agent: 'research', step: 'decided', day: D, rationale: 'the brief is worth more than the backfill',
+    asked: [{ kind: 'daily-brief', credits: 100, maxPriceEth: 0.00006, expectedClearingEth: 0.000012 }] },
   { t: 3, agent: 'research', step: 'bid', day: D, kind: 'daily-brief', credits: 100, maxPriceQ96: String(ethToQ96('0.00006')), amountWei: '2000000000000000', bidId: '3', tx: 'https://x/tx/0xaa' },
   { t: 4, agent: 'treasury', step: 'bid-skipped', day: D, kind: 'risk-notes', credits: 150, reason: 'priced out at submit: live clearing 0.00001407 >= max 0.0000133' },
   { t: 5, agent: 'research', step: 'settled', day: D, graduated: false, clearingQ96: String(ethToQ96('0.000015')),
@@ -37,6 +38,12 @@ test('runs: one row per day label, with bids, skips, refunds, claims and redeems
   assert.equal(r.claims.length, 0);
   assert.equal(r.redeems.length, 1);
   assert.equal(r.redeems[0].verified, true);
+});
+
+test('runs: the forecast is the mean of what the model asked, kept beside what actually cleared', () => {
+  const [r] = runs(day);
+  assert.equal(r.forecastEth, 0.000012);      // the model expected 1.2e-5 …
+  assert.equal(r.clearingEth, 0.000015);      // … and the auction cleared at 1.5e-5
 });
 
 test('runs: a day with no log lines does not appear, so the page cannot invent a run', () => {

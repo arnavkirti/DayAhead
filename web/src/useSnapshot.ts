@@ -10,6 +10,8 @@ export type Chain = {
 export type Bid = { agent: string; kind: string; credits: number; maxPriceEth: number; amountEth: number; bidId?: string; tx?: string };
 export type Run = {
   label: string; name: string; auction?: string; bids: Bid[];
+  /** The agents' own forecast of the clearing, averaged over everyone who decided that day. */
+  forecastEth?: number;
   skips: { agent: string; kind: string; credits?: number; reason: string }[];
   refunds: { agent: string; bidId: string; path: string; tokensFilled: number; currencyRefundedEth: number; tx?: string }[];
   claims: { agent: string; bidId: string; tokens: number; tx: string }[];

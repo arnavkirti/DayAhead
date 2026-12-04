@@ -124,3 +124,11 @@ test('raceRetryPrice: a clearing above the value cap yields no retry', () => {
   const tick = Q96 / 10_000_000n;
   assert.equal(raceRetryPrice(ethToQ96('0.000025'), tick, ethToQ96('0.00002')), undefined);
 });
+
+test('raceRetryPrice: a retry never lowers the ceiling that just failed', () => {
+  const tick = Q96 / 10_000_000n;
+  const chosen = ethToQ96('0.000016');          // what the agent decided
+  const clearing = ethToQ96('0.000010');        // the clearing happened to sit at the floor
+  const bumped = raceRetryPrice(clearing, tick, ethToQ96('0.00002'), chosen)!;
+  assert.equal(bumped, chosen);                 // test-11 re-priced 1.6e-5 down to 1.02e-5 before this rule
+});

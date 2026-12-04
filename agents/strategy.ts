@@ -29,6 +29,9 @@ Decide how many credits to buy for each workload and the most you will pay. Rule
 - Work with an in-window deadline deserves a higher max price than flexible work, which can wait for a later day.
 - Use at most 3 bids, one per workload kind you choose to buy for; skip work that isn't worth the price.
 - expectedClearingEth is your forecast of the final price. It is logged for the record; it does not size the deposit.
+- If a history line is present, it says what previous days cleared at and how often your own bids were filled. Anchor
+  expectedClearingEth to it and say in the rationale how you adjusted away from it; a forecast that ignores the
+  record is worse than no forecast, because the page prints both numbers side by side.
 Reply with JSON only: {"bids":[{"kind","credits","maxPriceEth","expectedClearingEth"}],"rationale"}`;
 
 export type GuardedBid = {
@@ -63,9 +66,12 @@ export const creditsForWei = (amountWei: bigint, priceQ96: bigint) => Number((am
  * because other bids moved the clearing between our read and its transaction. One retry at clearing + two ticks,
  * and never above what the workload is worth to the agent, because overpaying to win is not winning.
  */
-export function raceRetryPrice(clearingQ96: bigint, tickQ96: bigint, capQ96: bigint): bigint | undefined {
+export function raceRetryPrice(clearingQ96: bigint, tickQ96: bigint, capQ96: bigint, atLeast = 0n): bigint | undefined {
   const bumped = roundUpToTick(clearingQ96 + tickQ96 * 2n, tickQ96);
-  return bumped <= capQ96 ? bumped : undefined;
+  // Never lower the ceiling that was already chosen: test-11's retry re-priced a 1.6e-5 bid at 1.02e-5 because the
+  // live clearing happened to be at the floor, which is a worse bid than the one that had just failed.
+  const price = bumped > atLeast ? bumped : atLeast;
+  return price <= capQ96 ? price : undefined;
 }
 
 export function affordableCredits(asked: number, maxPriceQ96: bigint, spendableWei: bigint) {
@@ -124,9 +130,12 @@ export function applyGuardrails(p: Profile, m: Market, plan: Plan): Biased {
   return { bids: kept, dropped, guardrails };
 }
 
-export async function decide(p: Profile, m: Market): Promise<{ plan: Plan } & Biased> {
+/** `history` is the anchor from shared/history.ts: what previous days cleared at and how often this agent's bids
+ *  were filled. Optional, because day one of a market has nothing to remember. */
+export async function decide(p: Profile, m: Market, history?: string): Promise<{ plan: Plan } & Biased> {
   const plan = Plan.parse(await chatJSON(SYSTEM, JSON.stringify({
     agent: p.persona, workload: p.workload, walletCapEth: p.walletCapEth, market: describe(m),
+    ...(history ? { history } : {}),
   })));
   return { plan, ...applyGuardrails(p, m, plan) };
 }
