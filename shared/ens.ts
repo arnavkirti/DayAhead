@@ -24,6 +24,11 @@ export const KEYS = {
   window: 'dayahead.window', // "<unix start>-<unix end>"
   hook: 'dayahead.hook',
   status: (label: string) => `dayahead.status.${label}`,
+  // A readable copy of the treasurer's guard policy; the account's own whitelist is the authority.
+  policyAccount: 'dayahead.policy.account',
+  policyBid: 'dayahead.policy.bid',
+  policySpend: 'dayahead.policy.spend',
+  policyUpdated: 'dayahead.policy.updated',
 } as const;
 
 export type Rec = { name: string; key: string; value: string } | { name: string; addr: Address };

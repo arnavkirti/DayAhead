@@ -276,6 +276,7 @@ export function Market({ snaps }: { snaps: Run[] }) {
           ) : <div className="empty">No completion was bought against this day.</div>}
         </div>
       </div>
+      <CreditLife days={snaps} />
       <BidCalculator day={day} />
     </section>
   );
@@ -403,6 +404,52 @@ function AgentRunner({ url }: { url?: string }) {
   );
 }
 
+/** One credit, followed from the bid that bought it to the completion it paid for. Built from the same snapshot as
+ *  everything else: the newest day where one agent both claimed and redeemed. */
+function CreditLife({ days }: { days: Run[] }) {
+  const pick = [...days].reverse().find((d) => d.redeems.some((r) => d.claims.some((c) => c.agent === r.agent)));
+  if (!pick) return null;
+  const redeem = pick.redeems.find((r) => pick.claims.some((c) => c.agent === r.agent))!;
+  const claim = pick.claims.find((c) => c.agent === redeem.agent)!;
+  const mine = pick.bids.filter((b) => b.agent === claim.agent);
+  const asked = mine.reduce((t, b) => t + b.credits, 0);
+  const deposit = mine.reduce((t, b) => t + b.amountEth, 0);
+
+  const steps: { n: string; title: string; value: string; tx?: string }[] = [
+    { n: '01', title: 'bid', value: `${asked} credits asked · ${deposit.toFixed(6)} ETH deposited`, tx: mine[0]?.tx },
+    { n: '02', title: 'fill', value: `${claim.tokens.toFixed(6)} credits at ${exp(pick.chain.clearingEth)} ETH each`, tx: pick.refunds.find((r) => r.agent === claim.agent)?.tx },
+    { n: '03', title: 'claim', value: `${claim.tokens.toFixed(6)} credits moved to the agent`, tx: claim.tx },
+    { n: '04', title: 'spend', value: `${redeem.credits.toFixed(6)} credits burned for one job`, tx: redeem.tx },
+    { n: '05', title: 'completion', value: `${redeem.outputLen} chars · ${redeem.verified ? 'verified against source' : 'unverified'} · ${redeem.attempts} attempt(s)` },
+  ];
+
+  return (
+    <div className="life">
+      <div className="life-head">
+        <span className="mono dim">{pick.label}</span>
+        <span className="dim">· one credit, {claim.agent}, end to end</span>
+      </div>
+      <div className="life-steps">
+        {steps.map((st, i) => (
+          <div className="life-step" key={st.n}>
+            <div className="mono dim" style={{ fontSize: 10.5, letterSpacing: '0.08em' }}>{st.n} · {st.title.toUpperCase()}</div>
+            <div style={{ fontSize: 12.5, marginTop: 4 }}>{st.value}</div>
+            {st.tx
+              ? <a className="mono" style={{ fontSize: 11 }} href={unhex(st.tx)} target="_blank" rel="noreferrer">{short(txLink(st.tx))}</a>
+              : <span className="mono dim" style={{ fontSize: 11 }}>no transaction</span>}
+            {i < steps.length - 1 && <span className="life-arrow">→</span>}
+          </div>
+        ))}
+      </div>
+      {redeem.output && (
+        <div className="mono dim" style={{ fontSize: 11.5, marginTop: 10, overflowWrap: 'anywhere' }}>
+          “{redeem.output.slice(0, 140)}{redeem.output.length > 140 ? '…' : ''}”
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* 04 — the four agents */
 export function Agents({ agents, url }: { agents: Snapshot['agents']; url?: string }) {
   const role: Record<string, string> = {
@@ -447,10 +494,20 @@ export function Governance({ gov, days }: { gov: Snapshot['governance']; days: R
             <dt>submitBid</dt><dd>{gov.submitBidTargets.length} auction(s) whitelisted</dd>
             <dt>spend</dt><dd>{gov.spendTargets.length} redeemer(s) whitelisted</dd>
             <dt>roles</dt><dd>BIDDER_AGENT signs · BROADCASTER_ROLE relays · owner whitelists</dd>
+            {gov.publishedPolicy && (
+              <>
+                <dt>policy (ENS)</dt>
+                <dd>
+                  {gov.publishedPolicy.bid.length} auction(s) · {gov.publishedPolicy.spend.length} redeemer(s)
+                  {gov.publishedPolicy.updated && <span className="dimmer"> · updated {gov.publishedPolicy.updated.slice(0, 16).replace('T', ' ')}</span>}
+                </dd>
+              </>
+            )}
           </dl>
           <p className="dimmer" style={{ fontSize: 12, marginTop: 12 }}>
             <code>flowReadiness</code> reported both flows open while the whitelist held a stale redeemer, which cost
-            a reverted spend. The account is read directly instead.
+            a reverted spend. The account is read directly instead; the <code>dayahead.policy.*</code> text records
+            are a readable copy of it, republished by the treasurer's daily approval.
           </p>
         </div>
         <div className="card">

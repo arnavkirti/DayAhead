@@ -47,6 +47,14 @@ Bidders: research `0x1f9A7E57A2EE739cE3cD27Ed579005EA705bE8fB` (630.64 credits l
 4. **Bids buy more credits than the plan asks for.** CCA bids are currency bids: monitor asked for 200 credits, deposited 0.004 ETH, and received 302.62 credits at the 1.336e-5 clearing price. `agents/strategy.ts` sizes the deposit as `credits × expectedClearing`, so the `credits` field in the log is a request, not a bound.
 5. **test-4 completed the loop but the completions are unusable.** monitor returned three invented headlines (an Optimism–Apple partnership, a zkSync "Era 2.0" launch); research refused to summarise news from its own future. The product works; the demo output does not.
 
+## Test-12: escalation armed
+
+Auction `0xf55A705F…7b16`, opened with the escalation loop in `agents/run.ts`: a standing bid that the clearing has
+passed is exited (it has filled nothing, so the deposit comes back whole) and re-bid at clearing + two ticks, at
+most twice, never above the workload's value. The governed treasury agent does **not** escalate, and that is a
+governance decision rather than a gap: its whitelist authorises `submitBid` and `spend`, and exiting early is a
+different call the treasurer has not approved. Its bids stand and settle like everyone else's.
+
 ## Test-10 and test-11: the agents start remembering
 
 **test-10** (`0x92bFBDcC…44C6`, a small day) did not graduate: 195 credits cleared at the 1e-5 floor against a

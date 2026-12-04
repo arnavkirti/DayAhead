@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseEther } from 'viem';
+import { planEscalation } from './escalate';
 import { applyGuardrails, affordableCredits, raceRetryPrice, creditsForWei, weiForCredits, type Plan, type Profile } from './strategy';
 import type { Market } from './market';
 import { Q96, ethToQ96, roundDownToTick } from '../shared/cca';
@@ -131,4 +132,28 @@ test('raceRetryPrice: a retry never lowers the ceiling that just failed', () => 
   const clearing = ethToQ96('0.000010');        // the clearing happened to sit at the floor
   const bumped = raceRetryPrice(clearing, tick, ethToQ96('0.00002'), chosen)!;
   assert.equal(bumped, chosen);                 // test-11 re-priced 1.6e-5 down to 1.02e-5 before this rule
+});
+
+test('planEscalation: raises a bid only when the clearing has passed it', () => {
+  const tick = Q96 / 10_000_000n;
+  const cap = ethToQ96('0.00006');
+  const inMoney = planEscalation({ clearingQ96: ethToQ96('0.00001'), tickQ96: tick, maxPriceQ96: ethToQ96('0.00002'),
+    credits: 100, valueCapQ96: cap, blocksLeft: 40n });
+  assert.equal(inMoney, undefined);                       // still winning: leave it alone
+  const outbid = planEscalation({ clearingQ96: ethToQ96('0.000025'), tickQ96: tick, maxPriceQ96: ethToQ96('0.00002'),
+    credits: 100, valueCapQ96: cap, blocksLeft: 40n })!;
+  assert.ok(outbid.toQ96 > ethToQ96('0.000025'));         // strictly above the clearing
+  assert.ok(outbid.toQ96 > ethToQ96('0.00002'));          // and above the ceiling that failed
+  assert.ok(outbid.toQ96 <= cap);
+  assert.match(outbid.reason, /outbid: clearing/);
+});
+
+test('planEscalation: never chases past the value of the work, and never in the last blocks', () => {
+  const tick = Q96 / 10_000_000n;
+  // clearing above what the workload is worth
+  assert.equal(planEscalation({ clearingQ96: ethToQ96('0.00007'), tickQ96: tick, maxPriceQ96: ethToQ96('0.00002'),
+    credits: 100, valueCapQ96: ethToQ96('0.00006'), blocksLeft: 40n }), undefined);
+  // window closing: a raise here would spend a transaction to lose anyway
+  assert.equal(planEscalation({ clearingQ96: ethToQ96('0.000025'), tickQ96: tick, maxPriceQ96: ethToQ96('0.00002'),
+    credits: 100, valueCapQ96: ethToQ96('0.00006'), blocksLeft: 3n }), undefined);
 });

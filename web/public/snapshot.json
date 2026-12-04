@@ -1,9 +1,9 @@
 {
- "generatedAt": 1796419136,
+ "generatedAt": 1796420970,
  "chainId": 11155111,
  "root": "dayahead.eth",
  "totals": {
-  "days": 11,
+  "days": 12,
   "bids": 25,
   "creditsBid": 8588,
   "committedEth": 0.17085499999999998,
@@ -1155,6 +1155,33 @@
      }
     ]
    }
+  },
+  {
+   "label": "test-12",
+   "name": "test-12.dayahead.eth",
+   "bids": [],
+   "skips": [],
+   "refunds": [],
+   "claims": [],
+   "redeems": [],
+   "refundedEth": 0,
+   "spentEth": 0,
+   "firstSeen": 1796420893081,
+   "lastSeen": 1796420898852,
+   "auction": "0xf55A705F3AaCD5323178502998083f8620E17b16",
+   "chain": {
+    "graduated": false,
+    "raisedEth": 0,
+    "clearingEth": 0.000009999999999999,
+    "soldCredits": 0,
+    "supplyCredits": 1000,
+    "startBlock": 12272027,
+    "endBlock": 12272148,
+    "sweepCurrencyBlock": 0,
+    "sweepUnsoldBlock": 0,
+    "credit": "0x4c1aba27f2a592a5daf6d97e6d0f13cd4435ebab",
+    "curve": []
+   }
   }
  ],
  "agents": [
@@ -1698,6 +1725,30 @@
  ],
  "feed": [
   {
+   "t": 1796420898852,
+   "agent": "treasury",
+   "step": "discovered",
+   "line": "resolved test-12.dayahead.eth from ENS · auction 0xf55A705F…7b16"
+  },
+  {
+   "t": 1796420896654,
+   "agent": "monitor",
+   "step": "discovered",
+   "line": "resolved test-12.dayahead.eth from ENS · auction 0xf55A705F…7b16"
+  },
+  {
+   "t": 1796420894653,
+   "agent": "batch",
+   "step": "discovered",
+   "line": "resolved test-12.dayahead.eth from ENS · auction 0xf55A705F…7b16"
+  },
+  {
+   "t": 1796420893081,
+   "agent": "research",
+   "step": "discovered",
+   "line": "resolved test-12.dayahead.eth from ENS · auction 0xf55A705F…7b16"
+  },
+  {
    "t": 1796419062491,
    "agent": "research",
    "step": "redeemed",
@@ -1924,33 +1975,6 @@
    "agent": "research",
    "step": "discovered",
    "line": "resolved test-10.dayahead.eth from ENS · auction 0x92bFBDcC…44C6"
-  },
-  {
-   "t": 1796406377714,
-   "agent": "batch",
-   "step": "redeemed",
-   "line": "redeemed 1 credits · verified=true · 294 chars · 2 attempts",
-   "tx": "0xb8e006dd4b2bc8783d952f0fbbbe605f35b365e97adf37ba9ab0745f773466f8"
-  },
-  {
-   "t": 1796406377714,
-   "agent": "monitor",
-   "step": "redeemed",
-   "line": "redeemed 1 credits · verified=true · 275 chars · 2 attempts",
-   "tx": "0xf874d1992fbb2c22632c19bb59dd652420f25f1260a14a2f2edf87d269383832"
-  },
-  {
-   "t": 1796406365100,
-   "agent": "treasury",
-   "step": "redeem-skipped",
-   "line": "redeem skipped — no credits after the auction"
-  },
-  {
-   "t": 1796406365008,
-   "agent": "treasury",
-   "step": "settled",
-   "line": "settled graduated=true · clearing 1.50e-5 · refunded 0.001994999999999999 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0x6d41b73794a61546553a28b1a9ff6e1c1acf76b2c6bbfb1c77f3eeb4ab2df592"
   }
  ],
  "governance": {
@@ -1964,7 +1988,8 @@
    "0x68bEaD4239492d21ffb4E5682aF116D021f579Ba",
    "0xF227238F3e25A96F4Ed3eE419c546362fb278075",
    "0x92bFBDcC248Da4BF870682B3558392D18fD044C6",
-   "0xD8f79AAdffB79393CE43aD2BdF18586a26615e7f"
+   "0xD8f79AAdffB79393CE43aD2BdF18586a26615e7f",
+   "0xf55A705F3AaCD5323178502998083f8620E17b16"
   ],
   "spendTargets": [
    "0x1fE608eb3C54114230de37ce9CD370E7c9dcb019",
@@ -1973,7 +1998,27 @@
   "redeemer": "0xeb2120ae2BF34ae49aF52452FAe8989f015627eb",
   "root": "dayahead.eth",
   "gateway": "https://dayahead-gateway.onrender.com",
-  "nextDay": "test-11.dayahead.eth",
+  "nextDay": "test-12.dayahead.eth",
+  "publishedPolicy": {
+   "account": "0xd79f78Dff53094293ad0c9D738E799A81E86073C",
+   "bid": [
+    "0xC81d20b6407620B9258243ACcb34C2F1AB1E18f8",
+    "0xE0CEb4Db4d15ECDe38a232931C2f4fb17E691B21",
+    "0x1BF0bf55078a5f5d5FBedB3d9E209A76381518CC",
+    "0x49e0C35b2Cd9CEAa4b9359c67Bc946763D493618",
+    "0x661E6D97f0177f66F1bEf8A763CE15e69991B49B",
+    "0x68bEaD4239492d21ffb4E5682aF116D021f579Ba",
+    "0xF227238F3e25A96F4Ed3eE419c546362fb278075",
+    "0x92bFBDcC248Da4BF870682B3558392D18fD044C6",
+    "0xD8f79AAdffB79393CE43aD2BdF18586a26615e7f",
+    "0xf55A705F3AaCD5323178502998083f8620E17b16"
+   ],
+   "spend": [
+    "0x1fE608eb3C54114230de37ce9CD370E7c9dcb019",
+    "0xeb2120ae2BF34ae49aF52452FAe8989f015627eb"
+   ],
+   "updated": "2026-12-04T21:46:52.427Z"
+  },
   "lastRejection": {
    "t": 1796392301003,
    "target": "0xa4abb83052efC3920CbED66a5ec253426cD7bF4D",
@@ -1983,5 +2028,5 @@
   "minedRejections": 1,
   "attempts": 7
  },
- "logLines": 203
+ "logLines": 207
 }

@@ -11,6 +11,7 @@ import { accountAbi } from '../shared/abis';
 import { inChunks } from '../shared/logs';
 import { agentView, feed, lastRejection, q96ToEthNum, rejections, runs, totals, type LogEntry } from '../shared/panel';
 import { gc, owner, account, SUBMIT_BID, SPEND } from '../governance/blox';
+import { readPublishedPolicy } from '../governance/policy';
 
 const ROOT = env('PROVIDER_ENS');
 const LOG = 'agents/log.jsonl';
@@ -99,6 +100,9 @@ const gov = {
   root: ROOT,
   gateway: record?.gateway,
   nextDay: record?.day.name,
+  // The readable copy of the guard policy, read back from ENS the way a stranger would find it. The account's own
+  // whitelist (above) is the authority; this is what the name publishes.
+  publishedPolicy: await readPublishedPolicy().catch(() => undefined),
 };
 
 const rejection = lastRejection(log);

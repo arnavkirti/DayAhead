@@ -15,6 +15,7 @@ import { readMarket } from '../agents/market';
 import { decide } from '../agents/strategy';
 import { auctionAbi, q96ToEth } from '../shared/cca';
 import { inChunks } from '../shared/logs';
+import { decodeLogs, liveDayView } from '../shared/txview';
 
 type Done = { output: string; txHash: Hex; verified: boolean; method: 'model' | 'extractive'; missing: number; attempts: number };
 type Job = { agent: Address; prompt: string; creditsWei: bigint; credit: Address; source?: string; done?: Done };
@@ -160,15 +161,7 @@ app.get('/v1/day', async (_req, res) => {
       cache.scannedTo = m.head;
       bidCache.set(day.auction, cache);
     }
-    const phase = m.head < m.startBlock ? 'before' : m.head > m.endBlock ? 'settled' : 'bidding';
-    res.json({
-      day: day.name, auction: day.auction, phase,
-      head: Number(m.head), start: Number(m.startBlock), end: Number(m.endBlock),
-      clearingEth: Number(m.clearingQ96) / 2 ** 96, raisedEth: Number(m.raisedWei) / 1e18,
-      soldCredits: (Number(m.supply) / 1e18) * (m.soldPct / 100),   // mps released so far, as credits
-      soldPct: m.soldPct, supplyCredits: Number(m.supply) / 1e18, graduated: m.graduated,
-      bids: cache.bids, updatedAt: Math.floor(Date.now() / 1000),
-    });
+    res.json({ day: day.name, auction: day.auction, ...liveDayView(m, cache.bids), updatedAt: Math.floor(Date.now() / 1000) });
   } catch (e) {
     res.status(500).json({ error: String((e as Error).message).split('\n')[0].slice(0, 200) });
   }
@@ -216,22 +209,11 @@ app.get('/v1/tx/:hash', async (req, res) => {
   if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) return res.status(400).json({ error: 'a transaction hash is 0x followed by 64 hex characters' });
   try {
     const rcpt = await publicClient.getTransactionReceipt({ hash: hash as Hex });
-    const events: { name: string; address: string; args: Record<string, string> }[] = [];
-    const summary: string[] = [];
-    const eth = (v: unknown) => (Number(BigInt(v as bigint)) / 1e18).toFixed(6);
-    for (const [name, abi] of [['auction', auctionAbi], ['redeemer', redeemerAbi]] as const) {
-      let parsed: any[] = [];
-      try { parsed = parseEventLogs({ abi: abi as any, logs: rcpt.logs }); } catch { parsed = []; }
-      for (const ev of parsed) {
-        const args: Record<string, string> = {};
-        for (const [k, v] of Object.entries(ev.args ?? {})) args[k] = typeof v === 'bigint' ? v.toString() : String(v);
-        events.push({ name: `${name}.${ev.eventName}`, address: ev.address, args });
-        if (ev.eventName === 'BidSubmitted') summary.push(`bid #${args.id} placed by ${args.owner.slice(0, 10)}… at ${(Number(BigInt(args.priceQ96)) / 2 ** 96).toExponential(2)} ETH/credit, depositing ${eth(args.amount)} ETH`);
-        if (ev.eventName === 'BidExited') summary.push(`bid #${args.bidId} exited: ${(Number(BigInt(args.tokensFilled)) / 1e18).toFixed(4)} credits filled, ${eth(args.currencyRefunded)} ETH refunded`);
-        if (ev.eventName === 'TokensClaimed') summary.push(`bid #${args.bidId} claimed ${(Number(BigInt(args.tokensFilled)) / 1e18).toFixed(4)} credits`);
-        if (ev.eventName === 'Spent') summary.push(`credit spend: ${(Number(BigInt(args.amount)) / 1e18).toFixed(6)} credits burned for job ${args.jobId.slice(0, 10)}… by ${args.spender.slice(0, 10)}…`);
-      }
-    }
+    // Decoding lives in shared/txview.ts so it can be tested against logs built from the real ABIs.
+    const { events, summary } = decodeLogs(rcpt.logs, [
+      { label: 'auction', abi: auctionAbi },
+      { label: 'redeemer', abi: redeemerAbi },
+    ]);
     res.json({ hash, block: Number(rcpt.blockNumber), status: rcpt.status, to: rcpt.to, logs: rcpt.logs.length, events, summary,
       explorer: `https://sepolia.etherscan.io/tx/${hash}` });
   } catch (e) {

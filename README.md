@@ -59,6 +59,13 @@ browser, no live polling, and every figure on it is traceable to a transaction t
 - **06 history** — seven days side by side, read back from the auctions
 - **memory** — before deciding, each agent is given the last five days' clearing and how often its own bids
   filled (`shared/history.ts`), and the day panel prints **forecast vs actual** side by side
+- **escalation** — a plain agent watches its own standing bids and, if the clearing passes one, exits it (nothing
+  has filled, so the deposit comes back whole) and re-bids at clearing + two ticks, at most twice and never above
+  what the workload is worth (`agents/escalate.ts`)
+- **one credit's life** — bid → fill → claim → spend → completion, five steps and five links, picked from the
+  newest day where an agent both claimed and redeemed
+- **policy in ENS** — `dayahead.policy.*` text records carry the treasurer's whitelists, republished on every daily
+  approval; the account's own list is still the authority and the console shows both
 - **04 agents → run one yourself** — pick a persona and let it decide against the live market: real model, real
   guardrails, nothing signed (`POST /v1/agents/decide`)
 - **07 feed → check any transaction** — paste a Sepolia hash and the page decodes it into plain English, so a

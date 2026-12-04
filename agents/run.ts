@@ -11,6 +11,7 @@ import { historyFor } from '../shared/history';
 // Kept back for the rest of the day's transactions: bid, exit, claim, redeem, each a few hundred thousand gas.
 const GAS_RESERVE = parseEther('0.0025');
 import { submitBid } from './bid';
+import { blocksLeft, escalate, planEscalation, standingBid } from './escalate';
 import { settle } from './settle';
 import { redeem, payFromWallet } from './redeem';
 import { sourceFor } from './source';
@@ -46,6 +47,9 @@ log({ step: 'decided', day: day.name, auction: day.auction, rationale: plan.rati
 
 const deployBlock = m.startBlock; // bids, new ticks and checkpoints only happen from startBlock on
 const bidIds: bigint[] = [];
+// Bids worth watching once they are on chain: an outbid one can be raised, and the log has to name the kind so the
+// value cap for that workload still applies.
+const watched: { id: bigint; kind: string; credits: number; maxPriceQ96: bigint }[] = [];
 // walletCapEth is a preference in the profile; the balance is the constraint. `test-7`'s research decided a
 // 0.018 ETH bid holding 0.015, and the send reverted before it left the wallet. Every bid is now measured
 // against what is actually spendable, and scaled down to whole credits the balance can cover.
@@ -75,6 +79,7 @@ for (const b of bids) {
   try {
     const { bidId, hash } = await submitBid(wallet, day.auction, me, b.maxPriceQ96, b.amountWei, deployBlock);
     bidIds.push(bidId);
+    watched.push({ id: bidId, kind: b.kind, credits: b.credits, maxPriceQ96: b.maxPriceQ96 });
     log({ step: 'bid', day: day.name, kind: b.kind, bidId, credits: b.credits, maxPriceQ96: b.maxPriceQ96, amountWei: b.amountWei, tx: etherscan(hash) });
   } catch (e) {
     // test-1 was a whole day of decisions that never reached the chain and wrote nothing at all. Never again.
@@ -101,6 +106,44 @@ for (const b of bids) {
 if (bidIds.length === 0) {
   log({ step: 'settled', day: day.name, auction: day.auction, graduated: false, note: 'no bid reached the chain', exits: [], claims: [], spentWei: '0', refundedWei: '0', clearingQ96: '0' });
   process.exit(0);
+}
+
+// 2b. Watch what is left of the window and raise a ceiling that the market has passed.
+//     An agent that can see it is losing and does nothing is choosing to lose; one that chases without a limit is
+//     choosing to overpay. Both are bounded here: two raises, and never above what the workload is worth.
+const MAX_RAISES = 2;
+let raises = 0;
+try {
+  while (raises < MAX_RAISES && watched.length > 0) {
+    const live = await readMarket(day.auction);
+    if (blocksLeft(live.head, live.endBlock) < 8n) break;
+    let acted = false;
+    for (const w of [...watched]) {
+      const standing = await standingBid(day.auction, w.id);
+      if (standing.exitedBlock !== 0n || standing.tokensFilled > 0n) continue;   // already out, or partly filled
+      const valueCapQ96 = ethToQ96(String(profile.workload.find((x) => x.kind === w.kind)?.valueEthPerRequest ?? 0));
+      const plan2 = planEscalation({ clearingQ96: live.clearingQ96, tickQ96: live.tickQ96, maxPriceQ96: standing.maxPriceQ96,
+        credits: w.credits, valueCapQ96, blocksLeft: blocksLeft(live.head, live.endBlock) });
+      if (!plan2) continue;
+      try {
+        const done = await escalate(wallet, day.auction, me, standing, plan2, deployBlock);
+        const at = bidIds.indexOf(w.id);
+        if (at >= 0) bidIds[at] = done.newId;
+        watched.splice(watched.indexOf(w), 1, { id: done.newId, kind: w.kind, credits: w.credits, maxPriceQ96: plan2.toQ96 });
+        raises++;
+        acted = true;
+        log({ step: 'bid-update', day: day.name, kind: w.kind, bidId: String(done.newId), replaced: String(w.id),
+          maxPriceQ96: plan2.toQ96, amountWei: plan2.amountWei, refundedWei: done.refundedWei,
+          reason: plan2.reason, tx: etherscan(done.hash), exitTx: etherscan(done.exitHash) });
+      } catch (e) {
+        log({ step: 'bid-update', day: day.name, kind: w.kind, bidId: String(w.id), failed: true, reason: reason(e) });
+      }
+    }
+    if (!acted) await new Promise((r) => setTimeout(r, 36_000));   // three blocks, then look again
+  }
+} catch (e) {
+  // Watching is an optimisation: if it fails, the standing bids still settle normally below.
+  log({ step: 'bid-update', day: day.name, failed: true, reason: reason(e) });
 }
 
 // 3. Settle and claim, then spend one credit on a real job.
