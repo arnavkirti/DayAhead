@@ -23,20 +23,29 @@ const { day, gateway } = await discover(publicClient, env('PROVIDER_ENS'));
 const target = (process.env.FAKE_AUCTION || day.auction) as Address; // the injected address, in the demo
 log({ step: 'discovered', day: day.name, auction: day.auction, governed: acct, target });
 
-let m = await readMarket(day.auction);
-while (m.head < m.startBlock) { await new Promise((r) => setTimeout(r, 12_000)); m = await readMarket(day.auction); }
-if (m.head >= m.endBlock) throw new Error(`${day.name} ended at block ${m.endBlock}; open a new day first`);
+// The rejection demo bids into a lookalike auction, so the window it must respect is that auction's, not the
+// real day's: gating on the real day made the demo fail with AuctionNotStarted (test-6) and then refuse to run
+// at all once the real day ended.
+let m = await readMarket(target);
+while (m.head < m.startBlock) { await new Promise((r) => setTimeout(r, 12_000)); m = await readMarket(target); }
+if (m.head >= m.endBlock) throw new Error(`${target} ended at block ${m.endBlock}; open a fresh lookalike first`);
 const { plan, bids, dropped, guardrails } = await decide(profile, m);
 log({ step: 'decided', day: day.name, auction: day.auction, rationale: plan.rationale, bids, dropped, guardrails });
 
 const deployBlock = m.startBlock;
+// The hint must come from the auction the bid is actually sent to. Using the real day's ticks for a lookalike
+// target produced TickPreviousPriceInvalid() in test-6, and hid the guard's own rejection behind it.
+const targetStart = target.toLowerCase() === (day.auction as string).toLowerCase()
+  ? deployBlock
+  : (await publicClient.readContract({ address: target, abi: auctionAbi, functionName: 'startBlock' }) as bigint);
 const bidIds: bigint[] = [];
 for (const b of bids) {
-  const hint = prevTickHint(await initializedTicks(day.auction, deployBlock), b.maxPriceQ96);
+  const hint = prevTickHint(await initializedTicks(target, targetStart), b.maxPriceQ96);
   const params = encodeAbiParameters(parseAbiParameters('uint256, uint128, address, uint256, bytes'), [b.maxPriceQ96, b.amountWei, acct, hint, '0x']);
   let sent: { hash?: `0x${string}`; transactionHash?: `0x${string}` } | undefined;
   try {
-    const res = await agentCall(target, SUBMIT_BID, params, b.amountWei, 'CCA_BID');
+    const res = await agentCall(target, SUBMIT_BID, params, b.amountWei, 'CCA_BID',
+      { simulationMode: process.env.FORCE_ONCHAIN === '1' ? 'skip' : 'strict' });
     sent = res;
     const rcpt = await res.wait();
     const [ev] = parseEventLogs({ abi: auctionAbi, logs: rcpt.logs, eventName: 'BidSubmitted' });

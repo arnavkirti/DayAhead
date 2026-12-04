@@ -94,7 +94,10 @@ export async function roleBatch(actions: { actionType: number; data: Hex }[]) {
 }
 
 /** The agent signs one external call; the broadcaster submits it. Value is forwarded (the bid's ETH). */
-export async function agentCall(target: Address, selector: Hex, params: Hex, value: bigint, opName: string) {
+export async function agentCall(
+  target: Address, selector: Hex, params: Hex, value: bigint, opName: string,
+  opts: { simulationMode?: 'strict' | 'warn-only' | 'skip' } = {},
+) {
   const agentGc = gc(agentSigner);
   // If pricing fails (e.g. the rejection demo's unapproved auction), sign a fixed cap and let the account's guard decide on chain.
   const gas = await priceInner(target, concat([selector, params]), value, opName).catch((e) => {
@@ -105,7 +108,11 @@ export async function agentCall(target: Address, selector: Hex, params: Hex, val
   const metaTx = await agentGc.generateUnsignedMetaTransactionForNew(agentSigner.account.address, target, value, gas,
     keccak256(stringToHex(opName)), selector, params, metaParams);
   const signature = await agentSigner.account.sign({ hash: metaTx.message }); // raw EIP-712 digest, no EIP-191 prefix
-  const res = await gc(broadcaster).requestAndApproveExecution({ ...metaTx, signature }, { from: broadcaster.account.address, gas: outerGas(gas) });
+  // The rejection demo sets FORCE_ONCHAIN so the guard's refusal is a mined, explorer-visible transaction instead
+  // of a simulation error: a judge can click the revert, and the account records it as FAILED either way.
+  const res = await gc(broadcaster).requestAndApproveExecution({ ...metaTx, signature }, {
+    from: broadcaster.account.address, gas: outerGas(gas), simulationMode: opts.simulationMode ?? 'strict',
+  } as any);
   return { ...res, wait: () => waitInner(res) }; // callers keep using .wait(); it now throws if the bid or spend failed inside
 }
 
