@@ -36,7 +36,9 @@ jobs:
       - name: typecheck
         run: npm run typecheck
 
-      - name: unit tests (no network)
+      # Deliberately no .env and no secrets here: the suite must import and run without them. This step is what
+      # caught shared/config.ts reading SEPOLIA_RPC_URL at import time, which broke the first CI run.
+      - name: unit tests (no network, no env)
         run: npm test
 
       - name: contracts

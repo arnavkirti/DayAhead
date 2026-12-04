@@ -15,10 +15,20 @@ export const env = (k: string): string => {
 };
 export const addr = (k: string) => env(k) as Address;
 
-const transport = http(env('SEPOLIA_RPC_URL'));
-export const publicClient = createPublicClient({ chain: sepolia, transport });
+// The client is built on first use, not at import. A missing SEPOLIA_RPC_URL should stop a run, not stop the unit
+// tests from loading: `agents/strategy.ts` imports the model helper, which imports this module, and CI has no .env.
+// The error is the same one, one call later, so a misconfigured run still fails loudly.
+const buildClient = () => createPublicClient({ chain: sepolia, transport: http(env('SEPOLIA_RPC_URL')) });
+let cached: ReturnType<typeof buildClient> | undefined;
+export const publicClient = new Proxy({} as ReturnType<typeof buildClient>, {
+  get(_target, prop) {
+    cached ??= buildClient();
+    const value = (cached as unknown as Record<string | symbol, unknown>)[prop];
+    return typeof value === 'function' ? value.bind(cached) : value;
+  },
+});
 export const walletFor = (pkEnv: string) =>
-  createWalletClient({ account: privateKeyToAccount(env(pkEnv) as Hex), chain: sepolia, transport });
+  createWalletClient({ account: privateKeyToAccount(env(pkEnv) as Hex), chain: sepolia, transport: http(env('SEPOLIA_RPC_URL')) });
 
 export const send = async (hash: Promise<Hex>) => {
   const receipt = await publicClient.waitForTransactionReceipt({ hash: await hash });
