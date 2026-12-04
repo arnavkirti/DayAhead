@@ -38,7 +38,13 @@ export function LiveBand({ url }: { url?: string }) {
         <span className={`dot ${phase === 'bidding' ? 'on' : ''}`} />
         <span className="mono live-label">{label}</span>
         {live && <span className="mono dim live-day">{live.day}</span>}
-        {live && <span className="mono dim live-blocks">block {live.head} / {live.end}</span>}
+        {live && (
+          <span className="mono dim live-blocks">
+            {live.phase === 'settled' ? `window closed at ${live.end}`
+              : live.phase === 'before' ? `bidding opens at ${live.start}`
+              : `block ${live.head} / ${live.end}`}
+          </span>
+        )}
         <span style={{ flex: 1 }} />
         {live && <span className="mono dim">clearing {live.clearingEth.toExponential(2)} ETH</span>}
         {live && <span className="mono dim">sold {live.soldPct.toFixed(1)}% of supply</span>}
