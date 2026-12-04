@@ -5,7 +5,8 @@ import { redeemerAbi } from '../shared/abis';
 
 export type Job = {
   prompt: string;
-  credits?: number;
+  /** Whole or fractional: `1`, `0.39`, or the exact 18-decimal string of a dust balance. */
+  credits?: number | string;
   /** Text the gateway must summarise. With a source, the gateway checks the output covers it. */
   source?: string;
 };

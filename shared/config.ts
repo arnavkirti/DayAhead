@@ -2,6 +2,11 @@
 import { createPublicClient, createWalletClient, http, type Hex, type Address } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { sepolia } from 'viem/chains';
+import { loadEnvFile } from './dotenv';
+
+// --env-file does not override an existing environment variable, so a stale export silently wins. Load .env
+// ourselves first and let the file decide, which is what test-5's gateway needed after the Redeemer redeploy.
+loadEnvFile();
 
 export const env = (k: string): string => {
   const v = process.env[k];

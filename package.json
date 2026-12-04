@@ -21,7 +21,7 @@
     "web": "vite web",
     "typecheck": "tsc -p . && tsc -p tsconfig.web.json",
     "test:guardrails": "node --import tsx --test agents/strategy.test.ts",
-    "test": "node --import tsx --test agents/strategy.test.ts shared/coverage.test.ts"
+    "test": "node --import tsx --test agents/strategy.test.ts shared/coverage.test.ts shared/credits.test.ts shared/dotenv.test.ts"
   },
   "dependencies": {
     "@bloxchain/contracts": "2.0.0",

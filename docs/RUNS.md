@@ -156,20 +156,42 @@ capture, a non-graduating day with real bids and a logged refund, and a full 121
 the exact-clearing bid, `BidCapHook` and the whole governed leg (bid, exit, claim, spend, completion) are now
 proven by `test-5`.
 
-## A dust problem this run exposed
+## Dust: fixed, and the run that proves it
 
-`batch` was outbid and ended with **0.39 credits** (393,634,840,871,022,613 wei). The gateway charges a whole
-credit (1e18) per request, so that balance cannot buy anything: a `spend` of 1e18 reverts on insufficient
-balance. Every outbid bidder ends in this state, and the dust is real money — 0.39 × 1.8e-5 ≈ 0.0000071 ETH.
+`batch` was outbid and ended with **0.393634840871022613 credits**. The gateway used to charge a whole credit
+(1e18), so that balance could not buy anything — a `spend` of 1e18 reverts on insufficient balance, and the dust
+was 0.0000071 ETH of unusable money.
 
-Three ways out, in order of how much they change the product:
+Option 1 is implemented: **a job may buy a fraction of a credit.**
 
-1. **Let the gateway charge fractional credits.** `credits` becomes a decimal (`0.39`), `amount =
-   parseUnits(credits, 18)`, `max_tokens` scales with the fraction. Nothing else changes, and dust becomes
-   spendable. This is the smallest fix and the one to demo.
-2. **Provider buys dust back** at the day's clearing price before the day closes. Keeps the credit model clean
-   but adds a provider obligation and a price oracle for the buy-back.
-3. **Leave it and say so.** "Outbid bidders end with unusable dust" is an honest limitation, but a judge will
-   ask why the agent paid for something it cannot spend.
+- `shared/credits.ts` — `creditsToWei()` takes a number or a decimal string and rejects zero, negative, junk and
+  more than 18 decimals (rather than rounding); `weiToCredits()` returns the exact decimal; `maxTokensFor()` and
+  `maxWordsFor()` scale the output budget, so 0.39 credits is 390 tokens and 31 words.
+- `provider/gateway.ts` — `POST /v1/jobs` parses `credits`, charges `parseUnits(credits, 18)`, verifies the
+  `Spent` amount against that exact wei value, and `GET /v1/jobs` reports `credits` (decimal string) and
+  `creditsWei`.
+- `agents/redeem-only.ts` — `all` reads the payer's exact base-unit balance and passes its decimal string, so no
+  wei is lost between reading the balance and charging it.
 
-Not implemented yet: this changes what a credit means, so it is a deliberate decision rather than a bug fix.
+The proof, on the live `test-5` credit:
+
+```bash
+npm run redeem -- batch all test-5
+# redeemed 393634840871022613 wei (0.393634840871022613 credits) on test-5.dayahead.eth
+#   · verified=true (model) · 291 chars
+```
+
+`balanceOf(batch)` is **0** and `totalSupply` is **996.606365159128977387** = 1,000 − 1 (research) − 2
+(treasury) − 0.3936… (batch), exact to the wei. The completion covers all three archive lines.
+
+## A stale export beat `.env`, and that is why the first fractional spend reverted
+
+The first retry reverted `TargetNotWhitelisted` against **0x1fE608eb…**, the old Redeemer, while `.env`, ENS and
+the console all said `0xeb2120ae…`. Node's `--env-file` does **not override** a variable that is already set in
+the environment, so an exported `REDEEMER` from an earlier shell silently won and the gateway served an address
+nobody meant to call. Only the on-chain revert caught it.
+
+`shared/dotenv.ts` now loads `.env` itself and lets the file win; `shared/config.ts` calls it before reading
+anything, so the same command gives the same answer in a clean shell and a dirty one. Four tests cover parsing,
+precedence, empty placeholders and a missing file. **Restart the gateway after any `.env` change**: it caches
+`REDEEMER`, `GATEWAY_PUBLIC_URL` and the day at boot.

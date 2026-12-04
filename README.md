@@ -29,6 +29,9 @@ Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)*
 `forge build` clean, `forge test` 8/8, `npm run test:guardrails` 6/6, `npm run typecheck` clean with no unused
 locals or parameters.
 
+A job may buy a fraction of a credit (`npm run redeem -- batch all test-5`), so an outbid bidder's dust is
+spendable rather than stranded — verified on test-5 to the wei.
+
 One honest caveat. Delivery is off-chain: the gateway trusts the `Spent` event and returns text no contract can
 check. It is now checked against a supplied source before it is served, which is a demo-grade answer, not a
 verifiable-compute one. `docs/IMPLEMENTATION.md` says what would replace it.

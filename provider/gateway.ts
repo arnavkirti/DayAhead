@@ -10,9 +10,10 @@ import { publicClient, env, addr } from '../shared/config';
 import { redeemerAbi } from '../shared/abis';
 import { discover } from '../shared/ens';
 import { body, extract, uncovered } from '../shared/coverage';
+import { creditsToWei, maxTokensFor, maxWordsFor, weiToCredits } from '../shared/credits';
 
 type Done = { output: string; txHash: Hex; verified: boolean; method: 'model' | 'extractive'; missing: number; attempts: number };
-type Job = { agent: Address; prompt: string; credits: bigint; credit: Address; source?: string; done?: Done };
+type Job = { agent: Address; prompt: string; creditsWei: bigint; credit: Address; source?: string; done?: Done };
 const jobs = new Map<Hex, Job>();
 const redeemer = addr('REDEEMER');
 const ROOT = env('PROVIDER_ENS');
@@ -39,7 +40,7 @@ async function generate(system: string, user: string, maxTokens: number): Promis
  * completion and test-4 returned three invented headlines; a credit is supposed to buy work, not a coin flip.
  */
 async function complete(job: Job): Promise<Omit<Done, 'txHash'>> {
-  const maxTokens = Number(job.credits) * 1000;
+  const maxTokens = maxTokensFor(job.creditsWei);
   const user = job.source ? `${job.prompt}\n\nText to summarise:\n${body(job.source)}` : job.prompt;
   const system = job.source ? SUMMARY_SYSTEM : 'You are a helpful assistant.';
   let output = '';
@@ -53,7 +54,7 @@ async function complete(job: Job): Promise<Omit<Done, 'txHash'>> {
   }
   if (!job.source) return { output, verified: false, method: 'model' as const, missing: 0, attempts };
   // A burned credit buys something checkable or the demo has no output at all. Serve the source itself.
-  const fallback = extract(job.source, 80 * Number(job.credits));
+  const fallback = extract(job.source, maxWordsFor(job.creditsWei));
   const missing = uncovered(job.source, fallback).length;
   console.warn(`job: model failed twice, serving an extractive summary (missing=${missing})`);
   return { output: fallback, verified: missing === 0, method: 'extractive' as const, missing, attempts };
@@ -64,11 +65,14 @@ app.use(express.json());
 app.use((_req, res, next) => { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', 'content-type'); next(); }); // the console calls this from the browser
 
 app.post('/v1/jobs', (req, res) => {
-  const { agent, prompt, credits = 1, source } = req.body as { agent: Address; prompt: string; credits?: number; source?: string };
+  const { agent, prompt, credits = 1, source } = req.body as { agent: Address; prompt: string; credits?: number | string; source?: string };
   if (!agent || !prompt) return res.status(400).json({ error: 'agent and prompt are required' });
+  let creditsWei: bigint;
+  // A job may buy a fraction of a credit: an outbid bidder's dust is otherwise unspendable.
+  try { creditsWei = creditsToWei(credits); } catch (e) { return res.status(400).json({ error: (e as Error).message }); }
   const jobId = keccak256(encodePacked(['address', 'string', 'uint256'], [agent, prompt, BigInt(Date.now())]));
-  jobs.set(jobId, { agent, prompt, credits: BigInt(credits), credit: day.credit, source });
-  res.status(402).json({ jobId, pay: { redeemer, credit: day.credit, amount: (BigInt(credits) * 10n ** 18n).toString(), fn: 'spend(address,uint256,bytes32)' } });
+  jobs.set(jobId, { agent, prompt, creditsWei, credit: day.credit, source });
+  res.status(402).json({ jobId, pay: { redeemer, credit: day.credit, amount: creditsWei.toString(), fn: 'spend(address,uint256,bytes32)' } });
 });
 
 app.post('/v1/jobs/:id/complete', async (req, res) => {
@@ -80,7 +84,7 @@ app.post('/v1/jobs/:id/complete', async (req, res) => {
   const paid = parseEventLogs({ abi: redeemerAbi, logs: receipt.logs, eventName: 'Spent' }).some(
     (l) => l.address.toLowerCase() === redeemer.toLowerCase() && l.args.jobId === id &&
       l.args.spender.toLowerCase() === job.agent.toLowerCase() &&
-      l.args.credit.toLowerCase() === job.credit.toLowerCase() && l.args.amount >= job.credits * 10n ** 18n,
+      l.args.credit.toLowerCase() === job.credit.toLowerCase() && l.args.amount >= job.creditsWei,
   );
   if (!paid) return res.status(402).json({ error: 'no matching Spent event' });
   const done = await complete(job);
@@ -89,7 +93,8 @@ app.post('/v1/jobs/:id/complete', async (req, res) => {
 });
 
 app.get('/v1/jobs', (_req, res) => res.json([...jobs.entries()].map(([id, j]) => ({
-  id, agent: j.agent, credits: j.credits.toString(), prompt: j.prompt.slice(0, 120), sourceLen: j.source?.length ?? 0,
+  id, agent: j.agent, credits: weiToCredits(j.creditsWei), creditsWei: j.creditsWei.toString(),
+  prompt: j.prompt.slice(0, 120), sourceLen: j.source?.length ?? 0,
   done: !!j.done, verified: j.done?.verified, method: j.done?.method, missing: j.done?.missing,
   attempts: j.done?.attempts, output: j.done?.output?.slice(0, 400),
 }))));
