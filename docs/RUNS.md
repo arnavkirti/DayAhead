@@ -47,6 +47,28 @@ Bidders: research `0x1f9A7E57A2EE739cE3cD27Ed579005EA705bE8fB` (630.64 credits l
 4. **Bids buy more credits than the plan asks for.** CCA bids are currency bids: monitor asked for 200 credits, deposited 0.004 ETH, and received 302.62 credits at the 1.336e-5 clearing price. `agents/strategy.ts` sizes the deposit as `credits × expectedClearing`, so the `credits` field in the log is a request, not a bound.
 5. **test-4 completed the loop but the completions are unusable.** monitor returned three invented headlines (an Optimism–Apple partnership, a zkSync "Era 2.0" launch); research refused to summarise news from its own future. The product works; the demo output does not.
 
+## Test-9: a governed bid that landed, and an agent that could not pay
+
+Auction `0xF227238F3e25A96F4Ed3eE419c546362fb278075`, credit `0xa0519b27…bd75`, blocks 12,270,802–12,270,923.
+Graduated: **0.014925 ETH raised, 995 of 1,000 credits sold at 1.5e-5**. Both completions were served by the
+hosted gateway — its own `/v1/jobs` feed lists them as `verified: true`, and it had restarted since test-8, so
+the in-memory job map held only these two.
+
+| Agent | Bid | Outcome |
+| --- | --- | --- |
+| batch | 800 credits, 0.012 ETH | filled, completion **294 chars, verified** |
+| monitor | 200 → **112** credits (wallet cap), 0.0045 ETH | filled, completion **275 chars, verified** |
+| treasury | 150 credits at 1.333e-5, **governed bid landed** (`0x86c36825…`) | outbid: clearing 1.5e-5 → 0 credits, `redeem-skipped` |
+| research | both bids refused by the wallet cap | `settled · no bid reached the chain` |
+
+The treasury's bid is the evidence that mattered: a governed call into an auction the treasurer approved, placed
+**after** the race fix, mined successfully. It still won nothing, which is the honest shape of a bid that was
+priced below the clearing — the contract does not care that the caller was governed.
+
+Research is the counter-example worth keeping: its wallet held 0.0068 ETH spendable, both attempts were refused
+by `affordableCredits` before anything was sent, and the day's entry says `no bid reached the chain` rather than
+being omitted. An agent that cannot pay says so.
+
 ## Test-8: the first completion served by a hosted gateway
 
 Auction `0x68bEaD4239492d21ffb4E5682aF116D021f579Ba`, credit `0xca945096…6ec5`, blocks 12,270,584–12,270,705,

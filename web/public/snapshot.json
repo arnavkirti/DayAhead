@@ -1,5 +1,5 @@
 {
- "generatedAt": 1796404833,
+ "generatedAt": 1796406492,
  "chainId": 11155111,
  "root": "dayahead.eth",
  "totals": {
@@ -7,12 +7,12 @@
   "bids": 20,
   "creditsBid": 6988,
   "committedEth": 0.13490499999999997,
-  "raisedEth": 0.09332535175879396,
-  "refundedEth": 0.06054964824120602,
-  "graduatedDays": 5,
-  "creditsClaimed": 2985,
-  "completions": 8,
-  "verifiedCompletions": 7,
+  "raisedEth": 0.10825035175879397,
+  "refundedEth": 0.06409964824120601,
+  "graduatedDays": 6,
+  "creditsClaimed": 3980,
+  "completions": 10,
+  "verifiedCompletions": 9,
   "rejections": 7,
   "skipped": 10
  },
@@ -840,30 +840,96 @@
      "reason": "cannot afford at 0.000014999999999999: spendable 0.000006774483564808 ETH buys 0 credits (needs 0.005999999999999999 ETH)"
     }
    ],
-   "refunds": [],
-   "claims": [],
-   "redeems": [],
-   "refundedEth": 0,
-   "spentEth": 0,
+   "refunds": [
+    {
+     "agent": "batch",
+     "bidId": "0",
+     "path": "exitPartiallyFilledBid",
+     "tokensFilled": 696.3333333333334,
+     "currencyRefundedEth": 0.001554999999999998,
+     "tx": "https://sepolia.etherscan.io/tx/0x18e37af55cee368e2aac8fdb033e0bfaff54ef2beca9f01c58bf5e98194ed4c4"
+    },
+    {
+     "agent": "monitor",
+     "bidId": "1",
+     "path": "exitBid",
+     "tokensFilled": 298.66666666666663,
+     "currencyRefundedEth": 0,
+     "tx": "https://sepolia.etherscan.io/tx/0x91cdcea8abf049453d1cb020efa2d4bcb53af72e01c7a960cceb64a66de69c74"
+    },
+    {
+     "agent": "treasury",
+     "bidId": "2",
+     "path": "exitPartiallyFilledBid",
+     "tokensFilled": 0,
+     "currencyRefundedEth": 0.001994999999999999,
+     "tx": "https://sepolia.etherscan.io/tx/0x6d41b73794a61546553a28b1a9ff6e1c1acf76b2c6bbfb1c77f3eeb4ab2df592"
+    }
+   ],
+   "claims": [
+    {
+     "agent": "batch",
+     "bidId": "0",
+     "tokens": 696.3333333333334,
+     "tx": "https://sepolia.etherscan.io/tx/0x59900ffb58b72f2b7c3d0cb36c9a8bd1863ea411f355bd3d7da566c95aeb9a58"
+    },
+    {
+     "agent": "monitor",
+     "bidId": "1",
+     "tokens": 298.66666666666663,
+     "tx": "https://sepolia.etherscan.io/tx/0xb411dd754de6c8ca83efba45d64521366131d8bbe5ef498cc9cc24b442f759a8"
+    }
+   ],
+   "redeems": [
+    {
+     "agent": "monitor",
+     "credits": 1,
+     "verified": true,
+     "outputLen": 275,
+     "method": "model",
+     "missing": 0,
+     "attempts": 2,
+     "output": "Uniswap v4 pool 0x8a3f hit the 0.5% fee tier, processing 2.1 million in volume within twelve minutes. A whale transferred 14,000 ETH from a dormant address to a new wallet at 03:14 UTC. The Base sequencer posted three batches late, creating an eleven‑minute gap at 09:52 UTC.",
+     "tx": "0xf874d1992fbb2c22632c19bb59dd652420f25f1260a14a2f2edf87d269383832"
+    },
+    {
+     "agent": "batch",
+     "credits": 1,
+     "verified": true,
+     "outputLen": 294,
+     "method": "model",
+     "missing": 0,
+     "attempts": 2,
+     "output": "The March retro reviews the sequencer outage, the fee‑switch proposal, and the treasury rebalance. The April retro examines the bridge migration, the grants round, and the validator set expansion. The May retro discusses the prover rewrite, the governance quorum change, and the audit findings.",
+     "tx": "0xb8e006dd4b2bc8783d952f0fbbbe605f35b365e97adf37ba9ab0745f773466f8"
+    }
+   ],
+   "refundedEth": 0.0035499999999999967,
+   "spentEth": 0.014924999999999997,
    "firstSeen": 1796404543769,
-   "lastSeen": 1796404721199,
+   "lastSeen": 1796406377714,
    "auction": "0xF227238F3e25A96F4Ed3eE419c546362fb278075",
-   "graduated": false,
-   "clearingEth": 0,
+   "graduated": true,
+   "clearingEth": 0.000015,
    "chain": {
-    "graduated": false,
-    "raisedEth": 0,
-    "clearingEth": 0.000009999999999999,
-    "soldCredits": 0,
+    "graduated": true,
+    "raisedEth": 0.014925,
+    "clearingEth": 0.000014999999999999,
+    "soldCredits": 995,
     "supplyCredits": 1000,
     "startBlock": 12270802,
     "endBlock": 12270923,
-    "sweepCurrencyBlock": 0,
-    "sweepUnsoldBlock": 0,
+    "sweepCurrencyBlock": 12270935,
+    "sweepUnsoldBlock": 12270936,
     "requiredEth": 0.005,
     "floorEth": 0.00001,
     "credit": "0xa0519b27de7aa359228e74994de0404fa848bd75",
-    "curve": []
+    "curve": [
+     {
+      "block": 12270803,
+      "clearingEth": 0.00001
+     }
+    ]
    }
   }
  ],
@@ -1072,6 +1138,18 @@
      "output": "Uniswap v4 pool 0x8a3f crossed the 0.5% fee tier, 2.1M in volume in 12 minutes. A whale moved 14,000 ETH from a dormant address to a fresh wallet at 03:14 UTC. The Base sequencer posted three batches late, with an 11 minute gap at 09:52 UTC.",
      "tx": "0x8d121f20bd75d720f5869e2fd1d56ccbcdd70dfc404676966bd4340fc035acc8",
      "day": "test-8"
+    },
+    {
+     "agent": "monitor",
+     "credits": 1,
+     "verified": true,
+     "outputLen": 275,
+     "method": "model",
+     "missing": 0,
+     "attempts": 2,
+     "output": "Uniswap v4 pool 0x8a3f hit the 0.5% fee tier, processing 2.1 million in volume within twelve minutes. A whale transferred 14,000 ETH from a dormant address to a new wallet at 03:14 UTC. The Base sequencer posted three batches late, creating an eleven‑minute gap at 09:52 UTC.",
+     "tx": "0xf874d1992fbb2c22632c19bb59dd652420f25f1260a14a2f2edf87d269383832",
+     "day": "test-9"
     }
    ],
    "skips": [],
@@ -1145,6 +1223,18 @@
      "output": "The March retro reviews the sequencer outage, a fee switch proposal, and a treasury rebalance. The April retro discusses the bridge migration, a grants round, and an expansion of the validator set. The May retro covers a prover rewrite, a change to the governance quorum, and audit findings.",
      "tx": "0xb6de30fef4f79d0942bdfbeacd4f9c6892f5f872c7679fc699677cc1c793c862",
      "day": "test-5"
+    },
+    {
+     "agent": "batch",
+     "credits": 1,
+     "verified": true,
+     "outputLen": 294,
+     "method": "model",
+     "missing": 0,
+     "attempts": 2,
+     "output": "The March retro reviews the sequencer outage, the fee‑switch proposal, and the treasury rebalance. The April retro examines the bridge migration, the grants round, and the validator set expansion. The May retro discusses the prover rewrite, the governance quorum change, and the audit findings.",
+     "tx": "0xb8e006dd4b2bc8783d952f0fbbbe605f35b365e97adf37ba9ab0745f773466f8",
+     "day": "test-9"
     }
    ],
    "skips": [],
@@ -1280,6 +1370,47 @@
   }
  ],
  "feed": [
+  {
+   "t": 1796406377714,
+   "agent": "batch",
+   "step": "redeemed",
+   "line": "redeemed 1 credits · verified=true · 294 chars · 2 attempts",
+   "tx": "0xb8e006dd4b2bc8783d952f0fbbbe605f35b365e97adf37ba9ab0745f773466f8"
+  },
+  {
+   "t": 1796406377714,
+   "agent": "monitor",
+   "step": "redeemed",
+   "line": "redeemed 1 credits · verified=true · 275 chars · 2 attempts",
+   "tx": "0xf874d1992fbb2c22632c19bb59dd652420f25f1260a14a2f2edf87d269383832"
+  },
+  {
+   "t": 1796406365100,
+   "agent": "treasury",
+   "step": "redeem-skipped",
+   "line": "redeem skipped — no credits after the auction"
+  },
+  {
+   "t": 1796406365008,
+   "agent": "treasury",
+   "step": "settled",
+   "line": "settled graduated=true · clearing 1.50e-5 · refunded 0.001994999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x6d41b73794a61546553a28b1a9ff6e1c1acf76b2c6bbfb1c77f3eeb4ab2df592"
+  },
+  {
+   "t": 1796406364896,
+   "agent": "monitor",
+   "step": "settled",
+   "line": "settled graduated=true · clearing 1.50e-5 · refunded 0 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x91cdcea8abf049453d1cb020efa2d4bcb53af72e01c7a960cceb64a66de69c74"
+  },
+  {
+   "t": 1796406363666,
+   "agent": "batch",
+   "step": "settled",
+   "line": "settled graduated=true · clearing 1.50e-5 · refunded 0.001554999999999998 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x18e37af55cee368e2aac8fdb033e0bfaff54ef2beca9f01c58bf5e98194ed4c4"
+  },
   {
    "t": 1796404721199,
    "agent": "monitor",
@@ -1495,46 +1626,6 @@
    "agent": "batch",
    "step": "discovered",
    "line": "resolved test-8.dayahead.eth from ENS · auction 0x68bEaD42…79Ba"
-  },
-  {
-   "t": 1796401708550,
-   "agent": "treasury",
-   "step": "discovered",
-   "line": "resolved test-8.dayahead.eth from ENS · auction 0x68bEaD42…79Ba"
-  },
-  {
-   "t": 1796401708543,
-   "agent": "monitor",
-   "step": "discovered",
-   "line": "resolved test-8.dayahead.eth from ENS · auction 0x68bEaD42…79Ba"
-  },
-  {
-   "t": 1796394758781,
-   "agent": "monitor",
-   "step": "settled",
-   "line": "settled graduated=false · clearing 1.50e-5 · refunded 0.007999999999999999 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0xc89fea2360b0b6453c9285d6d8d94e2558e5f9a0a53d1ce32503cf50183738ad"
-  },
-  {
-   "t": 1796394736861,
-   "agent": "treasury",
-   "step": "settled",
-   "line": "settled graduated=false · clearing 1.50e-5 · refunded 0.001949999999999999 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0x6485882b387f7bc479bf20cab64519c369b7380770a3d1752b4ad89e0ae0215f"
-  },
-  {
-   "t": 1796394734055,
-   "agent": "research",
-   "step": "settled",
-   "line": "settled graduated=false · clearing 1.50e-5 · refunded 0.001999999999999999 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0x5dd81b10f9133605e7392643ae5e451b97fa0b4fc6439705f6c7de5b3ff67ae3"
-  },
-  {
-   "t": 1796394733722,
-   "agent": "batch",
-   "step": "settled",
-   "line": "settled graduated=false · clearing 1.50e-5 · refunded 0.011999999999999999 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0x2e254e2f6d67963c5b0992eb80ed9cddd0f685b98b845ff9940846e51d0a2b2d"
   }
  ],
  "governance": {
@@ -1565,5 +1656,5 @@
   "minedRejections": 1,
   "attempts": 7
  },
- "logLines": 161
+ "logLines": 167
 }
