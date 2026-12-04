@@ -37,10 +37,10 @@ export function Stack({ totals, root, generatedAt, logLines }: { totals: Snapsho
           </p>
           <dl className="kv">
             <dt>build</dt><dd>forge build · npm test · npm run typecheck</dd>
-            <dt>open a day</dt><dd>npm run provider:open-day -- test-8</dd>
+            <dt>open a day</dt><dd>npm run provider:open-day -- test-N</dd>
             <dt>agents</dt><dd>npm run agent -- research | batch | monitor</dd>
             <dt>treasury</dt><dd>npm run gov:agent -- treasury</dd>
-            <dt>settle</dt><dd>npm run provider:sweep -- test-8</dd>
+            <dt>settle</dt><dd>npm run provider:sweep -- test-N</dd>
             <dt>this page</dt><dd>npm run web</dd>
           </dl>
         </div>

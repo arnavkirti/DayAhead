@@ -232,3 +232,12 @@ matches the rest of this file: a confident refusal is not an explanation.
 
 The build itself was fine throughout: 704 KB, four files, no external requests, no console errors at 390 / 834 /
 1280 px.
+
+## 17. Writing text records needs the resolver's setter, not the name's owner
+
+`writeRecords` (ENS docs: an `EIP-5630`-style multicall through the resolver) reverted as a bare `multicall` with no
+decodable reason when signed by the name's owner, and succeeded signed by the provider that created the name. The
+records are set by whoever the resolver recognises as the controller of the node — which on Sepolia's test registrar
+is the account that registered the `eth` subnode, not necessarily the address users think of as "the owner", and the
+revert carries no error signature to tell you which. Any tool that publishes records should be explicit about which
+key it signs with, and print the block it landed in so the failure is visible rather than silent.

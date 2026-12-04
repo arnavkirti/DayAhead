@@ -38,7 +38,7 @@ says *opens soon*, give it five minutes — a static clock in a live-market demo
 
 **Screen:** scroll to **03**, click through `test-5` → `test-7` → `test-9`.
 
-> "Nine auctions on Sepolia. This one graduated: 995 of a thousand credits sold at 1.5e-5, and the seller swept
+> "Twelve auctions on Sepolia. This one graduated: 995 of a thousand credits sold at 1.5e-5, and the seller swept
 > the proceeds. This one did not graduate — you can see the four refunds, each one a transaction."
 
 **Click the refund tx.** Etherscan opens: 0.012 ETH in, 0.012 ETH out, `tokensFilled: 0`.
@@ -94,7 +94,7 @@ says *opens soon*, give it five minutes — a static clock in a live-market demo
 **Screen:** terminal.
 
 ```bash
-npm test            # 53 tests, no network
+npm test            # 64 tests, no network
 (cd contracts && forge test)   # 8 tests
 npm run day         # one whole delivery day: open, approve, four agents, sweep
 ```

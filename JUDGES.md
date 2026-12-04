@@ -16,7 +16,7 @@ Open the console. Under the title, the **live band** is the current delivery day
 Then scroll to **03 · The market** and click the day chips. Each day is a real auction on Sepolia: clearing price,
 what sold, what was raised against the graduation threshold, who bid what, and every refund.
 
-> Why it matters: the day-ahead market is the product. It ran nine times; the numbers are read back from the
+> Why it matters: the day-ahead market is the product. It has run twelve times; the numbers are read back from the
 > auction contract, not typed into a table.
 
 ## 2. Refunds are real transactions — 15 s
@@ -65,8 +65,8 @@ this page's claims without trusting the page.
 
 ## What is actually proven, and what is not
 
-**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): nine delivery days, four of
-them graduating; four agents bidding in one day; both CCA exit paths; a governed bid, exit, claim and spend through
+**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): twelve delivery days, eight of
+them graduating, 0.1507 ETH raised and 0.0886 ETH refunded in total; four agents bidding in one day; both CCA exit paths; a governed bid, exit, claim and spend through
 a Bloxchain account; a mined rejection; a non-graduating day with four refunds; fractional credits spent at wei
 precision; completions coverage-verified against their source text; the gateway hosted and serving completions.
 
@@ -75,9 +75,13 @@ precision; completions coverage-verified against their source text; the gateway 
 It needs hot Sepolia keys as CI secrets; the trade-off is named in the README rather than hidden.
 
 **Not done, in the same voice:** one provider only, Sepolia only, ETH only. The gateway is a free instance, so it
-sleeps. Completions are verified by *coverage* against the source — every promised line present — not by a second
-model, so "verified" does not mean "correct". The daily schedule is currently driven by hand; unattended runs are
-the next commit, not a claim here.
+sleeps, and it has **no rate limit or token budget** — the public endpoints spend a real Groq key, which is the next
+thing to fix. Completions are verified by *coverage* against the source — every promised line present — not by a
+second model, so "verified" does not mean "correct" (14 of 15 verified; the fifteenth is shown as unverified, not
+hidden). The escalation loop is armed and unit-tested but **never fired on chain**: no ceiling has been passed yet,
+so the exit-then-re-bid path has no transaction to show. The daily workflow exists, but nobody has run it unattended
+— it needs hot Sepolia keys as repository secrets, and until someone accepts that custody trade-off it is a
+capability, not evidence.
 
 ## If you want to run it
 
@@ -85,7 +89,7 @@ the next commit, not a claim here.
 git clone --recurse-submodules https://github.com/arnavkirti/DayAhead
 npm install
 cp .env.example .env          # an RPC URL and an LLM key; no funded wallet is needed to read anything
-npm test                      # 48 tests, no network
+npm test                      # 64 tests, no network
 (cd contracts && forge test)  # 8 tests
 npm run web                   # the console builds its snapshot and serves it
 ```
@@ -95,7 +99,7 @@ command and the order to run them in.
 
 ## Where the interesting engineering is
 
-- [`FEEDBACK.md`](FEEDBACK.md) — 16 findings from building on Uniswap's CCA, ENSv2 and Bloxchain, each with the
+- [`FEEDBACK.md`](FEEDBACK.md) — 17 findings from building on Uniswap's CCA, ENSv2 and Bloxchain, each with the
   call that disagreed with the documentation. This is the part other teams will reuse.
 - [`docs/RUNS.md`](docs/RUNS.md) — every run, with addresses, blocks and hashes, including the runs that failed.
 - [`shared/panel.ts`](shared/panel.ts) — the console's numbers are computed from the agent log under test, so the

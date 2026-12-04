@@ -595,7 +595,7 @@ function LiveGateway({ url }: { url?: string }) {
 export function History({ days }: { days: Run[] }) {
   return (
     <section id="history">
-      <Head num="06" title="Seven delivery days" sub="Nothing below is a mock run on a local fork. Each row is a real auction on Sepolia, opened from a provider's ENS name, with the clearing price, the threshold and the outcome read back afterwards." />
+      <Head num="06" title={`${days.length} delivery days`} sub="Nothing below is a mock run on a local fork. Each row is a real auction on Sepolia, opened from a provider's ENS name, with the clearing price, the threshold and the outcome read back afterwards." />
       <div className="tbl-wrap">
         <table>
           <thead><tr><th>day</th><th>outcome</th><th className="right">raised</th><th className="right">needed</th><th className="right">sold</th><th className="right">clearing</th><th className="right">bids</th><th className="right" title="ETH returned on exit: the whole deposit on a day that did not graduate, the difference between ceiling and clearing on one that did">returned</th><th className="right">work</th></tr></thead>

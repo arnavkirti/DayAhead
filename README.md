@@ -22,25 +22,27 @@ Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)*
 
 | Leg | State |
 | --- | --- |
-| CCA auction created, funded, graduated | working (test-3, test-4) |
+| CCA auction created, funded, graduated | working: 8 of 12 days graduated, 0.1507 ETH raised and 0.0886 ETH refunded in total |
 | Agents discover the day from ENS, no hardcoded addresses | working |
-| LLM picks tiers, guardrails enforce the value cap and budget | working; deposit sizing fixed after test-4, 6 guardrail tests |
-| Exit, claim, spend a credit, receive a completion | working (test-4) |
+| LLM picks tiers, guardrails enforce the value cap and budget | working; deposit sizing fixed after test-4; 64 unit tests over strategies, guardrails, the panel and the gateway views |
+| Exit, claim, spend a credit, receive a completion | working: 15 completions, 14 coverage-verified, the odd one out reported as unverified |
 | A completion checked against its source, with a retry and an extractive fallback | working; caught an empty output and a clean retry (test-5) |
 | Sweep currency and unsold credits | working and idempotent (test-3, test-4, test-5 graduated; test-7 unsold tokens, which is not graduation-gated) |
 | `BidCapHook` anti-hoarding | live on test-5: published as `dayahead.hook`, three bids validated |
-| Governed bid through the Bloxchain account | **whole leg proven on test-5**: bid, exit, claim, spend, completion |
+| Governed bid through the Bloxchain account | **whole leg proven on test-5**, repeated on test-9 and test-12: bid, exit, claim, spend, completion |
 | Rejection of an unapproved auction | **captured on test-6** as a mined failed tx |
-| Console | **all panels shipped**: problem, mechanism, per-day market, agents, governance verdicts, history, feed, limits |
-| `monitor` agent | ran in test-6, bid 200 credits, redeemed a verified completion |
+| Console | **all panels shipped**: problem, mechanism, per-day market, one credit's life, agents, governance verdicts, history, feed, limits |
+| `monitor` agent | ran from test-6 onwards; on test-12 it bid 200 credits and redeemed a 560-character verified completion |
+| Policy published in ENS (`dayahead.policy.*`) | working: republished on every daily approval — 10 auctions and 2 redeemers as of test-12 |
+| Escalating an outbid standing bid | **armed, unit-tested, never fired on chain**: the exit-then-re-bid path has no transaction yet |
 | A day that does not graduate, with real bids and logged refunds | **done on test-7**: 0.01485 ETH raised against 0.03, four bids, four refund txs, 0.02395 ETH returned, unsold supply swept back |
 
 ## What this is aimed at, and the evidence for each
 
 | Track | What we built with it | Where to check it |
 | --- | --- | --- |
-| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: nine days created, funded and settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 16 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
-| **ENS** | Discovery is the mechanism, not decoration: each day is published as text records under `test-N.dayahead.eth` on an ENSv2 permissioned resolver (auction, credit, window, agents, gateway, redeemer). Agents and the console start from a name and nothing else; the treasurer's daily approval is read from that record | `shared/ens.ts`, `provider/open-day.ts`, `governance/approve-day.ts` |
+| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: twelve days created, funded and settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 17 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
+| **ENS** | Discovery is the mechanism, not decoration: each day is published as text records under `test-N.dayahead.eth` on an ENSv2 permissioned resolver (auction, credit, window, agents, gateway, redeemer). Agents and the console start from a name and nothing else; the treasurer's daily approval is read from that record, and `dayahead.policy.*` on the same name publishes the guard's whitelists so the rule is auditable without a dashboard | `shared/ens.ts`, `provider/open-day.ts`, `governance/approve-day.ts` |
 | **Bloxchain — Governed agent** | A treasury agent with no funds of its own: it signs a meta-request, a broadcaster pays gas, and a `BasicAccount` with `GuardController` + `RuntimeRBAC` decides whether the call is allowed. Both verdicts are mined — an allowed bid and a rejected bid into an unapproved auction | `governance/`, `04` and `05` in the console |
 
 ## The console
@@ -56,7 +58,7 @@ browser, no live polling, and every figure on it is traceable to a transaction t
 - **03 the market** — per-day chain facts, the clearing-price curve, bids, refunds, claims and the work bought
 - **04 agents** — the four personas and their last recorded reasoning
 - **05 governance** — the account's whitelists, plus both verdicts on chain: an allowed bid and a mined refusal
-- **06 history** — seven days side by side, read back from the auctions
+- **06 history** — every day so far side by side, read back from the auctions
 - **memory** — before deciding, each agent is given the last five days' clearing and how often its own bids
   filled (`shared/history.ts`), and the day panel prints **forecast vs actual** side by side
 - **escalation** — a plain agent watches its own standing bids and, if the clearing passes one, exits it (nothing
