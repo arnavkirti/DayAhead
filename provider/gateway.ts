@@ -1,29 +1,62 @@
 // provider/gateway.ts: the provider's inference gateway, a 402-style flow over the Redeemer.
-//   POST /v1/jobs                {agent, prompt, credits?} -> 402 {jobId, pay:{redeemer, credit, amount}}
-//   POST /v1/jobs/:id/complete   {txHash}                  -> 200 {output}  (only if Spent matches the job)
+//   POST /v1/jobs                {agent, prompt, credits?, source?} -> 402 {jobId, pay:{redeemer, credit, amount}}
+//   POST /v1/jobs/:id/complete   {txHash}                  -> 200 {output, verified, attempts}  (only if Spent matches)
+//   GET  /v1/jobs                                          -> the console's redemption feed
+//   GET  /v1/agent-log                                     -> the console's reasoning feed
 import express from 'express';
 import { existsSync, readFileSync } from 'node:fs';
 import { encodePacked, keccak256, parseEventLogs, type Address, type Hex } from 'viem';
 import { publicClient, env, addr } from '../shared/config';
 import { redeemerAbi } from '../shared/abis';
 import { discover } from '../shared/ens';
+import { body, extract, uncovered } from '../shared/coverage';
 
-type Job = { agent: Address; prompt: string; credits: bigint; credit: Address; done?: { output: string; txHash: Hex } };
+type Done = { output: string; txHash: Hex; verified: boolean; method: 'model' | 'extractive'; missing: number; attempts: number };
+type Job = { agent: Address; prompt: string; credits: bigint; credit: Address; source?: string; done?: Done };
 const jobs = new Map<Hex, Job>();
 const redeemer = addr('REDEEMER');
 const ROOT = env('PROVIDER_ENS');
 let day = (await discover(publicClient, ROOT)).day; // refresh when the provider opens a new day
 setInterval(async () => { try { day = (await discover(publicClient, ROOT)).day; } catch {} }, 60_000);
 
-async function complete(prompt: string, maxTokens: number): Promise<string> {
+const SUMMARY_SYSTEM = `You summarize only the text you are given. Never add a fact, name or number that is not in
+it. Reply with plain text, no preamble and no offer to help further.`;
+
+async function generate(system: string, user: string, maxTokens: number): Promise<string> {
   const r = await fetch(`${env('LLM_BASE_URL')}/chat/completions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${env('LLM_API_KEY')}` },
-    body: JSON.stringify({ model: env('GATEWAY_MODEL'), max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] }),
+    body: JSON.stringify({ model: env('GATEWAY_MODEL'), max_tokens: maxTokens, temperature: 0.2,
+      messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
   });
   if (!r.ok) throw new Error(`model ${r.status}`);
   const j: any = await r.json();
-  return j.choices[0].message.content as string;
+  return String(j.choices[0].message.content ?? '').trim();
+}
+
+/**
+ * With a source, the output has to cover every line of it or we try once more. test-3 returned an empty
+ * completion and test-4 returned three invented headlines; a credit is supposed to buy work, not a coin flip.
+ */
+async function complete(job: Job): Promise<Omit<Done, 'txHash'>> {
+  const maxTokens = Number(job.credits) * 1000;
+  const user = job.source ? `${job.prompt}\n\nText to summarise:\n${body(job.source)}` : job.prompt;
+  const system = job.source ? SUMMARY_SYSTEM : 'You are a helpful assistant.';
+  let output = '';
+  const attempts = job.source ? 2 : 1;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    output = await generate(system, user, maxTokens);
+    if (!job.source) return { output, verified: output.length > 0, method: 'model' as const, missing: 0, attempts: attempt };
+    const missing = uncovered(job.source, output);
+    if (output && missing.length === 0) return { output, verified: true, method: 'model' as const, missing: 0, attempts: attempt };
+    console.warn(`job ${attempt}/${attempts}: ${output ? `missed ${missing.length} source line(s)` : 'empty output'}`);
+  }
+  if (!job.source) return { output, verified: false, method: 'model' as const, missing: 0, attempts };
+  // A burned credit buys something checkable or the demo has no output at all. Serve the source itself.
+  const fallback = extract(job.source, 80 * Number(job.credits));
+  const missing = uncovered(job.source, fallback).length;
+  console.warn(`job: model failed twice, serving an extractive summary (missing=${missing})`);
+  return { output: fallback, verified: missing === 0, method: 'extractive' as const, missing, attempts };
 }
 
 const app = express();
@@ -31,9 +64,10 @@ app.use(express.json());
 app.use((_req, res, next) => { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', 'content-type'); next(); }); // the console calls this from the browser
 
 app.post('/v1/jobs', (req, res) => {
-  const { agent, prompt, credits = 1 } = req.body as { agent: Address; prompt: string; credits?: number };
+  const { agent, prompt, credits = 1, source } = req.body as { agent: Address; prompt: string; credits?: number; source?: string };
+  if (!agent || !prompt) return res.status(400).json({ error: 'agent and prompt are required' });
   const jobId = keccak256(encodePacked(['address', 'string', 'uint256'], [agent, prompt, BigInt(Date.now())]));
-  jobs.set(jobId, { agent, prompt, credits: BigInt(credits), credit: day.credit });
+  jobs.set(jobId, { agent, prompt, credits: BigInt(credits), credit: day.credit, source });
   res.status(402).json({ jobId, pay: { redeemer, credit: day.credit, amount: (BigInt(credits) * 10n ** 18n).toString(), fn: 'spend(address,uint256,bytes32)' } });
 });
 
@@ -49,12 +83,16 @@ app.post('/v1/jobs/:id/complete', async (req, res) => {
       l.args.credit.toLowerCase() === job.credit.toLowerCase() && l.args.amount >= job.credits * 10n ** 18n,
   );
   if (!paid) return res.status(402).json({ error: 'no matching Spent event' });
-  const output = await complete(job.prompt, Number(job.credits) * 1000);
-  job.done = { output, txHash: receipt.transactionHash };
+  const done = await complete(job);
+  job.done = { ...done, txHash: receipt.transactionHash };
   res.json(job.done);
 });
 
-app.get('/v1/jobs', (_req, res) => res.json([...jobs.entries()].map(([id, j]) => ({ id, agent: j.agent, credits: j.credits.toString(), done: !!j.done }))));
+app.get('/v1/jobs', (_req, res) => res.json([...jobs.entries()].map(([id, j]) => ({
+  id, agent: j.agent, credits: j.credits.toString(), prompt: j.prompt.slice(0, 120), sourceLen: j.source?.length ?? 0,
+  done: !!j.done, verified: j.done?.verified, method: j.done?.method, missing: j.done?.missing,
+  attempts: j.done?.attempts, output: j.done?.output?.slice(0, 400),
+}))));
 // The console's reasoning feed: the agents' JSON-lines log, newest last.
 app.get('/v1/agent-log', (_req, res) => {
   const lines = existsSync('agents/log.jsonl') ? readFileSync('agents/log.jsonl', 'utf8').trim().split('\n').slice(-200) : [];

@@ -11,6 +11,7 @@ Contract: CCA factory v1.1.0 `0xCCccCcCAE7503Cac057829BF2811De42E16e0bD5`
 | test-2 | `0xC81d20b6407620B9258243ACcb34C2F1AB1E18f8` | 12,266,574–12,266,595 | no | — | 0 | 0.003984 |
 | test-3 | `0xE0CEb4Db4d15ECDe38a232931C2f4fb17E691B21` | — | **yes** | 1.0559e-5 | 966.58 / 1,000 | 0.010191 |
 | test-4 | `0xd22Cb38755939BC7Ba9432138a14Fb895B9Af556` | 12,269,071–12,269,092 | **yes** | 1.3360e-5 | 934.26 / 1,000 | 0.012400 |
+| test-5 | `0x1BF0bf55078a5f5d5FBedB3d9E209A76381518CC` | 12,269,431–12,269,552 | **yes** | 1.8000e-5 | 995.00 / 1,000 | 0.017880 |
 
 All four days ran `FAST=1` (a 21-block schedule). None ran at the full 121 blocks.
 
@@ -46,6 +47,69 @@ Bidders: research `0x1f9A7E57A2EE739cE3cD27Ed579005EA705bE8fB` (630.64 credits l
 4. **Bids buy more credits than the plan asks for.** CCA bids are currency bids: monitor asked for 200 credits, deposited 0.004 ETH, and received 302.62 credits at the 1.336e-5 clearing price. `agents/strategy.ts` sizes the deposit as `credits × expectedClearing`, so the `credits` field in the log is a request, not a bound.
 5. **test-4 completed the loop but the completions are unusable.** monitor returned three invented headlines (an Optimism–Apple partnership, a zkSync "Era 2.0" launch); research refused to summarise news from its own future. The product works; the demo output does not.
 
+## Test-5, three agents and both exit paths
+
+Auction `0x1BF0bf55…18CC`, credit `0xdb3bec54…692c`, clearing **1.8e-5** (the backfill bid's own maximum),
+995 of 1,000 credits sold for 0.01788 ETH, swept at blocks 12,269,566 and 12,269,567.
+
+| Agent | Bid | Max price | Credits held after claim | Exit path | Spent |
+| --- | --- | --- | --- | --- | --- |
+| research | daily-brief 300 | 3.0e-5 | 501.26 | `exitBid` (fully filled) | 0.0090 |
+| research | backfill 400 | **1.8e-5 = final clearing** | 381.96 | `exitPartiallyFilledBid` | 0.0069 |
+| batch | archive-summaries 800 | 1.2e-5 | 0.39 | `exitPartiallyFilledBid` (outbid) | 0.0000071 |
+| treasury | risk-notes 100 | 2.0e-5 | 111.39 | `exitBid` via the account | 0.0020050 |
+
+Credit supply is 999 after one burn, and the balances add up: 882.22 + 0.39 + 111.39 + 1 burned = 995 sold.
+
+**What this run proved for the first time**
+
+1. **The governed bid works on chain.** treasury's bid `0x46de1be0…7e` has `owner = GOVERNED_ACCOUNT` and was
+   submitted by the broadcaster through `requestAndApproveExecution`, not by the agent's key. Recorded in the
+   log as `"via":"BasicAccount"`.
+2. **`exitPartiallyFilledBid` works.** Two of the four bids used it: batch was outbid when the price passed
+   1.2e-5, and research's backfill bid was priced **exactly at the final clearing price** — the case the guide
+   listed as untested. Both refunded the unfilled balance and claimed the filled part.
+3. **Batch drops out as designed.** It valued its work at 1.5e-5, bid its own maximum of 1.2e-5, and was
+   priced out at 1.8e-5. It kept 0.39 credits and got 0.0096 ETH back.
+
+**treasury's redemption: found, fixed, proven.**
+
+The first attempt reverted `TargetNotWhitelisted(0xeb2120ae…27eb, 0xa9f05de6)`. The account's `spend`
+whitelist still held the **old** Redeemer `0x1fE608eb…b019` from before the redeploy:
+
+```
+spend      getFunctionWhitelistTargets -> [0x1fE608eb3C54114230de37ce9CD370E7c9dcb019]
+submitBid  getFunctionWhitelistTargets -> [0xC81d…18f8, 0xE0CE…1B21, 0x1BF0…18CC]
+```
+
+`npm run gov:allow-redeemer` whitelisted `dayahead.redeemer` for `SPEND`, and both redeems then went through:
+
+| Attempt | Gas inside the account | Result |
+| --- | --- | --- |
+| treasury, 1 credit | ~165,895 (cap 248,842) | `verified=true`, `method=model`, `attempts=1`, 122 chars |
+| treasury, 1 credit | ~165,895 (cap 248,842) | `verified=true`, `method=model`, **`attempts=2`** — first output failed coverage, retry passed, 328 chars |
+
+The second one is the demo line: bid → exit → claim → spend → completion, all inside `GOVERNED_ACCOUNT`, and
+the coverage retry demonstrably working. Credit supply is 997: 1 burn from research, 2 from treasury.
+
+**`gov:check` was lying.** `flowReadiness` reported both flows `OPEN` and `targets: 1/1 whitelisted` while the
+account rejected the spend. `governance/check.ts` now reads `getFunctionWhitelistTargets(selector)` on the
+account directly and prints `ok`/`MISSING` per flow. Reading it from the owner's EOA returns `0x` — the getter
+is permissioned, which is why the first version of this check reported zero targets: it was querying the wrong
+address.
+
+**What still has no evidence**
+
+- **research's completion was empty.** The gateway's retry ran twice, both returned `""`, and it served an
+  empty string with `verified:false`. The credit was burned for nothing. The gateway now falls back to an
+  extractive summary built from the source, so a burned credit always buys a checkable answer.
+- **monitor never ran.** Three of four agents produced lines.
+- treasury's first governed completion was a clarification request ("share the headlines you'd like
+  summarized") because `risk-notes` had no source fixture, so no coverage check applied. All four workload
+  kinds now have a labelled fixture in `agents/sources/`.
+- treasury's rationale also claims a 0.002 ETH cap when its profile says 0.008, and under-bid as a result — the
+  same rationale-fidelity gap as the fabricated floor in `test-1`.
+
 ## Gaps with no evidence yet
 
 - `batch` and `treasury` have never written a line to `agents/log.jsonl`.
@@ -54,3 +118,58 @@ Bidders: research `0x1f9A7E57A2EE739cE3cD27Ed579005EA705bE8fB` (630.64 credits l
 - `BidCapHook` has unit tests but has never been deployed or used in a live auction.
 - No day has run at the full 121-block schedule.
 - `test-3` was never swept: it still holds 0.010191 ETH and 33.42 unsold credits.
+
+## Fixed after test-4 (no new run yet)
+
+Five things changed once test-4's evidence was read. None of them has an on-chain run behind it, so treat
+them as scripted, not proven.
+
+1. **Deposit sizing.** `agents/strategy.ts` now deposits `credits × maxPrice` (`weiForCredits`) instead of
+   `credits × expectedClearing`, so the plan's credit count is a bound rather than a hope, and guardrail 3
+   scales `credits` with the deposit. `npm run test:guardrails` covers it in six cases.
+2. **Checked completions.** The gateway takes a `source`, summarises only that text, and checks the output
+   covers every supplied line (two of its three longest distinctive words, so a paraphrase passes), retrying
+   once. `verified` lands on the job and in the `redeemed` line. Fixtures live in `agents/sources/`.
+3. **A log that survives failure.** `agents/eventlog.ts` is now the only writer and the governed agent uses
+   it — `governance/governed-agent.ts` had never written a log line at all, which is the real reason treasury
+   was absent from every run. `settle()` returns per-bid fills and refunds from the `BidExited` receipt,
+   before `claimTokensBatch` zeroes them; `redeem()` returns the credit, amount, job id and output.
+4. **`BidCapHook` deployed** at `0x0b449041E55309b2819953e2E57Ed2b1c2125b71` (provider `0x1D71…9007`, cap
+   0.03 ETH per bidder per auction, cumulative across a bidder's bids). All four bidders registered and
+   verified `isAgent == true`. No auction has used it yet.
+5. **The Redeemer.** `jobUsed` is keyed by `(spender, jobId)`; the deployed instance is
+   `0xeb2120ae2BF34ae49aF52452FAe8989f015627eb`, which is the one test-4 redeemed against.
+
+Both graduated days are swept, and neither auction was ever holding funds:
+
+| Day | sweepCurrencyBlock | sweepUnsoldTokensBlock | Auction left | Provider unsold credits |
+| --- | --- | --- | --- | --- |
+| test-3 | 12,269,175 | 12,269,176 | 1 wei ETH, 2 wei credits | 33.42 |
+| test-4 | 12,269,118 | 12,269,119 | 1 wei ETH, 2 wei credits | 65.74 |
+
+A later `npm run provider:sweep -- test-3` reverted with `CannotSweepCurrency()` (`0x76ae8ed7`) because the
+sweep had already run. Nothing was stuck; the script was not idempotent. It now reads both sweep blocks
+before sending, so a re-run is a status report rather than a failure.
+
+Still open, and each needs a chain run rather than code: the `monitor` agent, the `TargetNotWhitelisted`
+capture, a non-graduating day with real bids and a logged refund, and a full 121-block day. The two exit paths,
+the exact-clearing bid, `BidCapHook` and the whole governed leg (bid, exit, claim, spend, completion) are now
+proven by `test-5`.
+
+## A dust problem this run exposed
+
+`batch` was outbid and ended with **0.39 credits** (393,634,840,871,022,613 wei). The gateway charges a whole
+credit (1e18) per request, so that balance cannot buy anything: a `spend` of 1e18 reverts on insufficient
+balance. Every outbid bidder ends in this state, and the dust is real money — 0.39 × 1.8e-5 ≈ 0.0000071 ETH.
+
+Three ways out, in order of how much they change the product:
+
+1. **Let the gateway charge fractional credits.** `credits` becomes a decimal (`0.39`), `amount =
+   parseUnits(credits, 18)`, `max_tokens` scales with the fraction. Nothing else changes, and dust becomes
+   spendable. This is the smallest fix and the one to demo.
+2. **Provider buys dust back** at the day's clearing price before the day closes. Keeps the credit model clean
+   but adds a provider obligation and a price oracle for the buy-back.
+3. **Leave it and say so.** "Outbid bidders end with unusable dust" is an honest limitation, but a judge will
+   ask why the agent paid for something it cannot spend.
+
+Not implemented yet: this changes what a credit means, so it is a deliberate decision rather than a bug fix.

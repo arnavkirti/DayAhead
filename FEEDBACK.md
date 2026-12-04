@@ -87,3 +87,69 @@ A bid that was clipped or dropped is currently indistinguishable from one the mo
    `guardrails` field so the prose rationale can be checked against what was sent.
 4. Put the floor and current clearing into the prompt verbatim and reject a rationale that restates a different floor.
 5. Add non-graduation as an explicit branch in the system prompt: "if you expect no graduation, bid nothing".
+
+## 11. A sweep cannot be told apart from a broken sweep
+
+`npm run provider:sweep -- test-3` failed with `CannotSweepCurrency()` (`0x76ae8ed7`) on a day that had
+**already been swept successfully** two blocks after its claim block. `sweepCurrency()` and
+`sweepUnsoldTokens()` both revert once their block is set:
+
+```solidity
+if (sweepCurrencyBlock != 0) revert CannotSweepCurrency();
+if (sweepUnsoldTokensBlock != 0) revert CannotSweepTokens();
+```
+
+Which means an integration that calls them in order cannot distinguish "already collected" from "the day is
+broken", and the failure is indistinguishable from a real one at the call site. The two public getters are the
+only honest check, and the docs never mention them as such:
+
+```ts
+const [currencySwept, tokensSwept] = await Promise.all([
+  read('sweepCurrencyBlock'), read('sweepUnsoldTokensBlock'),
+]);
+```
+
+**Suggested fix:** either make them idempotent (return early instead of reverting), or emit the block in the
+revert data (`CannotSweepCurrency(uint64 sweepBlock)`) so a caller can tell a re-run from a bug in one decode.
+We now read the getters first and treat the calls as a status report; that is the pattern any provider running
+one auction per day will need.
+
+## 12. `remainingSupply()` is not a getter on v1.1.0
+
+`cast call <auction> "remainingSupply()(uint256)"` reverts with empty data. `totalCleared()`,
+`currencyRaised()` and `totalSupply()` all answer. Together with `requiredCurrencyRaised()` (also absent),
+this is the second guess in a hand-typed ABI that silently returned nothing — worth generating the ABI from
+the artifact rather than typing structs from the docs.
+
+## 13. `flowReadiness` reports OPEN for a flow the account will reject
+
+After redeploying the Redeemer, `npm run gov:check` printed the happy path for both flows:
+
+```
+flow 0xa9f05de6: OPEN
+  schema:    ok (CREDIT_SPEND)
+  targets:   1/1 whitelisted
+  grants:    2/2 satisfied
+```
+
+The next `spend` through the account reverted `TargetNotWhitelisted(0xeb2120ae…, 0xa9f05de6)`. The account's
+actual whitelist for that selector held one address — the **old** Redeemer, which the new one replaced.
+`getFunctionWhitelistTargets(selector)` returned a different answer to the one `flowReadiness` reported:
+
+```ts
+// as the owner, against the account:
+await publicClient.readContract({ address: account, abi: accountAbi,
+  functionName: 'getFunctionWhitelistTargets', args: [SPEND], account: owner.account });
+// -> [0x1fE608eb…]   (one target, and it is not the redeemer that reverts)
+```
+
+**Two things would have saved a wasted transaction.** First, `flowReadiness` should say *which* target it
+counted as whitelisted, not just the ratio — "1/1" is true of a set that does not contain the address you are
+about to call. Second, a Redeemer redeploy is an ordinary event in a per-day deployment, and the guard config
+survives it silently: the whitelist is per `(selector, target)`, so a new target is invisible until it is added.
+We now read the getter directly in `governance/check.ts` and print `ok`/`MISSING` per flow.
+
+**Gotcha worth documenting:** `getFunctionWhitelistTargets` reverts with no data (`0x`) when the caller has no
+role on the account. Querying it from the owner's EOA as `from` is fine; querying the EOA itself as the contract
+returns `0x` and silently looks like "no targets", which is how the first version of our own check reported
+zero.

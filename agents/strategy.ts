@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { parseEther } from 'viem';
 import { chatJSON } from './llm';
 import { describe, type Market } from './market';
-import { ethToQ96, roundDownToTick, maxBidPriceQ96 } from '../shared/cca';
+import { ethToQ96, roundDownToTick, maxBidPriceQ96, Q96, q96ToEth } from '../shared/cca';
 
 export type Workload = { kind: string; requests: number; deadline: 'in-window' | 'flexible'; valueEthPerRequest: number };
 export type Profile = { label: string; persona: string; workload: Workload[]; walletCapEth: number };
@@ -20,35 +20,89 @@ const Plan = z.object({
 export type Plan = z.infer<typeof Plan>;
 
 const SYSTEM = `You are the compute-procurement agent for one AI service. Tomorrow's inference capacity is sold in a
-continuous clearing auction: each bid has a budget (ETH) and a max price per credit; every block, all active bids pay the
+continuous clearing auction: each bid is a budget (ETH) and a max price per credit; every block, all active bids pay the
 same clearing price; a bid stops buying once the clearing price passes its max price. One credit = one request.
 Decide how many credits to buy for each workload and the most you will pay. Rules:
 - Never set maxPriceEth above that workload's valueEthPerRequest.
+- credits is how many you want to own. We deposit credits x maxPriceEth, so your credits are guaranteed at any
+  clearing price up to your own maximum; you may receive slightly more if the auction clears below it.
 - Work with an in-window deadline deserves a higher max price than flexible work, which can wait for a later day.
 - Use at most 3 bids, one per workload kind you choose to buy for; skip work that isn't worth the price.
-- expectedClearingEth is your forecast of the final price, at or above the current clearing price.
+- expectedClearingEth is your forecast of the final price. It is logged for the record; it does not size the deposit.
 Reply with JSON only: {"bids":[{"kind","credits","maxPriceEth","expectedClearingEth"}],"rationale"}`;
 
-export type GuardedBid = { kind: string; credits: number; maxPriceQ96: bigint; amountWei: bigint };
+export type GuardedBid = {
+  kind: string;
+  /** What the deposit buys at this bid's own max price: a floor that holds at any clearing price at or below it. */
+  credits: number;
+  maxPriceQ96: bigint;
+  maxPriceEth: number;
+  /** The LLM's forecast. Logged, never used to size the deposit. */
+  expectedClearingEth: number;
+  amountWei: bigint;
+};
 
-export async function decide(p: Profile, m: Market): Promise<{ plan: Plan; bids: GuardedBid[]; dropped: string[] }> {
-  const raw = await chatJSON(SYSTEM, JSON.stringify({ agent: p.persona, workload: p.workload, walletCapEth: p.walletCapEth, market: describe(m) }));
-  const plan = Plan.parse(raw);
+export type Biased = { bids: GuardedBid[]; dropped: string[]; guardrails: string[] };
+
+const eth = (q96: bigint) => Number(q96ToEth(q96));
+
+/** Wei for `credits` whole credits at a Q96 price: price is currency base units per token base unit, x 2^96. */
+export const weiForCredits = (credits: number, priceQ96: bigint) => BigInt(credits) * 10n ** 18n * priceQ96 / Q96;
+/** The whole credits a deposit buys at that price, rounded down. */
+export const creditsForWei = (amountWei: bigint, priceQ96: bigint) => Number((amountWei * Q96) / (priceQ96 * 10n ** 18n));
+
+/**
+ * Every check between the LLM and the chain, and nothing else. Pure on purpose: no model, no network,
+ * so `npm run test:guardrails` can assert each rule without a key.
+ */
+export function applyGuardrails(p: Profile, m: Market, plan: Plan): Biased {
   const dropped: string[] = [];
-  let bids: GuardedBid[] = [];
+  const guardrails: string[] = [];
+  const candidates: GuardedBid[] = [];
+
   for (const b of plan.bids) {
     const w = p.workload.find((x) => x.kind === b.kind);
     if (!w) { dropped.push(`${b.kind}: unknown workload`); continue; }
-    const maxEth = Math.min(b.maxPriceEth, w.valueEthPerRequest);                    // guardrail 1: value cap
+
+    const maxEth = Math.min(b.maxPriceEth, w.valueEthPerRequest);                  // guardrail 1: value cap
     const maxPriceQ96 = roundDownToTick(ethToQ96(maxEth.toFixed(18)), m.tickQ96);
     if (maxPriceQ96 <= m.clearingQ96) { dropped.push(`${b.kind}: priced out at current clearing`); continue; }
     if (maxPriceQ96 > maxBidPriceQ96(m.supply)) { dropped.push(`${b.kind}: above max bid price`); continue; }
-    const credits = Math.min(b.credits, w.requests);                                // guardrail 2: no hoarding
-    const expected = Math.min(Math.max(b.expectedClearingEth, Number(describe(m).clearingEthPerCredit)), maxEth);
-    bids.push({ kind: b.kind, credits, maxPriceQ96, amountWei: parseEther((credits * expected).toFixed(18)) });
+    if (maxEth < b.maxPriceEth) guardrails.push(`${b.kind}: max price ${b.maxPriceEth} -> ${eth(maxPriceQ96)} (value cap)`);
+
+    const credits = Math.min(b.credits, w.requests);                               // guardrail 2: no hoarding
+    if (credits < b.credits) guardrails.push(`${b.kind}: credits ${b.credits} -> ${credits} (request count)`);
+
+    // A CCA bid is a currency bid: tokens received = amount / clearing price. Depositing credits x the LLM's
+    // forecast spends the same budget but buys strictly more credits than asked whenever the clearing comes in
+    // below the forecast (monitor asked for 200 in test-4 and received 302.62), so the plan's credit count was
+    // never a bound. Depositing credits x maxPrice makes it one, and makes the stated worst case true.
+    const amountWei = weiForCredits(credits, maxPriceQ96);
+    const expected = Math.min(Math.max(b.expectedClearingEth, Number(describe(m).clearingEthPerCredit)), eth(maxPriceQ96));
+    candidates.push({ kind: b.kind, credits, maxPriceQ96, maxPriceEth: eth(maxPriceQ96), expectedClearingEth: expected, amountWei });
   }
-  const total = bids.reduce((t, b) => t + b.amountWei, 0n);
-  const cap = parseEther(p.walletCapEth.toFixed(18));
-  if (total > cap) bids = bids.map((b) => ({ ...b, amountWei: (b.amountWei * cap) / total }));    // guardrail 3: budget
-  return { plan, bids: bids.filter((b) => b.amountWei > 0n), dropped };
+
+  const cap = parseEther(p.walletCapEth.toFixed(18));                              // guardrail 3: budget
+  const total = candidates.reduce((t, b) => t + b.amountWei, 0n);
+  let bids = candidates;
+  if (total > cap) {
+    const pct = Number((cap * 10_000n) / total) / 100;
+    guardrails.push(`worst case ${eth(total)} ETH > cap ${p.walletCapEth} ETH: every deposit scaled to ${pct}%`);
+    bids = candidates.map((b) => {
+      const amountWei = (b.amountWei * cap) / total;
+      // Scaling the deposit without scaling the credit count would claim credits the budget cannot buy.
+      return { ...b, amountWei, credits: creditsForWei(amountWei, b.maxPriceQ96) };
+    });
+  }
+
+  const kept = bids.filter((b) => b.amountWei > 0n && b.credits > 0);
+  for (const b of bids) if (!kept.includes(b)) dropped.push(`${b.kind}: budget scaling left nothing for it`);
+  return { bids: kept, dropped, guardrails };
+}
+
+export async function decide(p: Profile, m: Market): Promise<{ plan: Plan } & Biased> {
+  const plan = Plan.parse(await chatJSON(SYSTEM, JSON.stringify({
+    agent: p.persona, workload: p.workload, walletCapEth: p.walletCapEth, market: describe(m),
+  })));
+  return { plan, ...applyGuardrails(p, m, plan) };
 }

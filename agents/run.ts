@@ -1,5 +1,5 @@
 // agents/run.ts: one plain-wallet agent, end to end.  npx tsx --env-file=.env agents/run.ts research
-import { readFileSync, appendFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { publicClient, walletFor, env, etherscan } from '../shared/config';
 import { discover } from '../shared/ens';
 import { readMarket } from './market';
@@ -7,12 +7,14 @@ import { decide, type Profile } from './strategy';
 import { submitBid } from './bid';
 import { settle } from './settle';
 import { redeem, payFromWallet } from './redeem';
+import { sourceFor } from './source';
+import { logEvent, reason } from './eventlog';
 
-const label = process.argv[2];
+const label = process.argv[2] ?? 'research';
 const profile: Profile = JSON.parse(readFileSync(`agents/profiles/${label}.json`, 'utf8'));
 const wallet = walletFor(`AGENT_${label.toUpperCase()}_PK`);
 const me = wallet.account.address;
-const log = (e: object) => appendFileSync('agents/log.jsonl', JSON.stringify({ t: Date.now(), agent: label, ...e }, (_k, v) => (typeof v === 'bigint' ? v.toString() : v)) + '\n');
+const log = (e: Record<string, unknown>) => logEvent(label, e);
 
 // 1. Discover tomorrow's auction from the provider's name, and nothing else.
 const { day, gateway } = await discover(publicClient, env('PROVIDER_ENS'));
@@ -25,23 +27,47 @@ if (m.head >= m.endBlock) throw new Error(`${day.name} ended at block ${m.endBlo
 // The LLM can return malformed JSON; zod rejects it. Retry up to 3 times with a fresh market read.
 let decision: Awaited<ReturnType<typeof decide>> | undefined;
 for (let i = 0; i < 3 && !decision; i++) {
-  try { decision = await decide(profile, m); } catch (e) { log({ step: 'decide-failed', error: String(e) }); m = await readMarket(day.auction); }
+  try { decision = await decide(profile, m); } catch (e) { log({ step: 'decide-failed', reason: reason(e) }); m = await readMarket(day.auction); }
 }
 if (!decision) throw new Error('no valid plan after 3 tries');
-const { plan, bids, dropped } = decision;
-log({ step: 'decided', rationale: plan.rationale, bids, dropped });
+const { plan, bids, dropped, guardrails } = decision;
+log({ step: 'decided', day: day.name, auction: day.auction, rationale: plan.rationale, bids, dropped, guardrails });
+
 const deployBlock = m.startBlock; // bids, new ticks and checkpoints only happen from startBlock on
 const bidIds: bigint[] = [];
 for (const b of bids) {
-  const { bidId, hash } = await submitBid(wallet, day.auction, me, b.maxPriceQ96, b.amountWei, deployBlock);
-  bidIds.push(bidId);
-  log({ step: 'bid', kind: b.kind, bidId, tx: etherscan(hash) });
+  try {
+    const { bidId, hash } = await submitBid(wallet, day.auction, me, b.maxPriceQ96, b.amountWei, deployBlock);
+    bidIds.push(bidId);
+    log({ step: 'bid', day: day.name, kind: b.kind, bidId, credits: b.credits, maxPriceQ96: b.maxPriceQ96, amountWei: b.amountWei, tx: etherscan(hash) });
+  } catch (e) {
+    // test-1 was a whole day of decisions that never reached the chain and wrote nothing at all. Never again.
+    log({ step: 'bid-skipped', day: day.name, kind: b.kind, credits: b.credits, amountWei: b.amountWei, reason: reason(e) });
+  }
+}
+if (bidIds.length === 0) {
+  log({ step: 'settled', day: day.name, auction: day.auction, graduated: false, note: 'no bid reached the chain', exits: [], claims: [], spentWei: '0', refundedWei: '0', clearingQ96: '0' });
+  process.exit(0);
 }
 
 // 3. Settle and claim, then spend one credit on a real job.
-const graduated = await settle(wallet, day.auction, me, bidIds, deployBlock);
-log({ step: 'settled', graduated });
-if (graduated) {
-  const res = await redeem(gateway, me, profile.workload[0].kind + ': summarize today\'s top three ETH L2 news items in 80 words', payFromWallet(wallet));
-  log({ step: 'redeemed', tx: etherscan(res.txHash), output: res.output.slice(0, 400) });
+let settled: Awaited<ReturnType<typeof settle>>;
+try { settled = await settle(wallet, day.auction, me, bidIds, deployBlock); }
+catch (e) {
+  // A settlement that throws used to leave nothing behind but a stack trace in one terminal.
+  log({ step: 'settle-failed', day: day.name, auction: day.auction, bidIds, reason: reason(e) });
+  throw e;
+}
+log({ step: 'settled', day: day.name, auction: day.auction, ...settled });
+if (settled.graduated) {
+  const kind = profile.workload[0].kind;
+  try {
+    const receipt = await redeem(gateway, me,
+      { prompt: `${kind}: summarize these headlines in 80 words`, credits: 1, source: sourceFor(kind) }, payFromWallet(wallet));
+    log({ step: 'redeemed', day: day.name, ...receipt });
+  } catch (e) {
+    // The credit may already be burned. Say so: test-5's treasury redeem left no line at all.
+    log({ step: 'redeem-failed', day: day.name, kind, reason: reason(e) });
+    throw e;
+  }
 }

@@ -7,16 +7,21 @@
     "contracts:test": "cd contracts && forge test -vv",
     "provider:setup-ens": "tsx --env-file=.env provider/setup-ens.ts",
     "provider:open-day": "tsx --env-file=.env provider/open-day.ts",
-    "provider:sweep": "tsx --env-file=.env provider/sweep.ts",    "gateway": "tsx --env-file=.env provider/gateway.ts",
+    "provider:sweep": "tsx --env-file=.env provider/sweep.ts",
+    "gateway": "tsx --env-file=.env provider/gateway.ts",
     "agent": "tsx --env-file=.env agents/run.ts",
+    "redeem": "tsx --env-file=.env agents/redeem-only.ts",
     "check-ens": "tsx --env-file=.env scripts/check-ens.ts",
     "gov:mint": "tsx --env-file=.env governance/mint-account.ts",
     "gov:configure": "tsx --env-file=.env governance/configure.ts",
+    "gov:allow-redeemer": "tsx --env-file=.env governance/allow-redeemer.ts",
     "gov:check": "tsx --env-file=.env governance/check.ts",
     "gov:approve-day": "tsx --env-file=.env governance/approve-day.ts",
     "gov:agent": "tsx --env-file=.env governance/governed-agent.ts",
     "web": "vite web",
-    "typecheck": "tsc -p . && tsc -p tsconfig.web.json"
+    "typecheck": "tsc -p . && tsc -p tsconfig.web.json",
+    "test:guardrails": "node --import tsx --test agents/strategy.test.ts",
+    "test": "node --import tsx --test agents/strategy.test.ts shared/coverage.test.ts"
   },
   "dependencies": {
     "@bloxchain/contracts": "2.0.0",

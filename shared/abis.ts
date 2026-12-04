@@ -14,3 +14,7 @@ export const creditAbi = parseAbi([
   'function maxOutputTokens() view returns (uint32)',
 ]);
 export const hookAbi = parseAbi(['function setAgent(address agent, bool allowed)']);
+/** The parts of a Bloxchain account the scripts read directly, so a whitelist answer does not depend on the SDK. */
+export const accountAbi = parseAbi([
+  'function getFunctionWhitelistTargets(bytes4 functionSelector) view returns (address[])',
+]);

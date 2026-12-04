@@ -3,9 +3,9 @@
 
 **Done means:** on Sepolia, one provider auctions 1,000 inference credits in a Uniswap CCA. Four agents find the auction through ENS and bid with LLM-chosen budgets and maximum prices. The auction graduates, agents claim credits and spend them for real completions, and a governed agent's bid into a fake auction reverts onchain. All of this shows live in a one-screen console.
 
-**Status (read off Sepolia, not assumed).** TypeScript typechecks against viem 2.58, zod 4, `@bloxchain/sdk` 2.0.2 and React 19 with no unused locals; `forge build` is clean and `forge test` passes 8 of 8. Four delivery days have run. `test-1` raised nothing because both agents decided and never bid. `test-2` raised 0.003984 ETH against a 0.005 threshold and did not graduate, so the redeem path never ran. `test-3` and `test-4` graduated, and `test-4` closed the loop: 934.26 of 1,000 credits sold for 0.0124 ETH at a 1.336e-5 clearing price, three bids exited and claimed, currency and unsold credits swept, and two redemptions that burned one credit each.
+**Status (read off Sepolia, not assumed).** TypeScript typechecks against viem 2.58, zod 4, `@bloxchain/sdk` 2.0.2 and React 19 with no unused locals; `forge build` is clean, `forge test` passes 8 of 8 and `npm test` passes 15 of 15. Five delivery days have run. `test-1` raised nothing because both agents decided and never bid. `test-2` raised 0.003984 ETH against a 0.005 threshold and did not graduate, so the redeem path never ran. `test-3` and `test-4` graduated and closed the loop. `test-5` is the widest run so far: three agents, the first governed bid through the Bloxchain account, both exit paths in one auction, one bid priced exactly at the final clearing price, 995 of 1,000 credits sold for 0.01788 ETH at 1.8e-5, and `BidCapHook` live and enforcing in a real auction.
 
-The two legs with prizes attached and **no recorded run** are the governed bid through the Bloxchain account and the `TargetNotWhitelisted` rejection. Two more gaps matter more than they look: `batch` and `treasury` have never written a line to `agents/log.jsonl`, and both completions in `test-4` were unusable, one invented and one a refusal. `docs/RUNS.md` holds every address, block and hash. The "Next steps" section below is the delta from here to a winning submission.
+**The gaps are now specific, and each one is a failure path rather than a missing feature.** The governed leg closed on `test-5`: bid, exit, claim, spend and completion all through `GOVERNED_ACCOUNT`. The first spend reverted `TargetNotWhitelisted` because the account's whitelist still held the old Redeemer from before the redeploy; `npm run gov:allow-redeemer` fixed it, and `governance/check.ts` now reads the whitelist on chain because `flowReadiness` reported that flow `OPEN` anyway. `research`'s paid job came back empty after two attempts in that same run, so the gateway now falls back to an extractive summary built from the source, and all four workload kinds have a fixture in `agents/sources/`. `monitor` has still never run. The `TargetNotWhitelisted` capture, a full 121-block day and a non-graduating day with bids all need a chain run. `docs/RUNS.md` holds every address, block and hash.
 
 **The finished demo, in order**
 
@@ -242,9 +242,11 @@ contract BidCapHook is IValidationHook {
 cd contracts
 forge create src/Redeemer.sol:Redeemer --rpc-url $SEPOLIA_RPC_URL --private-key $PROVIDER_PK \
   --broadcast --constructor-args <provider address>
-# stretch only: cap each agent at 0.02 ETH per auction
+# stretch only: cap each bidder at 0.03 ETH per auction. It is cumulative across a bidder's bids in one
+# auction, and research's two bids are 0.018 + 0.008 = 0.026 once the deposit is credits x maxPrice, so a
+# 0.02 cap would revert a legitimate second bid
 forge create src/BidCapHook.sol:BidCapHook --rpc-url $SEPOLIA_RPC_URL --private-key $PROVIDER_PK \
-  --broadcast --constructor-args <provider address> 20000000000000000
+  --broadcast --constructor-args <provider address> 30000000000000000
 ```
 
 CapacityCredit is deployed fresh each day by `provider/open-day.ts`. Verify all three on Etherscan (`forge verify-contract`), because judges click those links.
@@ -490,14 +492,14 @@ Hours count from when you start. Shift the plan so you submit at least two hours
 
 - [x] Gateway running with your model; `npm run gateway`, then a redemption from the CLI returns text
 - [ ] Normal-length day (`open-day` without `FAST`) with two agents using fixed bids, to prove timing. Every day so far ran `FAST=1`, so the longest auction was 21 blocks
-- [x] `npm run provider:sweep` works. `test-4` is at 1 wei and the provider holds 65.74 unsold credits. `test-3` was never swept and still holds 0.010191 ETH and 33.42 credits
-- [ ] Optional if ahead: deploy BidCapHook, set `BID_CAP_HOOK` and `AGENT_ADDRESSES`, re-run a FAST day
+- [x] `npm run provider:sweep` works, and is safe to re-run. `test-3` was swept at 12,269,175/12,269,176 and `test-4` at 12,269,118/12,269,119; both auctions are at 1 wei and the provider holds 33.42 and 65.74 unsold credits
+- [~] Optional if ahead: deploy BidCapHook, set `BID_CAP_HOOK` and `AGENT_ADDRESSES`, re-run a FAST day. Hook deployed at `0x0b4490…5b71` (cap 0.03 ETH, four bidders registered) and live on `test-5`: the day subname publishes `dayahead.hook`, and its three bids passed validation
 
 ### H23–35: agents
 
-- [~] Tune the system prompt until the four profiles produce sensible tiers; read 10 plans and fix bad ones with prompt changes, not code. The `test-4` plans are sensible; only `research` and `monitor` have ever run
-- [ ] Edge cases on purpose: a bid exactly at the final price, an outbid bid, a day that doesn't graduate. `test-2` did not graduate and its refunds landed (auction balance 0), but the log records nothing about it
-- [ ] Governed agent end to end through the account: bid, exit, claim, spend, completion. `governance/` typechecks; no line in `agents/log.jsonl` is from `treasury`
+- [~] Tune the system prompt until the four profiles produce sensible tiers; read 10 plans and fix bad ones with prompt changes, not code. The `test-4` plans are sensible; only `research` and `monitor` have ever run. The guardrails around them are now tested (`npm run test:guardrails`, 6 cases)
+- [~] Edge cases on purpose: a bid exactly at the final price, an outbid bid, a day that doesn't graduate. `test-5` exercised the first two — research's backfill bid sat exactly on the 1.8e-5 clearing and `exitPartiallyFilledBid` worked, batch was outbid at the same price. A non-graduating day with real bids and a logged refund is still missing (`test-2` refunded but logged nothing)
+- [x] Governed agent end to end through the account: bid, exit, claim, spend, completion. Proven on `test-5`: bid `2`, both exits, `claimTokensBatch`, then two governed spends, the second of which needed the coverage retry and passed it
 - [ ] Four agents in one live, normal-length auction with no manual steps
 
 ### H42–53: console and rejection
@@ -528,15 +530,18 @@ The product works: a day was priced, sold, claimed, spent and swept on Sepolia. 
 
 ### P0 — the demo has to survive a judge (about 8 hours)
 
-**1. Sweep `test-3`. `[~]`** It graduated, so its 0.010191 ETH and 33.42 unsold credits are still in the auction; `sweep.ts` reads `dayahead.next`, which now points at `test-4`. `discover()` takes an optional day label and `sweep.ts` passes `process.argv[2]`:
+**1. Sweep `test-3`. `[x]`** It had already been swept at blocks 12,269,175 (currency) and 12,269,176 (unsold tokens); the failing command was a duplicate. `sweepCurrency()` and `sweepUnsoldTokens()` revert with `CannotSweepCurrency` / `CannotSweepTokens` once they have run, so `sweep.ts` now reads `sweepCurrencyBlock()` and `sweepUnsoldTokensBlock()` before sending and reports what it finds. It takes an optional day label, because `dayahead.next` has moved past older days:
 
 ```bash
 npm run provider:sweep -- test-3
-# acceptance: cast balance 0xE0CEb4Db4d15ECDe38a232931C2f4fb17E691B21 -> 1 wei,
-# provider ETH +0.010191, provider credits +33.42
+# test-3.dayahead.eth · auction 0xE0CE…1B21 · graduated=true · endBlock=12268719
+# currency      already swept at block 12269175
+# unsold tokens already swept at block 12269176
 ```
 
-**2. Run the two agents that have never logged. `[ ]`** No line in `agents/log.jsonl` is from `batch` or `treasury`, so half the agent story and the entire Bloxchain story have no on-chain evidence.
+The lesson is in `FEEDBACK.md`: a sweep is not idempotent, so any integration that calls it blindly cannot tell "already done" from "broken". The auction's two public sweep blocks are the only honest check.
+
+**2. Run the two agents that have never logged. `[ ]`** No line in `agents/log.jsonl` is from `batch` or `treasury`, so half the agent story and the entire Bloxchain story have no on-chain evidence. This phase found the real reason: `governance/governed-agent.ts` never wrote to the log at all, only to stdout. It uses `agents/eventlog.ts` now, like every other agent.
 
 ```bash
 npm run agent -- batch                     # the flexible workload, the one that should drop out first
@@ -555,34 +560,35 @@ FAKE_AUCTION=<that auction> npm run gov:agent -- treasury
 # acceptance: a failed tx on Etherscan, decoded TargetNotWhitelisted(target, selector), hash in the README
 ```
 
-**4. Make `credits` mean what it says. `[ ]`** A CCA bid is a currency bid: tokens received = `amount / clearingPrice`. `strategy.ts` deposits `credits × expectedClearing`, so `test-4`'s monitor asked for 200 credits, deposited 0.004, and received 302.62 at 1.336e-5. Guardrail 2 cannot bind, because the chain never sees a credit count. Change the deposit to the plan's own worst case:
+**3b. Recover a redemption without a new day. `[x]`** The agent loop refuses to start on an ended auction, so `test-5`'s failed treasury redemption had no way to be retried and its credits sat in the account. `npm run redeem -- <profile> [credits] [day]` posts the job, pays with a credit and stores the completion with no auction involved, and `GOVERNED=1` routes the spend through the BasicAccount. This is also the demo's recovery path: a redemption that fails mid-recording can be re-run against the same day.
 
-```ts
-// agents/strategy.ts, replacing amountWei: parseEther((credits * expected).toFixed(18))
-// The plan's credit count is a floor that holds at any clearing price up to its own maximum.
-// `expected` stays a forecast to log, not a number the deposit depends on.
-bids.push({ kind: b.kind, credits, maxPriceQ96, amountWei: parseEther((credits * maxEth).toFixed(18)) });
+**4. Make `credits` mean what it says. `[~]`** A CCA bid is a currency bid: tokens received = `amount / clearingPrice`. `strategy.ts` used to deposit `credits × expectedClearing`, so `test-4`'s monitor asked for 200 credits, deposited 0.004, and received 302.62 at 1.336e-5 — the plan's credit count was never a bound. Fixed: the deposit is now the plan's own worst case, `credits × maxPrice`, via `weiForCredits` / `creditsForWei` in `agents/strategy.ts`, so the count holds at any clearing price up to the bid's maximum. Guardrail 3 scales `credits` with the deposit instead of only the deposit, so the log cannot claim credits the budget does not buy. `expectedClearingEth` is still logged but no longer sizes anything.
+
+```bash
+npm run test:guardrails   # 6 cases: value cap, forecast independence, hoarding, priced out, scaling, unknown kind
+# acceptance: in the next day's log, credits is within rounding of the TokensClaimed amount, and
+# worst-case spend equals the cap instead of 85% of it. test-4's 0.026 against a 0.02 cap now scales:
+# about 230 daily-brief and 307 backfill credits
 ```
 
-Then guardrail 3 must scale `credits` too, not just the deposit: after pro-rata scaling, `credits = amountWei / maxPrice` rounded down, so the log never claims credits the budget cannot buy. Note what this does to `test-4`: 300 × 0.00006 + 400 × 0.00002 = 0.026 ETH against a 0.02 cap, so scaling binds for the first time and research ends up with about 230 daily-brief and 307 backfill credits. **Acceptance:** in the next day's log, `credits` is within rounding of the `TokensClaimed` amount, and worst-case spend equals the cap instead of 85% of it.
+**5. Make the completion verifiable. `[~]`** The two `test-4` completions are the ones a judge reads: monitor returned three invented headlines (an Optimism–Apple partnership, zkSync Era 2.0), research refused a summary of news from its own future. Fixed in the gateway and the agents:
 
-**5. Make the completion verifiable. `[ ]`** The two `test-4` completions are the ones a judge reads: monitor returned three invented headlines (an Optimism–Apple partnership, zkSync Era 2.0), research refused a summary of news from its own future. Ground the job in text the gateway supplies.
+- `POST /v1/jobs` accepts `source?: string`. With a source, the system prompt is `Summarize only the text you are given. Never add a fact, name or number that is not in it.` and the job body carries the text.
+- After the model returns, `uncovered()` in `shared/coverage.ts` takes the three longest distinctive words of every supplied line and requires two of them in the output. A fixed prefix fails honest output, because a summary re-inflects verbs (`ship` becomes `shipped`); the distinctive-word rule passes a paraphrase and still catches a dropped line, an empty answer or an invented one. One retry, then the raw text is served with `verified:false`.
+- Agents pass `source: sourceFor(kind)`, which reads `agents/sources/<kind>.md`. The two demo fixtures are in that folder and are labelled as not real news.
+- `GET /v1/jobs` carries `verified`, `attempts` and a `sourceLen`, so the console can show that a completion was checked.
 
-- `POST /v1/jobs` gains `source?: string`; when present, the prompt is `Summarize these three headlines in 80 words: <source>` and the system prompt is `Summarize only the text you are given. Never add a fact that is not in it.`
-- After the model returns, check that the first four words of each supplied line appear in the output. Retry once with a fresh market read, then serve the raw text and log `verified:false`.
-- Store `source` with the job so `GET /v1/jobs` can show what was asked.
+**Acceptance:** two redemptions in a row return non-empty output that covers all three supplied lines, with `verified:true` in the log.
 
-**Acceptance:** two redemptions in a row return non-empty output that covers all three supplied lines, with `verified:true` in the log and no fact in the output that is not in the source.
-
-**6. Make the log the proof. `[ ]`** Three gaps survive every run: `settled` has no day, auction or bid ids, `redeemed` has no credit, amount, job id or output, and a decided bid that never reaches the chain writes nothing at all — which is exactly why `test-1` looked like a decision instead of a failure. Target shape, one line per step:
+**6. Make the log the proof. `[~]`** All three gaps are closed in code. `agents/eventlog.ts` is the one writer, shared by the plain agents and the governed one, so a step that never reaches the chain still has a line. `settle()` now returns what happened — per-bid exit path, `tokensFilled` and `currencyRefunded` read from the `BidExited` receipt before the claim zeroes them, plus `TokensClaimed` and the final clearing — and `redeem()` returns the credit, amount, job id and the verified output.
 
 | Step | Fields |
 | --- | --- |
-| `decided` | `day`, `auction`, `expectedClearingEth`, `bids[]`, `dropped[{kind,reason}]`, `guardrails[]` |
-| `bid-skipped` | `kind`, `reason` — for every bid the guardrails removed after the decision |
-| `bid` | `kind`, `bidId`, `tx`, `amountWei`, `maxPriceQ96` |
-| `settled` | `day`, `auction`, `bidIds`, `exitPath` per bid, `creditsReceived`, `spentWei`, `refundedWei`, `clearingQ96`, `txs[]` |
-| `redeemed` | `credit`, `amountWei`, `jobId`, `outputLen`, `output`, `verified` |
+| `decided` | `day`, `auction`, `rationale`, `bids[]` (with `credits`, `maxPriceQ96`, `amountWei`, `expectedClearingEth`), `dropped[]`, `guardrails[]` |
+| `bid-skipped` | `kind`, `credits`, `amountWei`, `reason`, and `tx` when the transaction was mined but reverted inside the account |
+| `bid` | `kind`, `bidId`, `credits`, `maxPriceQ96`, `amountWei`, `tx`, and `via`/`owner` for the governed agent |
+| `settled` | `day`, `auction`, `graduated`, `clearingQ96`, `exits[]` (path, `tokensFilled`, `currencyRefunded`, tx), `claims[]`, `spentWei`, `refundedWei` |
+| `redeemed` | `day`, `credit`, `amountWei`, `jobId`, `outputLen`, `output`, `verified`, `attempts`, `txHash` |
 
 **Acceptance:** one day's log alone answers "which interval did each bid buy, how many credits, how much spent, what came back", and a day that fails says why in its own line.
 
@@ -596,11 +602,16 @@ Then guardrail 3 must scale `credits` too, not just the deposit: after pro-rata 
 
 ```bash
 forge create src/BidCapHook.sol:BidCapHook --rpc-url $SEPOLIA_RPC_URL --private-key $PROVIDER_PK \
-  --broadcast --constructor-args <provider address> 20000000000000000
+  --broadcast --constructor-args <provider address> 30000000000000000
 # then BID_CAP_HOOK and AGENT_ADDRESSES in .env, and a FAST day that publishes dayahead.hook
+# 0.03 ETH, not 0.02: the cap is cumulative per bidder per auction and research's two bids total 0.026
 # acceptance: OverBidderCap(owner, total, cap) on Etherscan, the hook address in ENS, the rejection card in
 # the console
 ```
+
+The hook checks `isAgent[owner]`, and `owner` is whoever the bid credits are paid to. For the governed agent
+that is `GOVERNED_ACCOUNT`, not `AGENT_GOVERNED_PK`'s address. Register all four bidding addresses before the
+day opens; an unregistered owner reverts `NotRegisteredAgent(owner)` rather than being capped.
 
 **9. Always-on host and a deployed console. `[ ]`** The gateway sleeping during judging is the cheapest way to lose. Put it on a small VM, Railway or Fly, set `GATEWAY_PUBLIC_URL` **before** `npm run provider:setup-ens`, deploy `web/` to Vercel or Netlify, and open both from a phone on a second network the night before submission.
 
@@ -652,7 +663,8 @@ Test in three layers, cheapest first, then rehearse the demo twice end to end.
 
 **Testing**
 
-- [ ] `forge test -vv`: all seven contract tests pass.
+- [ ] `forge test -vv`: all eight contract tests pass.
+- [ ] `npm test`: ten cases pass without a model or a network — six guardrail cases (value cap, forecast independence, hoarding, priced out, budget scaling, unknown kind) and four coverage cases (paraphrase passes, dropped line, empty output, invented output).
 - [ ] `npm run typecheck`: clean, including after any edits.
 - [ ] **Dry day on Sepolia:** open a day with `FAST=1`, a 21-block schedule (20 blocks at 300,000 mps plus 1 block at 4,000,000), run two agents with tiny budgets, settle, redeem. It catches every integration bug in about ten minutes.
 - [ ] **Edge cases on purpose:** one bid priced exactly at the final clearing price (exercises the partial exit with `outbid = 0`); one bid outbid mid-auction; one auction that doesn't graduate (raise `requiredCurrencyRaised`) to prove refunds work.

@@ -2,47 +2,80 @@
 //   npx tsx --env-file=.env governance/governed-agent.ts treasury          (normal run)
 //   FAKE_AUCTION=0x... npx tsx --env-file=.env governance/governed-agent.ts treasury   (the rejection demo)
 import { readFileSync } from 'node:fs';
-import { encodeAbiParameters, parseAbiParameters, type Address } from 'viem';
+import { encodeAbiParameters, parseEventLogs, parseAbiParameters, type Address } from 'viem';
 import { publicClient, walletFor, env, etherscan } from '../shared/config';
 import { discover } from '../shared/ens';
 import { prevTickHint, auctionAbi } from '../shared/cca';
-import { inChunks } from '../shared/logs';
 import { readMarket } from '../agents/market';
 import { decide, type Profile } from '../agents/strategy';
 import { initializedTicks } from '../agents/bid';
 import { settle } from '../agents/settle';
 import { redeem } from '../agents/redeem';
+import { sourceFor } from '../agents/source';
+import { logEvent, reason } from '../agents/eventlog';
 import { agentCall, account, SUBMIT_BID, SPEND } from './blox';
 
 const label = process.argv[2] ?? 'treasury';
 const profile: Profile = JSON.parse(readFileSync(`agents/profiles/${label}.json`, 'utf8'));
 const acct = account();
+const log = (e: Record<string, unknown>) => logEvent(label, e);
 const { day, gateway } = await discover(publicClient, env('PROVIDER_ENS'));
 const target = (process.env.FAKE_AUCTION || day.auction) as Address; // the injected address, in the demo
+log({ step: 'discovered', day: day.name, auction: day.auction, governed: acct, target });
 
 let m = await readMarket(day.auction);
 while (m.head < m.startBlock) { await new Promise((r) => setTimeout(r, 12_000)); m = await readMarket(day.auction); }
 if (m.head >= m.endBlock) throw new Error(`${day.name} ended at block ${m.endBlock}; open a new day first`);
-const { bids } = await decide(profile, m);
+const { plan, bids, dropped, guardrails } = await decide(profile, m);
+log({ step: 'decided', day: day.name, auction: day.auction, rationale: plan.rationale, bids, dropped, guardrails });
+
 const deployBlock = m.startBlock;
+const bidIds: bigint[] = [];
 for (const b of bids) {
   const hint = prevTickHint(await initializedTicks(day.auction, deployBlock), b.maxPriceQ96);
   const params = encodeAbiParameters(parseAbiParameters('uint256, uint128, address, uint256, bytes'), [b.maxPriceQ96, b.amountWei, acct, hint, '0x']);
-  const res = await agentCall(target, SUBMIT_BID, params, b.amountWei, 'CCA_BID');
-  const rcpt = await res.wait();
-  console.log(b.kind, rcpt.status, etherscan(rcpt.transactionHash)); // FAKE_AUCTION -> reverts TargetNotWhitelisted
+  let sent: { hash?: `0x${string}`; transactionHash?: `0x${string}` } | undefined;
+  try {
+    const res = await agentCall(target, SUBMIT_BID, params, b.amountWei, 'CCA_BID');
+    sent = res;
+    const rcpt = await res.wait();
+    const [ev] = parseEventLogs({ abi: auctionAbi, logs: rcpt.logs, eventName: 'BidSubmitted' });
+    if (ev) bidIds.push(ev.args.id!);
+    log({ step: 'bid', day: day.name, kind: b.kind, bidId: ev?.args.id, credits: b.credits, maxPriceQ96: b.maxPriceQ96,
+      amountWei: b.amountWei, owner: acct, via: 'BasicAccount', tx: etherscan(rcpt.transactionHash) });
+  } catch (e) {
+    // The rejection demo lands here: the outer transaction is mined, the call inside the account reverted.
+    log({ step: 'bid-skipped', day: day.name, kind: b.kind, credits: b.credits, amountWei: b.amountWei, via: 'BasicAccount',
+      target, reason: reason(e), tx: sent ? etherscan((sent.transactionHash ?? sent.hash)!) : undefined });
+  }
 }
-if (process.env.FAKE_AUCTION) process.exit(0);
+if (process.env.FAKE_AUCTION) { log({ step: 'rejection-demo', target, bids: bids.length }); process.exit(0); }
+if (bidIds.length === 0) {
+  log({ step: 'settled', day: day.name, auction: day.auction, graduated: false, note: 'no bid reached the chain', exits: [], claims: [], spentWei: '0', refundedWei: '0', clearingQ96: '0' });
+  process.exit(0);
+}
 
 // Exit and claim can be sent by anyone; credits and refunds go to the bid owner (the account).
 const helper = walletFor('BROADCASTER_PK');
-const bidIds = (await inChunks(deployBlock, await publicClient.getBlockNumber(), (f, t) =>
-  publicClient.getContractEvents({ address: day.auction, abi: auctionAbi, eventName: 'BidSubmitted', args: { owner: acct }, fromBlock: f, toBlock: t })))
-  .map((l) => l.args.id!);
-if (await settle(helper, day.auction, acct, bidIds, deployBlock)) {
-  const res = await redeem(gateway, acct, 'treasury: draft a two-line risk note on ETH staking yields', async (p) => {
-    const params = encodeAbiParameters(parseAbiParameters('address, uint256, bytes32'), [p.credit, p.amount, p.jobId]);
-    return (await (await agentCall(p.redeemer, SPEND, params, 0n, 'CREDIT_SPEND')).wait()).transactionHash;
-  });
-  console.log('redeemed', etherscan(res.txHash), res.output.slice(0, 200));
+let settled: Awaited<ReturnType<typeof settle>>;
+try { settled = await settle(helper, day.auction, acct, bidIds, deployBlock); }
+catch (e) {
+  log({ step: 'settle-failed', day: day.name, auction: day.auction, bidIds, reason: reason(e) });
+  throw e;
+}
+log({ step: 'settled', day: day.name, auction: day.auction, ...settled });
+if (settled.graduated) {
+  const kind = profile.workload[0].kind;
+  try {
+    const receipt = await redeem(gateway, acct, { prompt: `${kind}: draft a two-line risk note`, credits: 1, source: sourceFor(kind) },
+      async (p) => {
+        const params = encodeAbiParameters(parseAbiParameters('address, uint256, bytes32'), [p.credit, p.amount, p.jobId]);
+        return (await (await agentCall(p.redeemer, SPEND, params, 0n, 'CREDIT_SPEND')).wait()).transactionHash;
+      });
+    log({ step: 'redeemed', day: day.name, ...receipt, via: 'BasicAccount' });
+  } catch (e) {
+    // The governed spend is the leg that had no line in test-5: if it fails, say which call and why.
+    log({ step: 'redeem-failed', day: day.name, kind, via: 'BasicAccount', reason: reason(e) });
+    throw e;
+  }
 }
