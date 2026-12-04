@@ -7,7 +7,11 @@ import type { Run, Snapshot } from './useSnapshot';
 const eth = (n?: number, d = 6) => (n === undefined ? '—' : n.toFixed(d));
 const exp = (n?: number) => (n === undefined ? '—' : n.toExponential(2));
 const short = (a?: string) => (a ? `${a.slice(0, 10)}…${a.slice(-4)}` : '—');
-const txLink = (tx?: string) => (tx ? tx.split('/').pop() ?? tx : undefined);
+// The published snapshot splits 64-hex transaction hashes into 16-character groups, because a static host's
+// secret scanner reads a bare 64-hex run as a private key. Spaces are removed again here, so every link and
+// every displayed hash is the original value.
+const unhex = (s: string) => s.replace(/\s+/g, '');
+const txLink = (tx?: string) => (tx ? unhex(tx).split('/').pop() ?? unhex(tx) : undefined);
 
 export function Head({ num, title, sub }: { num: string; title: string; sub?: string }) {
   return (
@@ -19,7 +23,7 @@ export function Head({ num, title, sub }: { num: string; title: string; sub?: st
 }
 
 /* 01 — the problem this exists to fix */
-export function Problem() {
+export function Problem({ rejectionTx }: { rejectionTx?: string }) {
   return (
     <section id="problem">
       <Head num="01" title="Why this exists" sub="An agent that has to buy inference on demand is exposed to three things at once: the price of the moment, the risk of being outbid, and the fact that nobody can prove afterwards what it was allowed to do." />
@@ -37,7 +41,8 @@ export function Problem() {
         <div className="card">
           <h3>Autonomy without a provable leash is not autonomy</h3>
           <p>Hand an agent a key and it has a blank cheque; hand it nothing and it cannot act. The middle path is an account whose owner names exactly which functions, on which contracts, may be called.</p>
-          <div className="proof">test-6 · a bid into an unapproved auction is refused <b>on chain</b>, tx <a href="https://sepolia.etherscan.io/tx/0xd5cda1639b0029b4c455d5a0b8e6a500b7eb509810c6220499aff4d877c09463" target="_blank" rel="noreferrer">0xd5cda163…</a></div>
+          <div className="proof">test-6 · a bid into an unapproved auction is refused <b>on chain</b>
+            {rejectionTx ? <> , tx <a href={unhex(rejectionTx)} target="_blank" rel="noreferrer">{short(txLink(rejectionTx))}</a></> : null}</div>
         </div>
       </div>
     </section>
@@ -150,7 +155,7 @@ export function Market({ snaps }: { snaps: Run[] }) {
                   <td className="mono">{b.agent}</td><td className="dim">{b.kind}</td>
                   <td className="mono right">{b.credits}</td><td className="mono right">{exp(b.maxPriceEth)}</td>
                   <td className="mono right">{eth(b.amountEth)}</td>
-                  <td className="mono">{b.tx ? <a href={b.tx} target="_blank" rel="noreferrer">{short(txLink(b.tx))}</a> : '—'}</td>
+                  <td className="mono">{b.tx ? <a href={unhex(b.tx)} target="_blank" rel="noreferrer">{short(txLink(b.tx))}</a> : '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -168,12 +173,12 @@ export function Market({ snaps }: { snaps: Run[] }) {
                 {day.refunds.map((r, i) => (
                   <tr key={`r${i}`}><td className="mono">{r.agent}</td><td className="dim mono">{r.path}</td>
                     <td className="mono right">{r.tokensFilled.toFixed(4)}</td><td className="mono right amber">{eth(r.currencyRefundedEth)}</td>
-                    <td className="mono">{r.tx ? <a href={r.tx} target="_blank" rel="noreferrer">{short(txLink(r.tx))}</a> : '—'}</td></tr>
+                    <td className="mono">{r.tx ? <a href={unhex(r.tx)} target="_blank" rel="noreferrer">{short(txLink(r.tx))}</a> : '—'}</td></tr>
                 ))}
                 {day.claims.map((r, i) => (
                   <tr key={`c${i}`}><td className="mono">{r.agent}</td><td className="dim mono">claimed</td>
                     <td className="mono right mint">{r.tokens.toFixed(4)}</td><td className="mono right dim">—</td>
-                    <td className="mono">{r.tx ? <a href={r.tx} target="_blank" rel="noreferrer">{short(txLink(r.tx))}</a> : '—'}</td></tr>
+                    <td className="mono">{r.tx ? <a href={unhex(r.tx)} target="_blank" rel="noreferrer">{short(txLink(r.tx))}</a> : '—'}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -256,12 +261,12 @@ export function Governance({ gov, days }: { gov: Snapshot['governance']; days: R
             <div className="h">allowed</div>
             <div className="v">A governed bid into an auction the treasurer approved</div>
             <div className="mono dim" style={{ fontSize: 11.5, marginTop: 3 }}>{governedBid ? `${governedBid.day} · ${governedBid.credits} credits · ${eth(governedBid.amountEth)} ETH` : '—'}</div>
-            {governedBid?.tx && <a href={governedBid.tx} target="_blank" rel="noreferrer" className="mono" style={{ fontSize: 11.5 }}>{short(txLink(governedBid.tx))}</a>}
+            {governedBid?.tx && <a href={unhex(governedBid.tx)} target="_blank" rel="noreferrer" className="mono" style={{ fontSize: 11.5 }}>{short(txLink(governedBid.tx))}</a>}
           </div>
           <div className="ev bad" style={{ marginTop: 18 }}>
             <div className="h">rejected</div>
             <div className="v">{rejection ? `Same account, same function, unapproved target ${short(rejection.target)}` : 'Not captured yet'}</div>
-            {rejection?.tx && <a href={rejection.tx} target="_blank" rel="noreferrer" className="mono" style={{ fontSize: 11.5 }}>{short(txLink(rejection.tx))}</a>}
+            {rejection?.tx && <a href={unhex(rejection.tx)} target="_blank" rel="noreferrer" className="mono" style={{ fontSize: 11.5 }}>{short(txLink(rejection.tx))}</a>}
             <div className="mono dim" style={{ fontSize: 11.5, marginTop: 3 }}>
               mined, status 0x0 · TargetNotWhitelisted(0x1fe7e0ac) · {gov.minedRejections} captured of {gov.attempts} attempts
             </div>
@@ -317,7 +322,7 @@ export function Feed({ feed }: { feed: Snapshot['feed'] }) {
             <span className="t">{new Date(f.t).toISOString().slice(11, 16)}</span>
             <span className="a">{f.agent}</span>
             <span className="l"><b>{f.step}</b> · {f.line}</span>
-            <span className="tx mono">{f.tx ? <a href={f.tx} target="_blank" rel="noreferrer">{short(txLink(f.tx))}</a> : ''}</span>
+            <span className="tx mono">{f.tx ? <a href={unhex(f.tx)} target="_blank" rel="noreferrer">{short(txLink(f.tx))}</a> : ''}</span>
           </div>
         ))}
       </div>

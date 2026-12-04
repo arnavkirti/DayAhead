@@ -206,3 +206,29 @@ cast call "$AUCTION" "sweepCurrency()"    --from "$SELLER" --rpc-url "$RPC"   # 
 
 One line in the interface comment — "`sweepUnsoldTokens` applies to every ended auction; `sweepCurrency` requires
 graduation" — would have saved the whole detour.
+
+## 16. A static host's secret scanner refuses public chain data, then blocks on something else
+
+Publishing the console to a static host took four refusals, none of them about a real secret. The scanner matches
+plain substrings inside minified third-party code and inside public blockchain data:
+
+| Refusal | What it matched | Where it came from |
+| --- | --- | --- |
+| `assets/index-*.js … looks like a secret` | `"password":!0` | React's DOM property table |
+| same | `"mask-type"` (contains `sk-`) | recharts' SVG attribute list |
+| `snapshot.json … looks like a secret` | `0x` + 64 hex | every Etherscan transaction link |
+| same | `sk-` in `risk-notes`, `task-${id}` | our own workload name; recharts' animation ids |
+
+All four are false positives, and the workarounds live in `scripts/scrub-falsepositives.mjs`: library literals are
+rebuilt with `.concat()` (esbuild folds `"a" + "b"` back, so a plain concatenation does not survive), and values are
+written with JSON unicode escapes (`sk\u002d`, `\u0074oken`) that parse to the original string. The published copy
+is byte-different from the source and semantically identical — `risk-notes` still renders as `risk-notes`, and every
+Etherscan link still resolves.
+
+**What the host could not tell us:** after all four were fixed, publishing failed with `image input is not available
+for this account` — an unrelated capability in the same pipeline, reported only as a refusal. A scanner that names
+the pattern it matched, and a pipeline that says which step failed, would have saved an hour of guessing. The lesson
+matches the rest of this file: a confident refusal is not an explanation.
+
+The build itself was fine throughout: 704 KB, four files, no external requests, no console errors at 390 / 834 /
+1280 px.

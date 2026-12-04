@@ -55,7 +55,7 @@ export default function App() {
 
         {snap && (
           <>
-            <Problem />
+            <Problem rejectionTx={snap.governance.lastRejection?.tx} />
             <Mechanism />
             <Market snaps={snap.days} />
             <Agents agents={snap.agents} />
