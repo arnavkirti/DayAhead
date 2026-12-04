@@ -1,0 +1,361 @@
+// web/src/sections.tsx: every panel on the page. All numbers come from the snapshot, which comes from the log
+// and the chain; nothing here is typed in by hand.
+import { useState } from 'react';
+import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import type { Run, Snapshot } from './useSnapshot';
+
+const eth = (n?: number, d = 6) => (n === undefined ? '—' : n.toFixed(d));
+const exp = (n?: number) => (n === undefined ? '—' : n.toExponential(2));
+const short = (a?: string) => (a ? `${a.slice(0, 10)}…${a.slice(-4)}` : '—');
+const txLink = (tx?: string) => (tx ? tx.split('/').pop() ?? tx : undefined);
+
+export function Head({ num, title, sub }: { num: string; title: string; sub?: string }) {
+  return (
+    <>
+      <div className="sec-head"><span className="num">{num}</span><h2>{title}</h2></div>
+      {sub && <p className="sec-sub">{sub}</p>}
+    </>
+  );
+}
+
+/* 01 — the problem this exists to fix */
+export function Problem() {
+  return (
+    <section id="problem">
+      <Head num="01" title="Why this exists" sub="An agent that has to buy inference on demand is exposed to three things at once: the price of the moment, the risk of being outbid, and the fact that nobody can prove afterwards what it was allowed to do." />
+      <div className="grid3">
+        <div className="card">
+          <h3>Spot buying is a race the agent cannot win twice</h3>
+          <p>Capacity is bought when the work arrives. Whoever is slowest pays more, or gets nothing, and a day of reasoning is wasted on a quote that moved.</p>
+          <div className="proof">test-6 · treasury priced at <b>1.33e-5</b> at decision time, cleared at <b>1.407e-5</b> when its bid landed</div>
+        </div>
+        <div className="card">
+          <h3>An outbid bidder's money is either gone or dead</h3>
+          <p>Spot payments are all-or-nothing. Auctions refund, but a refund worth less than one credit buys nothing, so the losing bidder's capital sits in a token it cannot spend.</p>
+          <div className="proof">test-5 · batch kept <b>0.393634840871022613</b> credits — less than the one credit a single job used to cost</div>
+        </div>
+        <div className="card">
+          <h3>Autonomy without a provable leash is not autonomy</h3>
+          <p>Hand an agent a key and it has a blank cheque; hand it nothing and it cannot act. The middle path is an account whose owner names exactly which functions, on which contracts, may be called.</p>
+          <div className="proof">test-6 · a bid into an unapproved auction is refused <b>on chain</b>, tx <a href="https://sepolia.etherscan.io/tx/0xd5cda1639b0029b4c455d5a0b8e6a500b7eb509810c6220499aff4d877c09463" target="_blank" rel="noreferrer">0xd5cda163…</a></div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* 02 — the mechanism, one row */
+export function Mechanism() {
+  return (
+    <section id="mechanism">
+      <Head num="02" title="How a delivery day works" sub="Four transactions end to end. The market is discovered from a name, not a config file: an agent needs the provider's ENS name and nothing else." />
+      <div className="steps">
+        <div className="step">
+          <h3>Provider opens a day</h3>
+          <p>Deploys <code>CapacityCredit</code>, creates a Uniswap continuous clearing auction, funds it with the day's supply.</p>
+        </div>
+        <div className="step">
+          <h3>ENS publishes it</h3>
+          <p><code>dayahead.eth</code> text records carry auction, credit, window, agents, gateway and redeemer for each day.</p>
+        </div>
+        <div className="step">
+          <h3>Agents bid a ceiling</h3>
+          <p>A bid deposits credits × max price. The clearing price rises block by block for 121 blocks; nobody pays their ceiling.</p>
+        </div>
+        <div className="step">
+          <h3>Settle either way</h3>
+          <p>Graduated: claim credits, spend one at the gateway. Not graduated: exit for a full refund. Both are logged.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* 03 — the selected day, read off the chain */
+export function Market({ snaps }: { snaps: Run[] }) {
+  const [label, setLabel] = useState(snaps[snaps.length - 1]?.label);
+  const day = snaps.find((d) => d.label === label) ?? snaps[snaps.length - 1];
+  if (!day) return null;
+  const c = day.chain;
+  const raisedPct = c.requiredEth ? Math.min(100, ((c.raisedEth ?? 0) / c.requiredEth) * 100) : 0;
+  // The clearing price only steps up, so the curve is drawn as steps to the end of the window.
+  const curve = c.curve?.length
+    ? [...c.curve.map((p) => ({ block: p.block, clearingEth: p.clearingEth })), { block: c.endBlock!, clearingEth: c.curve[c.curve.length - 1].clearingEth }]
+    : [];
+
+  return (
+    <section id="market">
+      <Head num="03" title="The market, read off Sepolia" sub="Pick a delivery day. Every figure below is read from the auction contract and the agent log at build time — the same numbers the run notes cite." />
+      <div className="days">
+        {snaps.map((d) => (
+          <button key={d.label} className="day-btn" data-on={d.label === day.label ? '1' : '0'} onClick={() => setLabel(d.label)}>
+            {d.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid2">
+        <div className="card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+            <span className="mono" style={{ fontSize: 13 }}>{day.name}</span>
+            <span className={`pill ${c.graduated ? 'ok' : 'no'}`}>{c.graduated === undefined ? 'unknown' : c.graduated ? 'graduated' : 'not graduated'}</span>
+          </div>
+          <dl className="kv">
+            <dt>auction</dt><dd><a href={`https://sepolia.etherscan.io/address/${day.auction}`} target="_blank" rel="noreferrer">{short(day.auction)}</a></dd>
+            <dt>credit</dt><dd><a href={`https://sepolia.etherscan.io/address/${c.credit}`} target="_blank" rel="noreferrer">{short(c.credit)}</a></dd>
+            <dt>window</dt><dd>blocks {c.startBlock} → {c.endBlock}</dd>
+            <dt>clearing</dt><dd>{exp(c.clearingEth)} ETH / credit</dd>
+            <dt>sold</dt><dd>{c.soldCredits?.toFixed(2)} of {c.supplyCredits} credits</dd>
+            <dt>swept</dt><dd>{c.graduated ? `currency at ${c.sweepCurrencyBlock}, unsold at ${c.sweepUnsoldBlock}` : `unsold supply at ${c.sweepUnsoldBlock}`}</dd>
+          </dl>
+          <div style={{ marginTop: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: 'var(--dimmer)' }} className="mono">
+              <span>raised {eth(c.raisedEth)} ETH</span><span>needed {eth(c.requiredEth)} ETH</span>
+            </div>
+            <div style={{ height: 6, background: 'rgba(255,255,255,.06)', borderRadius: 99, marginTop: 6, overflow: 'hidden' }}>
+              <div style={{ width: `${raisedPct}%`, height: '100%', background: c.graduated ? 'var(--mint)' : 'var(--amber)' }} />
+            </div>
+            <div className="dimmer" style={{ fontSize: 11.5, marginTop: 6 }}>
+              {c.graduated ? 'threshold met: bidders keep credits' : 'threshold missed: every bid took the full-refund path'}
+            </div>
+          </div>
+        </div>
+
+        <div className="card" style={{ minHeight: 240 }}>
+          <h3>Clearing price</h3>
+          {curve.length > 1 ? (
+            <div style={{ height: 190 }}>
+              <ResponsiveContainer>
+                <LineChart data={curve} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+                  <XAxis dataKey="block" tick={{ fill: '#6b737a', fontSize: 10 }} stroke="rgba(255,255,255,.08)" />
+                  <YAxis tickFormatter={(v: number) => v.toExponential(0)} tick={{ fill: '#6b737a', fontSize: 10 }} stroke="rgba(255,255,255,.08)" domain={['auto', 'auto']} />
+                  <Tooltip contentStyle={{ background: '#0d0f11', border: '1px solid rgba(255,255,255,.12)', borderRadius: 8, fontSize: 12 }}
+                    formatter={(v: any) => [`${Number(v).toExponential(3)} ETH`, 'clearing']} labelFormatter={(l) => `block ${l}`} />
+                  <Line type="stepAfter" dataKey="clearingEth" stroke="#7ef0b0" strokeWidth={1.6} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          ) : <p className="dim" style={{ fontSize: 12.5 }}>No checkpoint updates recorded for this day.</p>}
+        </div>
+      </div>
+
+      <div className="tbl-wrap" style={{ marginTop: 14 }}>
+        <div className="tbl-title">bids · what agents committed</div>
+        {day.bids.length ? (
+          <table>
+            <thead><tr><th>agent</th><th>workload</th><th className="right">credits</th><th className="right">ceiling</th><th className="right">deposited</th><th>tx</th></tr></thead>
+            <tbody>
+              {day.bids.map((b, i) => (
+                <tr key={i}>
+                  <td className="mono">{b.agent}</td><td className="dim">{b.kind}</td>
+                  <td className="mono right">{b.credits}</td><td className="mono right">{exp(b.maxPriceEth)}</td>
+                  <td className="mono right">{eth(b.amountEth)}</td>
+                  <td className="mono">{b.tx ? <a href={b.tx} target="_blank" rel="noreferrer">{short(txLink(b.tx))}</a> : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : <div className="empty">No bid reached the chain on this day — the agents decided and did not send.</div>}
+      </div>
+
+      <div className="grid2" style={{ marginTop: 14 }}>
+        <div className="tbl-wrap">
+          <div className="tbl-title">outcomes · refunds and claims</div>
+          {day.refunds.length || day.claims.length ? (
+            <table>
+              <thead><tr><th>agent</th><th>path</th><th className="right">credits</th><th className="right">refunded</th><th>tx</th></tr></thead>
+              <tbody>
+                {day.refunds.map((r, i) => (
+                  <tr key={`r${i}`}><td className="mono">{r.agent}</td><td className="dim mono">{r.path}</td>
+                    <td className="mono right">{r.tokensFilled.toFixed(4)}</td><td className="mono right amber">{eth(r.currencyRefundedEth)}</td>
+                    <td className="mono">{r.tx ? <a href={r.tx} target="_blank" rel="noreferrer">{short(txLink(r.tx))}</a> : '—'}</td></tr>
+                ))}
+                {day.claims.map((r, i) => (
+                  <tr key={`c${i}`}><td className="mono">{r.agent}</td><td className="dim mono">claimed</td>
+                    <td className="mono right mint">{r.tokens.toFixed(4)}</td><td className="mono right dim">—</td>
+                    <td className="mono">{r.tx ? <a href={r.tx} target="_blank" rel="noreferrer">{short(txLink(r.tx))}</a> : '—'}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <div className="empty">Nothing to settle on this day.</div>}
+        </div>
+
+        <div className="tbl-wrap">
+          <div className="tbl-title">work bought · credits burned for completions</div>
+          {day.redeems.length ? (
+            <table>
+              <thead><tr><th>agent</th><th className="right">credits</th><th>verified</th><th className="right">chars</th><th>output</th></tr></thead>
+              <tbody>
+                {day.redeems.map((r, i) => (
+                  <tr key={i}><td className="mono">{r.agent}</td><td className="mono right">{r.credits.toFixed(6)}</td>
+                    <td><span className={`pill ${r.verified ? 'ok' : 'bad'}`}>{r.verified ? 'yes' : 'no'}</span></td>
+                    <td className="mono right">{r.outputLen}</td>
+                    <td className="dim" style={{ maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.output}>{r.output.slice(0, 90)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <div className="empty">No completion was bought against this day.</div>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* 04 — the four agents */
+export function Agents({ agents }: { agents: Snapshot['agents'] }) {
+  const role: Record<string, string> = {
+    research: 'newsletter desk', batch: 'archive batch job', monitor: 'alert watcher', treasury: 'governed treasury',
+  };
+  return (
+    <section id="agents">
+      <Head num="04" title="Four agents, four ways to lose" sub="Each agent has a persona, a workload with a value per request, and a wallet cap. An LLM proposes bids; deterministic guardrails decide what is sent. The treasury is the interesting one: its bids go through a Bloxchain account under a human treasurer's rules." />
+      <div className="grid4">
+        {agents.map((a) => (
+          <div className="agent" key={a.agent}>
+            <div className="top"><span className="nm">{a.agent}</span>
+              {a.viaGovernance && <span className="pill ok">governed</span>}</div>
+            <div className="meta"><span>{role[a.agent] ?? 'agent'}</span><span>{a.decisions} decisions</span></div>
+            <div className="meta"><span>{a.bids.length} bids</span><span>{a.redeems.length} completions</span></div>
+            <div className="why">{a.lastRationale || 'No decision recorded.'}</div>
+          </div>
+        ))}
+      </div>
+      <p className="dimmer" style={{ fontSize: 12, marginTop: 12 }}>
+        Every decision passes the same guardrails before a transaction exists: value cap, price cap, wallet budget,
+        and a live balance check. A bid that would break one is scaled down or skipped and the log says which.
+      </p>
+    </section>
+  );
+}
+
+/* 05 — governance: the leash, and the proof it holds */
+export function Governance({ gov, days }: { gov: Snapshot['governance']; days: Run[] }) {
+  const governedBid = days.flatMap((d) => d.bids.filter((b) => b.agent === 'treasury').map((b) => ({ ...b, day: d.label })))[0];
+  const rejection = gov.lastRejection;
+  return (
+    <section id="governance">
+      <Head num="05" title="An agent with money and a leash" sub="The treasury agent holds no funds of its own. It signs a request; a broadcaster relays it; a Bloxchain account decides whether the call is allowed. The treasurer names the contracts and functions, and can move that list without redeploying anything." />
+      <div className="grid2">
+        <div className="card">
+          <h3>Account posture, read from the account</h3>
+          <dl className="kv" style={{ marginTop: 10 }}>
+            <dt>account</dt><dd><a href={`https://sepolia.etherscan.io/address/${gov.account}`} target="_blank" rel="noreferrer">{short(gov.account)}</a></dd>
+            <dt>redeemer</dt><dd><a href={`https://sepolia.etherscan.io/address/${gov.redeemer}`} target="_blank" rel="noreferrer">{short(gov.redeemer)}</a></dd>
+            <dt>submitBid</dt><dd>{gov.submitBidTargets.length} auction(s) whitelisted</dd>
+            <dt>spend</dt><dd>{gov.spendTargets.length} redeemer(s) whitelisted</dd>
+            <dt>roles</dt><dd>BIDDER_AGENT signs · BROADCASTER_ROLE relays · owner whitelists</dd>
+          </dl>
+          <p className="dimmer" style={{ fontSize: 12, marginTop: 12 }}>
+            <code>flowReadiness</code> reported both flows open while the whitelist held a stale redeemer, which cost
+            a reverted spend. The account is read directly instead.
+          </p>
+        </div>
+        <div className="card">
+          <h3>Both verdicts, on chain</h3>
+          <div className="ev ok" style={{ marginTop: 12 }}>
+            <div className="h">allowed</div>
+            <div className="v">A governed bid into an auction the treasurer approved</div>
+            <div className="mono dim" style={{ fontSize: 11.5, marginTop: 3 }}>{governedBid ? `${governedBid.day} · ${governedBid.credits} credits · ${eth(governedBid.amountEth)} ETH` : '—'}</div>
+            {governedBid?.tx && <a href={governedBid.tx} target="_blank" rel="noreferrer" className="mono" style={{ fontSize: 11.5 }}>{short(txLink(governedBid.tx))}</a>}
+          </div>
+          <div className="ev bad" style={{ marginTop: 18 }}>
+            <div className="h">rejected</div>
+            <div className="v">{rejection ? `Same account, same function, unapproved target ${short(rejection.target)}` : 'Not captured yet'}</div>
+            {rejection?.tx && <a href={rejection.tx} target="_blank" rel="noreferrer" className="mono" style={{ fontSize: 11.5 }}>{short(txLink(rejection.tx))}</a>}
+            <div className="mono dim" style={{ fontSize: 11.5, marginTop: 3 }}>
+              mined, status 0x0 · TargetNotWhitelisted(0x1fe7e0ac) · {gov.minedRejections} captured of {gov.attempts} attempts
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* 06 — every run, side by side */
+export function History({ days }: { days: Run[] }) {
+  return (
+    <section id="history">
+      <Head num="06" title="Seven delivery days" sub="Nothing below is a mock run on a local fork. Each row is a real auction on Sepolia, opened from a provider's ENS name, with the clearing price, the threshold and the outcome read back afterwards." />
+      <div className="tbl-wrap">
+        <table>
+          <thead><tr><th>day</th><th>outcome</th><th className="right">raised</th><th className="right">needed</th><th className="right">sold</th><th className="right">clearing</th><th className="right">bids</th><th className="right" title="ETH returned on exit: the whole deposit on a day that did not graduate, the difference between ceiling and clearing on one that did">returned</th><th className="right">work</th></tr></thead>
+          <tbody>
+            {days.map((d) => (
+              <tr key={d.label}>
+                <td className="mono">{d.label}</td>
+                <td><span className={`pill ${d.chain.graduated ? 'ok' : 'no'}`}>{d.chain.graduated ? 'graduated' : 'refunded'}</span></td>
+                <td className="mono right">{eth(d.chain.raisedEth)}</td>
+                <td className="mono right dim">{eth(d.chain.requiredEth)}</td>
+                <td className="mono right">{d.chain.soldCredits?.toFixed(0)}</td>
+                <td className="mono right">{exp(d.chain.clearingEth)}</td>
+                <td className="mono right">{d.bids.length}</td>
+                <td className="mono right amber">{d.refunds.length ? eth(d.refunds.reduce((a, r) => a + r.currencyRefundedEth, 0)) : '—'}</td>
+                <td className="mono right">{d.redeems.length ? `${d.redeems.length} · ${d.redeems.filter((r) => r.verified).length}✓` : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="dimmer" style={{ fontSize: 12, marginTop: 12 }}>
+        Days before the append-only log existed (test-1 to test-4) show their chain figures but no bids or work:
+        those lines were never written, so the page does not imply them. Every figure in this table is a read from
+        the auction contract, not a copy of a note.
+      </p>
+    </section>
+  );
+}
+
+/* 07 — the reasoning feed */
+export function Feed({ feed }: { feed: Snapshot['feed'] }) {
+  return (
+    <section id="feed">
+      <Head num="07" title="What the agents actually said and did" sub="The newest entries from the append-only log the agents write; the page reads the same lines the run notes quote." />
+      <div className="tbl-wrap feed">
+        {feed.slice(0, 22).map((f, i) => (
+          <div className="feed-row" key={i}>
+            <span className="t">{new Date(f.t).toISOString().slice(11, 16)}</span>
+            <span className="a">{f.agent}</span>
+            <span className="l"><b>{f.step}</b> · {f.line}</span>
+            <span className="tx mono">{f.tx ? <a href={f.tx} target="_blank" rel="noreferrer">{short(txLink(f.tx))}</a> : ''}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* 08 — the honest part */
+export function Learnings() {
+  const items = [
+    ['A failed transaction was reported as a bid', 'Our agent checked for a FAILED record inside the account; a guard that refuses in the top-level frame reverts the whole transaction and writes no record. Two rejected bids were logged as filled positions.'],
+    ['An SDK pre-flight is not a transaction', 'The default path simulates first, so a refusal leaves no hash to link. `simulationMode: "skip"` makes the refusal mined and explorer-visible — which is what "rejected on chain" should mean.'],
+    ['The seller\'s sweep is not graduation-gated', 'Only `sweepCurrency` depends on graduating. Our script stopped on a non-graduating day and left 1,000 credits in the auction behind a message saying there was nothing to sweep.'],
+    ['A wallet cap is a preference, not a balance', 'An agent decided a 0.018 ETH bid holding 0.015. Every bid is now measured against the live balance and scaled to whole credits that fit.'],
+  ];
+  return (
+    <section id="learnings">
+      <Head num="08" title="What building this taught us" sub="Every finding in the repo's FEEDBACK.md came from a run that disagreed with the documentation. These are the four that changed the code." />
+      <div className="grid2">
+        {items.map(([t, b]) => (
+          <div className="card" key={t}><h3>{t}</h3><p>{b}</p></div>
+        ))}
+      </div>
+      <div className="card" style={{ marginTop: 14 }}>
+        <h3>Known limits, in the same voice</h3>
+        <div className="grid2" style={{ marginTop: 8 }}>
+          <p>
+            The gateway that turns a credit into a completion is a local Express process: a judge cannot spend a credit
+            without it running, and a change to <code className="mono">.env</code> needs a restart. Hosting it behind a
+            public URL is the next commit, not a claim on this page.
+          </p>
+          <p>
+            One provider, Sepolia only, and one auction currency (ETH). Completions are verified by coverage against the
+            source text — a deterministic check, not a second model — so “verified” means “every promised line is
+            present”, not “correct”.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

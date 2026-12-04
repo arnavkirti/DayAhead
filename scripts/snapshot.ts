@@ -1,0 +1,116 @@
+// scripts/snapshot.ts: build web/public/snapshot.json from the agent log and the chain.
+//   npm run web:snapshot            -> writes the snapshot the console renders
+// Every number on the page comes from here: the log for what our agents did, Sepolia for what the contracts say.
+// A day whose ENS record or auction cannot be read keeps its log rows and is marked `partial`, never dropped.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { decodeAbiParameters, parseAbiParameters, type Address, type Hex } from 'viem';
+import { publicClient, env, addr } from '../shared/config';
+import { discover } from '../shared/ens';
+import { auctionAbi, CCA_FACTORY, factoryAbi, Q96, q96ToEth } from '../shared/cca';
+import { accountAbi } from '../shared/abis';
+import { inChunks } from '../shared/logs';
+import { agentView, feed, lastRejection, q96ToEthNum, rejections, runs, totals, type LogEntry } from '../shared/panel';
+import { gc, owner, account, SUBMIT_BID, SPEND } from '../governance/blox';
+
+const ROOT = env('PROVIDER_ENS');
+const LOG = 'agents/log.jsonl';
+const OUT = 'web/public/snapshot.json';
+
+const log: LogEntry[] = existsSync(LOG)
+  ? readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l))
+  : [];
+const rs = runs(log);
+
+const read = <T>(address: Address, functionName: string, args?: any[]) =>
+  publicClient.readContract({ address, abi: auctionAbi, functionName, args } as any) as Promise<T>;
+
+type DayFacts = {
+  requiredEth?: number; floorEth?: number; raisedEth?: number; clearingEth?: number; soldCredits?: number;
+  supplyCredits?: number; startBlock?: number; endBlock?: number; sweepCurrencyBlock?: number;
+  sweepUnsoldBlock?: number; graduated?: boolean; credit?: Address; partial?: string;
+  curve?: { block: number; clearingEth: number }[];
+};
+
+/** requiredCurrencyRaised is not a getter: it only exists in the AuctionCreated config blob, so it is decoded.
+ *  open-day deploys the auction ~25 blocks before startBlock, and the public RPC caps eth_getLogs at a 10-block
+ *  range, so the scan is a narrow window read in chunks rather than a scan from genesis. */
+async function requiredFromFactory(auction: Address, near: bigint): Promise<{ requiredEth: number; floorEth: number } | undefined> {
+  const fromBlock = near > 40n ? near - 40n : 0n;
+  const logs = await inChunks(fromBlock, near, (f, t) =>
+    publicClient.getContractEvents({ address: CCA_FACTORY, abi: factoryAbi, eventName: 'AuctionCreated',
+      args: { auction }, fromBlock: f, toBlock: t })).catch(() => []);
+  const configData = (logs[0] as any)?.args?.configData as Hex | undefined;
+  if (!configData) return undefined;
+  const [p] = decodeAbiParameters(
+    parseAbiParameters('(address currency, address tokensRecipient, address fundsRecipient, uint64 startBlock, uint64 endBlock, uint64 claimBlock, uint256 tickSpacing, address validationHook, uint256 floorPrice, uint128 requiredCurrencyRaised, bytes auctionStepsData)'),
+    configData,
+  ) as any[];
+  return { requiredEth: Number(p.requiredCurrencyRaised) / 1e18, floorEth: q96ToEthNum(p.floorPrice) };
+}
+
+const days = [];
+for (const r of rs) {
+  let facts: DayFacts = { partial: 'not published: no ENS record for this label' };
+  try {
+    const found = await discover(publicClient, ROOT, r.label);
+    const a = found.day.auction;
+    const [graduated, raised, cleared, clearing, supply, start, end, sweepC, sweepT] = await Promise.all([
+      read<boolean>(a, 'isGraduated'), read<bigint>(a, 'currencyRaised'), read<bigint>(a, 'totalCleared'),
+      read<bigint>(a, 'clearingPrice'), read<bigint>(a, 'totalSupply'), read<bigint>(a, 'startBlock'),
+      read<bigint>(a, 'endBlock'), read<bigint>(a, 'sweepCurrencyBlock'), read<bigint>(a, 'sweepUnsoldTokensBlock'),
+    ]);
+    const req = await requiredFromFactory(a, start).catch(() => undefined);
+    // The auction's own price history, so the page can draw the curve it is describing.
+    const cps = await inChunks(start, end, (f, t) =>
+      publicClient.getContractEvents({ address: a, abi: auctionAbi, eventName: 'CheckpointUpdated', fromBlock: f, toBlock: t })
+    ).catch(() => []);
+    const curve = cps.map((l) => ({ block: Number(l.args.blockNumber), clearingEth: q96ToEthNum(l.args.clearingPriceQ96) }));
+    facts = {
+      graduated, raisedEth: Number(raised) / 1e18, clearingEth: Number((clearing * 10n ** 18n) / Q96) / 1e18,
+      soldCredits: Number(cleared) / 1e18, supplyCredits: Number(supply) / 1e18,
+      startBlock: Number(start), endBlock: Number(end), sweepCurrencyBlock: Number(sweepC), sweepUnsoldBlock: Number(sweepT),
+      requiredEth: req?.requiredEth, floorEth: req?.floorEth, credit: found.day.credit, curve,
+    };
+  } catch (e) {
+    facts = { partial: String((e as Error).message).split('\n')[0].slice(0, 160) };
+  }
+  days.push({ ...r, auction: r.auction ?? undefined, chain: facts });
+  // The chain is the authority on graduation and on what was raised: a day whose settle lines predate the
+  // logging rewrite has no `settled` row at all, and counting only the log made four graduating days look like two.
+  if (facts.graduated !== undefined) r.graduated = facts.graduated;
+  if (facts.raisedEth !== undefined) r.spentEth = facts.raisedEth;
+  if (facts.clearingEth !== undefined) r.clearingEth = facts.clearingEth;
+}
+
+/** The governed account's posture, read the same way governance/check.ts does: the account is the authority. */
+const whitelisted = async (selector: Hex) =>
+  (await publicClient.readContract({
+    address: account(), abi: accountAbi, functionName: 'getFunctionWhitelistTargets', args: [selector],
+    account: owner.account,
+  }).catch(() => []) as readonly Address[]);
+
+const gov = {
+  account: account(),
+  submitBidTargets: await whitelisted(SUBMIT_BID),
+  spendTargets: await whitelisted(SPEND),
+  redeemer: addr('REDEEMER'),
+  root: ROOT,
+};
+
+const rejection = lastRejection(log);
+const snap = {
+  generatedAt: Math.floor(Date.now() / 1000),
+  chainId: 11155111,
+  root: ROOT,
+  totals: { ...totals(rs, log), rejections: log.filter((e) => e.step === 'rejection-demo').length },
+  days,
+  agents: agentView(rs, log),
+  feed: feed(log, 40),
+  governance: { ...gov, lastRejection: rejection, minedRejections: rejections(log).length,
+    attempts: log.filter((e) => e.step === 'rejection-demo').length },
+  logLines: log.length,
+};
+
+mkdirSync('web/public', { recursive: true });
+writeFileSync(OUT, JSON.stringify(snap, null, 1));
+console.log(`${OUT}: ${days.length} day(s), ${snap.totals.bids} bid(s), ${snap.totals.completions} completion(s), ${log.length} log line(s)`);

@@ -20,3 +20,7 @@ agents/log.jsonl
 # editors and OS
 .vscode/
 .DS_Store
+
+# build output for the console
+dist-web/
+.tmp/

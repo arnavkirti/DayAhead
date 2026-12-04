@@ -23,9 +23,24 @@ Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)*
 | `BidCapHook` anti-hoarding | live on test-5: published as `dayahead.hook`, three bids validated |
 | Governed bid through the Bloxchain account | **whole leg proven on test-5**: bid, exit, claim, spend, completion |
 | Rejection of an unapproved auction | **captured on test-6** as a mined failed tx |
-| Console: reasoning, supply sold, redemptions, governance | header, price curve and bid table only |
+| Console | **all panels shipped**: problem, mechanism, per-day market, agents, governance verdicts, history, feed, limits |
 | `monitor` agent | ran in test-6, bid 200 credits, redeemed a verified completion |
 | A day that does not graduate, with real bids and logged refunds | **done on test-7**: 0.01485 ETH raised against 0.03, four bids, four refund txs, 0.02395 ETH returned, unsold supply swept back |
+
+## The console
+
+`npm run web` builds a snapshot from the agent log and the chain, then serves the page. `npm run web:build` writes a
+static copy to `dist-web/`. The page reads one JSON file (`web/public/snapshot.json`, committed): no RPC key in the
+browser, no live polling, and every figure on it is traceable to a transaction the same page links to.
+
+- **01 why this exists** — the three failures the market is built against, each with the run that produced it
+- **02 how a day works** — four transactions, four contract calls
+- **03 the market** — per-day chain facts, the clearing-price curve, bids, refunds, claims and the work bought
+- **04 agents** — the four personas and their last recorded reasoning
+- **05 governance** — the account's whitelists, plus both verdicts on chain: an allowed bid and a mined refusal
+- **06 history** — seven days side by side, read back from the auctions
+- **07 feed** — the newest lines of the append-only log
+- **08 what it cost us** — the findings that changed the code, and the known limits
 
 `forge build` clean, `forge test` 8/8, `npm run test:guardrails` 9/9, `npm test` 35/35, `npm run typecheck` clean with no unused
 locals or parameters.

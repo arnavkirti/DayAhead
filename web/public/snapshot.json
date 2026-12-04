@@ -1,0 +1,1243 @@
+{
+ "generatedAt": 1796397921,
+ "chainId": 11155111,
+ "root": "dayahead.eth",
+ "totals": {
+  "days": 7,
+  "bids": 14,
+  "creditsBid": 4741,
+  "committedEth": 0.08532999999999999,
+  "raisedEth": 0.07422535175879397,
+  "refundedEth": 0.04854964824120602,
+  "graduatedDays": 4,
+  "creditsClaimed": 1990,
+  "completions": 6,
+  "verifiedCompletions": 5,
+  "rejections": 7,
+  "skipped": 6
+ },
+ "days": [
+  {
+   "label": "test-1",
+   "name": "test-1.dayahead.eth",
+   "bids": [],
+   "skips": [],
+   "refunds": [],
+   "claims": [],
+   "redeems": [],
+   "refundedEth": 0,
+   "spentEth": 0,
+   "firstSeen": 1796346782822,
+   "lastSeen": 1796346790969,
+   "auction": "0xE5F8D3a288D597fcf63A8831cB30586D8F1A6f07",
+   "chain": {
+    "graduated": false,
+    "raisedEth": 0,
+    "clearingEth": 0.000009999999999999,
+    "soldCredits": 0,
+    "supplyCredits": 1000,
+    "startBlock": 12266415,
+    "endBlock": 12266436,
+    "sweepCurrencyBlock": 0,
+    "sweepUnsoldBlock": 0,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0xa59ebec1f77edb5953aa794c89fa871a71e8457d",
+    "curve": []
+   }
+  },
+  {
+   "label": "test-2",
+   "name": "test-2.dayahead.eth",
+   "bids": [],
+   "skips": [],
+   "refunds": [],
+   "claims": [],
+   "redeems": [],
+   "refundedEth": 0,
+   "spentEth": 0,
+   "firstSeen": 1796348189649,
+   "lastSeen": 1796348191648,
+   "auction": "0xC81d20b6407620B9258243ACcb34C2F1AB1E18f8",
+   "chain": {
+    "graduated": false,
+    "raisedEth": 0.003983999999999999,
+    "clearingEth": 0.000009999999999999,
+    "soldCredits": 398.4,
+    "supplyCredits": 1000,
+    "startBlock": 12266574,
+    "endBlock": 12266595,
+    "sweepCurrencyBlock": 0,
+    "sweepUnsoldBlock": 0,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x36c8ca28c4386a2c2e0d8d40364c8e2e1c21ac37",
+    "curve": [
+     {
+      "block": 12266575,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12266576,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12266577,
+      "clearingEth": 0.00001
+     }
+    ]
+   }
+  },
+  {
+   "label": "test-3",
+   "name": "test-3.dayahead.eth",
+   "bids": [],
+   "skips": [],
+   "refunds": [],
+   "claims": [],
+   "redeems": [],
+   "refundedEth": 0,
+   "spentEth": 0,
+   "firstSeen": 1796376415729,
+   "lastSeen": 1796376416933,
+   "auction": "0xE0CEb4Db4d15ECDe38a232931C2f4fb17E691B21",
+   "chain": {
+    "graduated": true,
+    "raisedEth": 0.010191,
+    "clearingEth": 0.000010558697082693,
+    "soldCredits": 966.582474226804,
+    "supplyCredits": 1000,
+    "startBlock": 12268698,
+    "endBlock": 12268719,
+    "sweepCurrencyBlock": 12269175,
+    "sweepUnsoldBlock": 12269176,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0xf8677462c2b4ff18d629e8460686ab9329634c06",
+    "curve": [
+     {
+      "block": 12268699,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12268700,
+      "clearingEth": 0.00001
+     }
+    ]
+   }
+  },
+  {
+   "label": "test-4",
+   "name": "test-4.dayahead.eth",
+   "bids": [],
+   "skips": [],
+   "refunds": [],
+   "claims": [],
+   "redeems": [],
+   "refundedEth": 0,
+   "spentEth": 0,
+   "firstSeen": 1796381450572,
+   "lastSeen": 1796381452400,
+   "auction": "0xd22Cb38755939BC7Ba9432138a14Fb895B9Af556",
+   "chain": {
+    "graduated": true,
+    "raisedEth": 0.0124,
+    "clearingEth": 0.000013359831657703,
+    "soldCredits": 934.2553191489362,
+    "supplyCredits": 1000,
+    "startBlock": 12269071,
+    "endBlock": 12269092,
+    "sweepCurrencyBlock": 12269118,
+    "sweepUnsoldBlock": 12269119,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x0e43233f6aff13775abff79bb1720279dc0258dd",
+    "curve": [
+     {
+      "block": 12269073,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12269074,
+      "clearingEth": 0.00001
+     }
+    ]
+   }
+  },
+  {
+   "label": "test-5",
+   "name": "test-5.dayahead.eth",
+   "bids": [
+    {
+     "agent": "batch",
+     "kind": "archive-summaries",
+     "credits": 800,
+     "maxPriceEth": 0.000012,
+     "amountEth": 0.0096,
+     "bidId": "1",
+     "tx": "https://sepolia.etherscan.io/tx/0x422af31a31638eb1c02b1a04e2e815eb2d4182561335938613d8b40f4a86237a"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 100,
+     "maxPriceEth": 0.00002,
+     "amountEth": 0.001999999999999999,
+     "bidId": "2",
+     "tx": "https://sepolia.etherscan.io/tx/0x46de1be0e9595659ea093bdebc39eee0e3746ef14f5cbcab07762910f66f427e"
+    },
+    {
+     "agent": "research",
+     "kind": "daily-brief",
+     "credits": 300,
+     "maxPriceEth": 0.00003,
+     "amountEth": 0.009,
+     "bidId": "0",
+     "tx": "https://sepolia.etherscan.io/tx/0x578b95ff649e43316c753b6ff4ca722fbadc051940246619057255d74f365a82"
+    },
+    {
+     "agent": "research",
+     "kind": "backfill",
+     "credits": 400,
+     "maxPriceEth": 0.000018,
+     "amountEth": 0.007199999999999999,
+     "bidId": "3",
+     "tx": "https://sepolia.etherscan.io/tx/0xe4c3a13439600a130ad297c5f309f7b1b8065d63dd0a602ac4149696201dd0a1"
+    }
+   ],
+   "skips": [],
+   "refunds": [
+    {
+     "agent": "treasury",
+     "bidId": "2",
+     "path": "exitBid",
+     "tokensFilled": 111.39028475711888,
+     "currencyRefundedEth": 0,
+     "tx": "https://sepolia.etherscan.io/tx/0xfdf5ecd6eb85884f536008861698cb7b0d8846135a4ef902eb97b2ce2002868a"
+    },
+    {
+     "agent": "batch",
+     "bidId": "1",
+     "path": "exitPartiallyFilledBid",
+     "tokensFilled": 0.3936348408710226,
+     "currencyRefundedEth": 0.009595276381909545,
+     "tx": "https://sepolia.etherscan.io/tx/0x1d6e1ab92a4192fbb24a66d1794e2fb16f9213fe79b613df6906235504cd2b14"
+    },
+    {
+     "agent": "research",
+     "bidId": "0",
+     "path": "exitBid",
+     "tokensFilled": 501.25628140703515,
+     "currencyRefundedEth": 0,
+     "tx": "https://sepolia.etherscan.io/tx/0xbc2207f6b2003d74e4d349db31fff0755949335e37afd9376f0703ae508f8958"
+    },
+    {
+     "agent": "research",
+     "bidId": "3",
+     "path": "exitPartiallyFilledBid",
+     "tokensFilled": 381.959798994975,
+     "currencyRefundedEth": 0.000324723618090449,
+     "tx": "https://sepolia.etherscan.io/tx/0xa6000e2b7d4c5afbbda7009cba3b288df67f607ad87c610b70e05be78804cd57"
+    }
+   ],
+   "claims": [
+    {
+     "agent": "treasury",
+     "bidId": "2",
+     "tokens": 111.39028475711888,
+     "tx": "https://sepolia.etherscan.io/tx/0x795cdb39e98906d5dab9815434f95714edd7f57df44896a2724a11af8738f24c"
+    },
+    {
+     "agent": "batch",
+     "bidId": "1",
+     "tokens": 0.3936348408710226,
+     "tx": "https://sepolia.etherscan.io/tx/0x9357c37bcb20f70d310279e01a5c079e01f6da962b488a170caa22fa90209e88"
+    },
+    {
+     "agent": "research",
+     "bidId": "0",
+     "tokens": 501.25628140703515,
+     "tx": "https://sepolia.etherscan.io/tx/0xdbf82c09bb4fa2ab470ec642d8310af0128193aca57ed96f7429ef0a9055ba32"
+    },
+    {
+     "agent": "research",
+     "bidId": "3",
+     "tokens": 381.959798994975,
+     "tx": "https://sepolia.etherscan.io/tx/0xdbf82c09bb4fa2ab470ec642d8310af0128193aca57ed96f7429ef0a9055ba32"
+    }
+   ],
+   "redeems": [
+    {
+     "agent": "research",
+     "credits": 1,
+     "verified": false,
+     "outputLen": 0,
+     "method": "?",
+     "missing": 0,
+     "attempts": 2,
+     "output": "",
+     "tx": "0x105a54c2842a5ee818d78120dce906deb5a28bee8dd423fce5becfc21e72eaec"
+    },
+    {
+     "agent": "treasury",
+     "credits": 1,
+     "verified": true,
+     "outputLen": 122,
+     "method": "model",
+     "missing": 0,
+     "attempts": 1,
+     "output": "Sure! Could you please share the headlines you’d like summarized? Once I have them, I’ll craft an 80‑word summary for you.",
+     "tx": "0x57c4db6abe6e3e737f9d7f9d52dae0d754bcb1f8c92c1e8dd79bd5b39736fc1b"
+    },
+    {
+     "agent": "treasury",
+     "credits": 1,
+     "verified": true,
+     "outputLen": 328,
+     "method": "model",
+     "missing": 0,
+     "attempts": 2,
+     "output": "Staking yields on the 0x8a3f vault dropped 0.4% as the validator exit queue extended to six days. Meanwhile, Aave’s ETH‑correlated market saw a 1.8% utilisation increase, raising borrow rates for three hours. In contrast, Lido’s withdrawal queue cleared in under 18 hours, its fastest processing time since the Shanghai upgrade.",
+     "tx": "0xd7d302350a40286f98420d8dde4301f5da7b6437198a1034b150b79784cd0de8"
+    },
+    {
+     "agent": "batch",
+     "credits": 0.39363484087102263,
+     "verified": true,
+     "outputLen": 291,
+     "method": "model",
+     "missing": 0,
+     "attempts": 1,
+     "output": "The March retro reviews the sequencer outage, a fee switch proposal, and a treasury rebalance. The April retro discusses the bridge migration, a grants round, and an expansion of the validator set. The May retro covers a prover rewrite, a change to the governance quorum, and audit findings.",
+     "tx": "0xb6de30fef4f79d0942bdfbeacd4f9c6892f5f872c7679fc699677cc1c793c862"
+    }
+   ],
+   "refundedEth": 0.009919999999999995,
+   "spentEth": 0.01791,
+   "firstSeen": 1796386282723,
+   "lastSeen": 1796389529906,
+   "auction": "0x1BF0bf55078a5f5d5FBedB3d9E209A76381518CC",
+   "graduated": true,
+   "clearingEth": 0.000018,
+   "chain": {
+    "graduated": true,
+    "raisedEth": 0.01788,
+    "clearingEth": 0.000017999999999999,
+    "soldCredits": 995,
+    "supplyCredits": 1000,
+    "startBlock": 12269431,
+    "endBlock": 12269552,
+    "sweepCurrencyBlock": 12269566,
+    "sweepUnsoldBlock": 12269567,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0xdb3bec542d1a2efea7b9fcf7b2d145420d8f692c",
+    "curve": [
+     {
+      "block": 12269432,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12269433,
+      "clearingEth": 0.000012
+     }
+    ]
+   }
+  },
+  {
+   "label": "test-6",
+   "name": "test-6.dayahead.eth",
+   "bids": [
+    {
+     "agent": "monitor",
+     "kind": "alerts",
+     "credits": 200,
+     "maxPriceEth": 0.00004,
+     "amountEth": 0.007999999999999998,
+     "bidId": "0",
+     "tx": "https://sepolia.etherscan.io/tx/0x68f4aafe10514e362beed907b185469518a1294626430786f6cd8993a118e87f"
+    },
+    {
+     "agent": "batch",
+     "kind": "archive-summaries",
+     "credits": 800,
+     "maxPriceEth": 0.000012,
+     "amountEth": 0.0096,
+     "bidId": "1",
+     "tx": "https://sepolia.etherscan.io/tx/0x3dad2e8ea7968c3152b9bf1a6f98c0e2565152f73047995cf25262ef9cbf580d"
+    },
+    {
+     "agent": "research",
+     "kind": "daily-brief",
+     "credits": 300,
+     "maxPriceEth": 0.00002,
+     "amountEth": 0.005999999999999999,
+     "bidId": "2",
+     "tx": "https://sepolia.etherscan.io/tx/0xd8be1256faa439c1f670c3a640d843ceb662a580992ed2a388232a2b16efe089"
+    },
+    {
+     "agent": "research",
+     "kind": "backfill",
+     "credits": 400,
+     "maxPriceEth": 0.000015,
+     "amountEth": 0.005999999999999999,
+     "bidId": "3",
+     "tx": "https://sepolia.etherscan.io/tx/0xfe86e3ef971670a446a56ae539aeb482091ae3cc6a1b98aaecbbbd91cdd3b769"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 125,
+     "maxPriceEth": 0.000016,
+     "amountEth": 0.001999999999999999,
+     "tx": "https://sepolia.etherscan.io/tx/0xe9c3f716f0e6d182a4d350b0584d2c40f4a3c12136b7acc634c991ce4f3357fc"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 66,
+     "maxPriceEth": 0.00003,
+     "amountEth": 0.001979999999999999,
+     "tx": "https://sepolia.etherscan.io/tx/0x27b698105b0cf1d28808fc5b57bdfe1f10cd87bf1ef46e8940fa23c0240a3dec"
+    }
+   ],
+   "skips": [
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 150,
+     "reason": "Transaction mined successfully but the work inside it did not: tx 15 on 0xd79f78dff53094293ad0c9d738e799a81e86073c recorded FAILED: Inner call reverted with undecodable data 0x5f259e52 (0x0eb7cb8c6f4d76fac09e757e429dbaba1832c798bac03369fe4f694df72fcf7d). The outer receipt reports success for a caugh"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 100,
+     "reason": "The contract function \"requestAndApproveExecution\" reverted with the following signature:"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 80,
+     "reason": "The contract function \"requestAndApproveExecution\" reverted with the following signature:"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 57,
+     "reason": "TargetNotWhitelisted(address,bytes4) [0x1fe7e0ac] · The contract function \"requestAndApproveExecution\" reverted with the following signature:"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 100,
+     "reason": "outer transaction reverted: https://sepolia.etherscan.io/tx/0xd5cda1639b0029b4c455d5a0b8e6a500b7eb509810c6220499aff4d877c09463"
+    }
+   ],
+   "refunds": [
+    {
+     "agent": "monitor",
+     "bidId": "0",
+     "path": "exitBid",
+     "tokensFilled": 533.5104091888011,
+     "currencyRefundedEth": 0,
+     "tx": "https://sepolia.etherscan.io/tx/0xfc0528a33f4f413341427bb4ffdd08b97283b0d700d683fcaf4c0bad0e05adb7"
+    },
+    {
+     "agent": "batch",
+     "bidId": "1",
+     "path": "exitPartiallyFilledBid",
+     "tokensFilled": 0,
+     "currencyRefundedEth": 0.0096,
+     "tx": "https://sepolia.etherscan.io/tx/0x9a28473f6dd10d651e3ab508c1adebe46b2b18b708ff74c8b989cb6d9af34086"
+    },
+    {
+     "agent": "research",
+     "bidId": "2",
+     "path": "exitBid",
+     "tokensFilled": 400.1328068916008,
+     "currencyRefundedEth": 0,
+     "tx": "https://sepolia.etherscan.io/tx/0x83882be51799e9f563ed3f1bf4a21ccb2929a6b0f0046834e1afcaa1703478ee"
+    },
+    {
+     "agent": "research",
+     "bidId": "3",
+     "path": "exitPartiallyFilledBid",
+     "tokensFilled": 61.35678391959812,
+     "currencyRefundedEth": 0.005079648241206027,
+     "tx": "https://sepolia.etherscan.io/tx/0x67311f78a8b77b156c0818e2c58cf015a6535a7900c10697ae84243573d38b44"
+    }
+   ],
+   "claims": [
+    {
+     "agent": "monitor",
+     "bidId": "0",
+     "tokens": 533.5104091888011,
+     "tx": "https://sepolia.etherscan.io/tx/0x6a2d3db659d3f65eb5a199dee14e4195db3698533e1ddbd51070fcc43977701e"
+    },
+    {
+     "agent": "research",
+     "bidId": "2",
+     "tokens": 400.1328068916008,
+     "tx": "https://sepolia.etherscan.io/tx/0x553b3b250c882d938d5c6102e7b927ff5f7d4d6726006ca9fcbb024c0aac7a7e"
+    },
+    {
+     "agent": "research",
+     "bidId": "3",
+     "tokens": 61.35678391959812,
+     "tx": "https://sepolia.etherscan.io/tx/0x553b3b250c882d938d5c6102e7b927ff5f7d4d6726006ca9fcbb024c0aac7a7e"
+    }
+   ],
+   "redeems": [
+    {
+     "agent": "monitor",
+     "credits": 1,
+     "verified": true,
+     "outputLen": 275,
+     "method": "model",
+     "missing": 0,
+     "attempts": 1,
+     "output": "Uniswap v4 pool 0x8a3f hit the 0.5% fee tier, processing 2.1 million in volume within twelve minutes. A whale transferred 14,000 ETH from a dormant address to a new wallet at 03:14 UTC. The Base sequencer posted three batches late, creating an eleven‑minute gap at 09:52 UTC.",
+     "tx": "0x3a459e75f63f96828a86804097224e20419fe0a2a8bf23caecb1c9b5786ca145"
+    },
+    {
+     "agent": "research",
+     "credits": 1,
+     "verified": true,
+     "outputLen": 358,
+     "method": "model",
+     "missing": 0,
+     "attempts": 1,
+     "output": "Curve and Aave launched a shared liquidity vault on Arbitrum Nova, boosting total value secured by $1.2 billion within two days. Optimism plans to allow third‑party issuers to provide OP Mainnet identity attestations in the first quarter of 2027. zkSync Era reduced proving costs by 45% after a prover rewrite, attracting 300,000 new wallets in a single day.",
+     "tx": "0x317fe4b8947989b248faa3ca47feaf71af13604dd5a02e0cffae66589cb5640c"
+    }
+   ],
+   "refundedEth": 0.014679648241206027,
+   "spentEth": 0.014924999999999997,
+   "firstSeen": 1796389946756,
+   "lastSeen": 1796392301003,
+   "auction": "0x49e0C35b2Cd9CEAa4b9359c67Bc946763D493618",
+   "graduated": true,
+   "clearingEth": 0.000015,
+   "chain": {
+    "graduated": true,
+    "raisedEth": 0.014920351758793969,
+    "clearingEth": 0.000014999999999999,
+    "soldCredits": 995,
+    "supplyCredits": 1000,
+    "startBlock": 12269709,
+    "endBlock": 12269830,
+    "sweepCurrencyBlock": 12269854,
+    "sweepUnsoldBlock": 12269855,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0xf47af8a889f48ed797ae5baf4992e32c81ae7288",
+    "curve": [
+     {
+      "block": 12269710,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12269711,
+      "clearingEth": 0.000014070351758794
+     }
+    ]
+   }
+  },
+  {
+   "label": "test-7",
+   "name": "test-7.dayahead.eth",
+   "bids": [
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 150,
+     "maxPriceEth": 0.000013,
+     "amountEth": 0.001949999999999999,
+     "bidId": "2",
+     "tx": "https://sepolia.etherscan.io/tx/0x5283a632059701f6995fccb28ed6dab9aa6f01761f94f12c63d186ec0a01d367"
+    },
+    {
+     "agent": "research",
+     "kind": "backfill",
+     "credits": 100,
+     "maxPriceEth": 0.00002,
+     "amountEth": 0.001999999999999999,
+     "bidId": "3",
+     "tx": "https://sepolia.etherscan.io/tx/0x97675fb3d7333d77e3f1fd197273082d84d408ce74e2c5aee71fb85069353165"
+    },
+    {
+     "agent": "batch",
+     "kind": "archive-summaries",
+     "credits": 800,
+     "maxPriceEth": 0.000015,
+     "amountEth": 0.011999999999999999,
+     "bidId": "0",
+     "tx": "https://sepolia.etherscan.io/tx/0x74127702f9485234515b2536e439dfb30f945c0cf76af0b68fa3be70be4dc062"
+    },
+    {
+     "agent": "monitor",
+     "kind": "alerts",
+     "credits": 200,
+     "maxPriceEth": 0.00004,
+     "amountEth": 0.007999999999999998,
+     "bidId": "1",
+     "tx": "https://sepolia.etherscan.io/tx/0x49bf62da0cbb998a0cb541d19bf81048d89890b9d2ca528ab9dfd084fd404db9"
+    }
+   ],
+   "skips": [
+    {
+     "agent": "research",
+     "kind": "daily-brief",
+     "credits": 300,
+     "reason": "The total cost (gas * gas fee + value) of executing this transaction exceeds the balance of the account."
+    }
+   ],
+   "refunds": [
+    {
+     "agent": "batch",
+     "bidId": "0",
+     "path": "exitBid",
+     "tokensFilled": 0,
+     "currencyRefundedEth": 0.011999999999999999,
+     "tx": "https://sepolia.etherscan.io/tx/0x2e254e2f6d67963c5b0992eb80ed9cddd0f685b98b845ff9940846e51d0a2b2d"
+    },
+    {
+     "agent": "research",
+     "bidId": "3",
+     "path": "exitBid",
+     "tokensFilled": 0,
+     "currencyRefundedEth": 0.001999999999999999,
+     "tx": "https://sepolia.etherscan.io/tx/0x5dd81b10f9133605e7392643ae5e451b97fa0b4fc6439705f6c7de5b3ff67ae3"
+    },
+    {
+     "agent": "treasury",
+     "bidId": "2",
+     "path": "exitBid",
+     "tokensFilled": 0,
+     "currencyRefundedEth": 0.001949999999999999,
+     "tx": "https://sepolia.etherscan.io/tx/0x6485882b387f7bc479bf20cab64519c369b7380770a3d1752b4ad89e0ae0215f"
+    },
+    {
+     "agent": "monitor",
+     "bidId": "1",
+     "path": "exitBid",
+     "tokensFilled": 0,
+     "currencyRefundedEth": 0.007999999999999998,
+     "tx": "https://sepolia.etherscan.io/tx/0xc89fea2360b0b6453c9285d6d8d94e2558e5f9a0a53d1ce32503cf50183738ad"
+    }
+   ],
+   "claims": [],
+   "redeems": [],
+   "refundedEth": 0.02395,
+   "spentEth": 0,
+   "firstSeen": 1796392961241,
+   "lastSeen": 1796394758781,
+   "auction": "0x661E6D97f0177f66F1bEf8A763CE15e69991B49B",
+   "graduated": false,
+   "clearingEth": 0.000015,
+   "chain": {
+    "graduated": false,
+    "raisedEth": 0.01485,
+    "clearingEth": 0.000014999999999999,
+    "soldCredits": 990,
+    "supplyCredits": 1000,
+    "startBlock": 12269938,
+    "endBlock": 12270059,
+    "sweepCurrencyBlock": 0,
+    "sweepUnsoldBlock": 12270080,
+    "requiredEth": 0.03,
+    "floorEth": 0.00001,
+    "credit": "0x45c0a150d6b1d5c3a26eb5c4903e64f1f52c5eee",
+    "curve": [
+     {
+      "block": 12269940,
+      "clearingEth": 0.00001
+     }
+    ]
+   }
+  }
+ ],
+ "agents": [
+  {
+   "agent": "research",
+   "bids": [
+    {
+     "agent": "research",
+     "kind": "daily-brief",
+     "credits": 300,
+     "maxPriceEth": 0.00003,
+     "amountEth": 0.009,
+     "bidId": "0",
+     "tx": "https://sepolia.etherscan.io/tx/0x578b95ff649e43316c753b6ff4ca722fbadc051940246619057255d74f365a82",
+     "day": "test-5"
+    },
+    {
+     "agent": "research",
+     "kind": "backfill",
+     "credits": 400,
+     "maxPriceEth": 0.000018,
+     "amountEth": 0.007199999999999999,
+     "bidId": "3",
+     "tx": "https://sepolia.etherscan.io/tx/0xe4c3a13439600a130ad297c5f309f7b1b8065d63dd0a602ac4149696201dd0a1",
+     "day": "test-5"
+    },
+    {
+     "agent": "research",
+     "kind": "daily-brief",
+     "credits": 300,
+     "maxPriceEth": 0.00002,
+     "amountEth": 0.005999999999999999,
+     "bidId": "2",
+     "tx": "https://sepolia.etherscan.io/tx/0xd8be1256faa439c1f670c3a640d843ceb662a580992ed2a388232a2b16efe089",
+     "day": "test-6"
+    },
+    {
+     "agent": "research",
+     "kind": "backfill",
+     "credits": 400,
+     "maxPriceEth": 0.000015,
+     "amountEth": 0.005999999999999999,
+     "bidId": "3",
+     "tx": "https://sepolia.etherscan.io/tx/0xfe86e3ef971670a446a56ae539aeb482091ae3cc6a1b98aaecbbbd91cdd3b769",
+     "day": "test-6"
+    },
+    {
+     "agent": "research",
+     "kind": "backfill",
+     "credits": 100,
+     "maxPriceEth": 0.00002,
+     "amountEth": 0.001999999999999999,
+     "bidId": "3",
+     "tx": "https://sepolia.etherscan.io/tx/0x97675fb3d7333d77e3f1fd197273082d84d408ce74e2c5aee71fb85069353165",
+     "day": "test-7"
+    }
+   ],
+   "redeems": [
+    {
+     "agent": "research",
+     "credits": 1,
+     "verified": false,
+     "outputLen": 0,
+     "method": "?",
+     "missing": 0,
+     "attempts": 2,
+     "output": "",
+     "tx": "0x105a54c2842a5ee818d78120dce906deb5a28bee8dd423fce5becfc21e72eaec",
+     "day": "test-5"
+    },
+    {
+     "agent": "research",
+     "credits": 1,
+     "verified": true,
+     "outputLen": 358,
+     "method": "model",
+     "missing": 0,
+     "attempts": 1,
+     "output": "Curve and Aave launched a shared liquidity vault on Arbitrum Nova, boosting total value secured by $1.2 billion within two days. Optimism plans to allow third‑party issuers to provide OP Mainnet identity attestations in the first quarter of 2027. zkSync Era reduced proving costs by 45% after a prover rewrite, attracting 300,000 new wallets in a single day.",
+     "tx": "0x317fe4b8947989b248faa3ca47feaf71af13604dd5a02e0cffae66589cb5640c",
+     "day": "test-6"
+    }
+   ],
+   "skips": [
+    {
+     "agent": "research",
+     "kind": "daily-brief",
+     "credits": 300,
+     "reason": "The total cost (gas * gas fee + value) of executing this transaction exceeds the balance of the account.",
+     "day": "test-7"
+    }
+   ],
+   "decisions": 7,
+   "lastRationale": "The wallet cap is 0.02 ETH. Daily‑brief is in‑window, so we allocate its full request volume (300) at its maximum value per request (0.00006 ETH) to guarantee service; this uses 0.018 ETH. The remaining 0.002 ETH is spent on flexible backfill work at its value limit (0.00002 ETH), allowing 100 credits (out of 400) while staying within the cap. The forecast clearing price (≈0.00001 ETH) is well below both max prices, so both bids should clear at the lower market price.",
+   "viaGovernance": false
+  },
+  {
+   "agent": "monitor",
+   "bids": [
+    {
+     "agent": "monitor",
+     "kind": "alerts",
+     "credits": 200,
+     "maxPriceEth": 0.00004,
+     "amountEth": 0.007999999999999998,
+     "bidId": "0",
+     "tx": "https://sepolia.etherscan.io/tx/0x68f4aafe10514e362beed907b185469518a1294626430786f6cd8993a118e87f",
+     "day": "test-6"
+    },
+    {
+     "agent": "monitor",
+     "kind": "alerts",
+     "credits": 200,
+     "maxPriceEth": 0.00004,
+     "amountEth": 0.007999999999999998,
+     "bidId": "1",
+     "tx": "https://sepolia.etherscan.io/tx/0x49bf62da0cbb998a0cb541d19bf81048d89890b9d2ca528ab9dfd084fd404db9",
+     "day": "test-7"
+    }
+   ],
+   "redeems": [
+    {
+     "agent": "monitor",
+     "credits": 1,
+     "verified": true,
+     "outputLen": 275,
+     "method": "model",
+     "missing": 0,
+     "attempts": 1,
+     "output": "Uniswap v4 pool 0x8a3f hit the 0.5% fee tier, processing 2.1 million in volume within twelve minutes. A whale transferred 14,000 ETH from a dormant address to a new wallet at 03:14 UTC. The Base sequencer posted three batches late, creating an eleven‑minute gap at 09:52 UTC.",
+     "tx": "0x3a459e75f63f96828a86804097224e20419fe0a2a8bf23caecb1c9b5786ca145",
+     "day": "test-6"
+    }
+   ],
+   "skips": [],
+   "decisions": 6,
+   "lastRationale": "The alerts workload is in‑window and worth 0.00004 ETH per request. The market’s current floor/clearing price is ~0.00001 ETH, well below the value, so buying the full 200 requests is profitable. Using the maximum price equal to the workload’s value (0.00004 ETH) respects the rule not to exceed valueEthPerRequest and protects against price spikes, while the expected clearing price is logged for reference. The total deposit (200 × 0.00004 = 0.008 ETH) exactly matches the wallet cap, so the bid fits the budget.",
+   "viaGovernance": false
+  },
+  {
+   "agent": "batch",
+   "bids": [
+    {
+     "agent": "batch",
+     "kind": "archive-summaries",
+     "credits": 800,
+     "maxPriceEth": 0.000012,
+     "amountEth": 0.0096,
+     "bidId": "1",
+     "tx": "https://sepolia.etherscan.io/tx/0x422af31a31638eb1c02b1a04e2e815eb2d4182561335938613d8b40f4a86237a",
+     "day": "test-5"
+    },
+    {
+     "agent": "batch",
+     "kind": "archive-summaries",
+     "credits": 800,
+     "maxPriceEth": 0.000012,
+     "amountEth": 0.0096,
+     "bidId": "1",
+     "tx": "https://sepolia.etherscan.io/tx/0x3dad2e8ea7968c3152b9bf1a6f98c0e2565152f73047995cf25262ef9cbf580d",
+     "day": "test-6"
+    },
+    {
+     "agent": "batch",
+     "kind": "archive-summaries",
+     "credits": 800,
+     "maxPriceEth": 0.000015,
+     "amountEth": 0.011999999999999999,
+     "bidId": "0",
+     "tx": "https://sepolia.etherscan.io/tx/0x74127702f9485234515b2536e439dfb30f945c0cf76af0b68fa3be70be4dc062",
+     "day": "test-7"
+    }
+   ],
+   "redeems": [
+    {
+     "agent": "batch",
+     "credits": 0.39363484087102263,
+     "verified": true,
+     "outputLen": 291,
+     "method": "model",
+     "missing": 0,
+     "attempts": 1,
+     "output": "The March retro reviews the sequencer outage, a fee switch proposal, and a treasury rebalance. The April retro discusses the bridge migration, a grants round, and an expansion of the validator set. The May retro covers a prover rewrite, a change to the governance quorum, and audit findings.",
+     "tx": "0xb6de30fef4f79d0942bdfbeacd4f9c6892f5f872c7679fc699677cc1c793c862",
+     "day": "test-5"
+    }
+   ],
+   "skips": [],
+   "decisions": 3,
+   "lastRationale": "The workload is flexible, so we can set the max price at the request's value (0.000015 ETH) without risking overpayment. The forecast clearing price (≈0.00001 ETH) is well below this limit, ensuring we will acquire the credits at a lower actual cost. Buying the full 800 requests uses the entire wallet cap (800 × 0.000015 = 0.012 ETH), maximizing utility while staying within the budget and respecting the rule that maxPriceEth never exceeds valueEthPerRequest.",
+   "viaGovernance": false
+  },
+  {
+   "agent": "treasury",
+   "bids": [
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 100,
+     "maxPriceEth": 0.00002,
+     "amountEth": 0.001999999999999999,
+     "bidId": "2",
+     "tx": "https://sepolia.etherscan.io/tx/0x46de1be0e9595659ea093bdebc39eee0e3746ef14f5cbcab07762910f66f427e",
+     "day": "test-5"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 125,
+     "maxPriceEth": 0.000016,
+     "amountEth": 0.001999999999999999,
+     "tx": "https://sepolia.etherscan.io/tx/0xe9c3f716f0e6d182a4d350b0584d2c40f4a3c12136b7acc634c991ce4f3357fc",
+     "day": "test-6"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 66,
+     "maxPriceEth": 0.00003,
+     "amountEth": 0.001979999999999999,
+     "tx": "https://sepolia.etherscan.io/tx/0x27b698105b0cf1d28808fc5b57bdfe1f10cd87bf1ef46e8940fa23c0240a3dec",
+     "day": "test-6"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 150,
+     "maxPriceEth": 0.000013,
+     "amountEth": 0.001949999999999999,
+     "bidId": "2",
+     "tx": "https://sepolia.etherscan.io/tx/0x5283a632059701f6995fccb28ed6dab9aa6f01761f94f12c63d186ec0a01d367",
+     "day": "test-7"
+    }
+   ],
+   "redeems": [
+    {
+     "agent": "treasury",
+     "credits": 1,
+     "verified": true,
+     "outputLen": 122,
+     "method": "model",
+     "missing": 0,
+     "attempts": 1,
+     "output": "Sure! Could you please share the headlines you’d like summarized? Once I have them, I’ll craft an 80‑word summary for you.",
+     "tx": "0x57c4db6abe6e3e737f9d7f9d52dae0d754bcb1f8c92c1e8dd79bd5b39736fc1b",
+     "day": "test-5"
+    },
+    {
+     "agent": "treasury",
+     "credits": 1,
+     "verified": true,
+     "outputLen": 328,
+     "method": "model",
+     "missing": 0,
+     "attempts": 2,
+     "output": "Staking yields on the 0x8a3f vault dropped 0.4% as the validator exit queue extended to six days. Meanwhile, Aave’s ETH‑correlated market saw a 1.8% utilisation increase, raising borrow rates for three hours. In contrast, Lido’s withdrawal queue cleared in under 18 hours, its fastest processing time since the Shanghai upgrade.",
+     "tx": "0xd7d302350a40286f98420d8dde4301f5da7b6437198a1034b150b79784cd0de8",
+     "day": "test-5"
+    }
+   ],
+   "skips": [
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 150,
+     "reason": "Transaction mined successfully but the work inside it did not: tx 15 on 0xd79f78dff53094293ad0c9d738e799a81e86073c recorded FAILED: Inner call reverted with undecodable data 0x5f259e52 (0x0eb7cb8c6f4d76fac09e757e429dbaba1832c798bac03369fe4f694df72fcf7d). The outer receipt reports success for a caugh",
+     "day": "test-6"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 100,
+     "reason": "The contract function \"requestAndApproveExecution\" reverted with the following signature:",
+     "day": "test-6"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 80,
+     "reason": "The contract function \"requestAndApproveExecution\" reverted with the following signature:",
+     "day": "test-6"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 57,
+     "reason": "TargetNotWhitelisted(address,bytes4) [0x1fe7e0ac] · The contract function \"requestAndApproveExecution\" reverted with the following signature:",
+     "day": "test-6"
+    },
+    {
+     "agent": "treasury",
+     "kind": "risk-notes",
+     "credits": 100,
+     "reason": "outer transaction reverted: https://sepolia.etherscan.io/tx/0xd5cda1639b0029b4c455d5a0b8e6a500b7eb509810c6220499aff4d877c09463",
+     "day": "test-6"
+    }
+   ],
+   "decisions": 10,
+   "lastRationale": "The workload is in‑window, so we can bid up to its value of 0.00005 ETH per request. The forecasted clearing price is ~0.00001 ETH, well below the value. To stay within the DAO’s wallet cap of 0.002 ETH we set maxPriceEth to the highest amount that still allows buying all 150 required credits (0.002 / 150 ≈ 0.000013 ETH). This guarantees the credits if the market clears at the forecasted price while respecting the budget and value constraints.",
+   "viaGovernance": true
+  }
+ ],
+ "feed": [
+  {
+   "t": 1796394758781,
+   "agent": "monitor",
+   "step": "settled",
+   "line": "settled graduated=false · clearing 1.50e-5 · refunded 0.007999999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0xc89fea2360b0b6453c9285d6d8d94e2558e5f9a0a53d1ce32503cf50183738ad"
+  },
+  {
+   "t": 1796394736861,
+   "agent": "treasury",
+   "step": "settled",
+   "line": "settled graduated=false · clearing 1.50e-5 · refunded 0.001949999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x6485882b387f7bc479bf20cab64519c369b7380770a3d1752b4ad89e0ae0215f"
+  },
+  {
+   "t": 1796394734055,
+   "agent": "research",
+   "step": "settled",
+   "line": "settled graduated=false · clearing 1.50e-5 · refunded 0.001999999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x5dd81b10f9133605e7392643ae5e451b97fa0b4fc6439705f6c7de5b3ff67ae3"
+  },
+  {
+   "t": 1796394733722,
+   "agent": "batch",
+   "step": "settled",
+   "line": "settled graduated=false · clearing 1.50e-5 · refunded 0.011999999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x2e254e2f6d67963c5b0992eb80ed9cddd0f685b98b845ff9940846e51d0a2b2d"
+  },
+  {
+   "t": 1796393117424,
+   "agent": "monitor",
+   "step": "bid",
+   "line": "bid 1 · alerts 200 credits at 4.00e-5 · 0.007999999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x49bf62da0cbb998a0cb541d19bf81048d89890b9d2ca528ab9dfd084fd404db9"
+  },
+  {
+   "t": 1796393115423,
+   "agent": "batch",
+   "step": "bid",
+   "line": "bid 0 · archive-summaries 800 credits at 1.50e-5 · 0.011999999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x74127702f9485234515b2536e439dfb30f945c0cf76af0b68fa3be70be4dc062"
+  },
+  {
+   "t": 1796393114411,
+   "agent": "research",
+   "step": "bid",
+   "line": "bid 3 · backfill 100 credits at 2.00e-5 · 0.001999999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x97675fb3d7333d77e3f1fd197273082d84d408ce74e2c5aee71fb85069353165"
+  },
+  {
+   "t": 1796393114106,
+   "agent": "treasury",
+   "step": "bid",
+   "line": "bid 2 · risk-notes 150 credits at 1.30e-5 · 0.001949999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x5283a632059701f6995fccb28ed6dab9aa6f01761f94f12c63d186ec0a01d367"
+  },
+  {
+   "t": 1796393101500,
+   "agent": "batch",
+   "step": "decided",
+   "line": "decided "
+  },
+  {
+   "t": 1796393100462,
+   "agent": "research",
+   "step": "bid-skipped",
+   "line": "skipped daily-brief — The total cost (gas * gas fee + value) of executing this transaction exceeds the balance of the account."
+  },
+  {
+   "t": 1796393099918,
+   "agent": "research",
+   "step": "decided",
+   "line": "decided "
+  },
+  {
+   "t": 1796393099908,
+   "agent": "treasury",
+   "step": "decided",
+   "line": "decided "
+  },
+  {
+   "t": 1796393099378,
+   "agent": "monitor",
+   "step": "decided",
+   "line": "decided "
+  },
+  {
+   "t": 1796392961293,
+   "agent": "treasury",
+   "step": "discovered",
+   "line": "resolved test-7.dayahead.eth from ENS · auction 0x661E6D97…B49B"
+  },
+  {
+   "t": 1796392961265,
+   "agent": "batch",
+   "step": "discovered",
+   "line": "resolved test-7.dayahead.eth from ENS · auction 0x661E6D97…B49B"
+  },
+  {
+   "t": 1796392961255,
+   "agent": "research",
+   "step": "discovered",
+   "line": "resolved test-7.dayahead.eth from ENS · auction 0x661E6D97…B49B"
+  },
+  {
+   "t": 1796392961241,
+   "agent": "monitor",
+   "step": "discovered",
+   "line": "resolved test-7.dayahead.eth from ENS · auction 0x661E6D97…B49B"
+  },
+  {
+   "t": 1796392301004,
+   "agent": "treasury",
+   "step": "rejection-demo",
+   "line": "rejected by the guard: target 0xa4abb830…bF4D not whitelisted"
+  },
+  {
+   "t": 1796392301003,
+   "agent": "treasury",
+   "step": "bid-skipped",
+   "line": "skipped risk-notes — outer transaction reverted: https://sepolia.etherscan.io/tx/0xd5cda1639b0029b4c455d5a0b8e6a500b7eb509810c6220499aff4d877c09463",
+   "tx": "https://sepolia.etherscan.io/tx/0xd5cda1639b0029b4c455d5a0b8e6a500b7eb509810c6220499aff4d877c09463"
+  },
+  {
+   "t": 1796392274136,
+   "agent": "treasury",
+   "step": "decided",
+   "line": "decided "
+  },
+  {
+   "t": 1796392011530,
+   "agent": "treasury",
+   "step": "discovered",
+   "line": "resolved test-6.dayahead.eth from ENS · auction 0x49e0C35b…3618"
+  },
+  {
+   "t": 1796391783972,
+   "agent": "research",
+   "step": "redeemed",
+   "line": "redeemed 1 credits · verified=true · 358 chars",
+   "tx": "0x317fe4b8947989b248faa3ca47feaf71af13604dd5a02e0cffae66589cb5640c"
+  },
+  {
+   "t": 1796391773981,
+   "agent": "monitor",
+   "step": "redeemed",
+   "line": "redeemed 1 credits · verified=true · 275 chars",
+   "tx": "0x3a459e75f63f96828a86804097224e20419fe0a2a8bf23caecb1c9b5786ca145"
+  },
+  {
+   "t": 1796391773144,
+   "agent": "research",
+   "step": "settled",
+   "line": "settled graduated=true · clearing 1.50e-5 · refunded 0.005079648241206027 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x83882be51799e9f563ed3f1bf4a21ccb2929a6b0f0046834e1afcaa1703478ee"
+  },
+  {
+   "t": 1796391760145,
+   "agent": "batch",
+   "step": "redeem-failed",
+   "line": "redeem failed — The contract function \"spend\" reverted with the following signature:"
+  },
+  {
+   "t": 1796391760039,
+   "agent": "batch",
+   "step": "settled",
+   "line": "settled graduated=true · clearing 1.50e-5 · refunded 0.009599999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x9a28473f6dd10d651e3ab508c1adebe46b2b18b708ff74c8b989cb6d9af34086"
+  },
+  {
+   "t": 1796391759446,
+   "agent": "monitor",
+   "step": "settled",
+   "line": "settled graduated=true · clearing 1.50e-5 · refunded 0 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0xfc0528a33f4f413341427bb4ffdd08b97283b0d700d683fcaf4c0bad0e05adb7"
+  },
+  {
+   "t": 1796390955700,
+   "agent": "treasury",
+   "step": "rejection-demo",
+   "line": "rejected by the guard: target 0xe1c06847…9517 not whitelisted"
+  },
+  {
+   "t": 1796390955699,
+   "agent": "treasury",
+   "step": "bid",
+   "line": "bid ? · risk-notes 66 credits at 3.00e-5 · 0.001979999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x27b698105b0cf1d28808fc5b57bdfe1f10cd87bf1ef46e8940fa23c0240a3dec"
+  },
+  {
+   "t": 1796390944266,
+   "agent": "treasury",
+   "step": "decided",
+   "line": "decided "
+  },
+  {
+   "t": 1796390939540,
+   "agent": "treasury",
+   "step": "discovered",
+   "line": "resolved test-6.dayahead.eth from ENS · auction 0x49e0C35b…3618"
+  },
+  {
+   "t": 1796390656556,
+   "agent": "treasury",
+   "step": "rejection-demo",
+   "line": "rejected by the guard: target 0xe1c06847…9517 not whitelisted"
+  },
+  {
+   "t": 1796390656556,
+   "agent": "treasury",
+   "step": "bid",
+   "line": "bid ? · risk-notes 125 credits at 1.60e-5 · 0.001999999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0xe9c3f716f0e6d182a4d350b0584d2c40f4a3c12136b7acc634c991ce4f3357fc"
+  },
+  {
+   "t": 1796390646411,
+   "agent": "treasury",
+   "step": "decided",
+   "line": "decided "
+  },
+  {
+   "t": 1796390643551,
+   "agent": "treasury",
+   "step": "discovered",
+   "line": "resolved test-6.dayahead.eth from ENS · auction 0x49e0C35b…3618"
+  },
+  {
+   "t": 1796390624393,
+   "agent": "treasury",
+   "step": "rejection-demo",
+   "line": "rejected by the guard: target 0xe1c06847…9517 not whitelisted"
+  },
+  {
+   "t": 1796390624297,
+   "agent": "treasury",
+   "step": "decided",
+   "line": "decided "
+  },
+  {
+   "t": 1796390621949,
+   "agent": "treasury",
+   "step": "discovered",
+   "line": "resolved test-6.dayahead.eth from ENS · auction 0x49e0C35b…3618"
+  },
+  {
+   "t": 1796390568669,
+   "agent": "treasury",
+   "step": "rejection-demo",
+   "line": "rejected by the guard: target 0xe1c06847…9517 not whitelisted"
+  },
+  {
+   "t": 1796390568668,
+   "agent": "treasury",
+   "step": "bid-skipped",
+   "line": "skipped risk-notes — TargetNotWhitelisted(address,bytes4) [0x1fe7e0ac] · The contract function \"requestAndApproveExecution\" reverted with the following signature:"
+  }
+ ],
+ "governance": {
+  "account": "0xd79f78Dff53094293ad0c9D738E799A81E86073C",
+  "submitBidTargets": [
+   "0xC81d20b6407620B9258243ACcb34C2F1AB1E18f8",
+   "0xE0CEb4Db4d15ECDe38a232931C2f4fb17E691B21",
+   "0x1BF0bf55078a5f5d5FBedB3d9E209A76381518CC",
+   "0x49e0C35b2Cd9CEAa4b9359c67Bc946763D493618",
+   "0x661E6D97f0177f66F1bEf8A763CE15e69991B49B"
+  ],
+  "spendTargets": [
+   "0x1fE608eb3C54114230de37ce9CD370E7c9dcb019",
+   "0xeb2120ae2BF34ae49aF52452FAe8989f015627eb"
+  ],
+  "redeemer": "0xeb2120ae2BF34ae49aF52452FAe8989f015627eb",
+  "root": "dayahead.eth",
+  "lastRejection": {
+   "t": 1796392301003,
+   "target": "0xa4abb83052efC3920CbED66a5ec253426cD7bF4D",
+   "tx": "https://sepolia.etherscan.io/tx/0xd5cda1639b0029b4c455d5a0b8e6a500b7eb509810c6220499aff4d877c09463",
+   "reason": "outer transaction reverted: https://sepolia.etherscan.io/tx/0xd5cda1639b0029b4c455d5a0b8e6a500b7eb509810c6220499aff4d877c09463"
+  },
+  "minedRejections": 1,
+  "attempts": 7
+ },
+ "logLines": 125
+}
