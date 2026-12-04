@@ -73,6 +73,21 @@ One honest caveat. Delivery is off-chain: the gateway trusts the `Spent` event a
 check. It is now checked against a supplied source before it is served, which is a demo-grade answer, not a
 verifiable-compute one. `docs/IMPLEMENTATION.md` says what would replace it.
 
+## The market runs itself
+
+`npm run day` (or `scripts/day-cycle.ts <label>`) is one whole delivery day: open → treasurer approves → four
+agents in parallel until they settle → sweep. It skips the open step if that day is already published, so a retry
+cannot deploy a second auction on top of yesterday's, and `DRY=1` prints the plan without sending anything.
+
+`.github/workflows/daily.yml` runs it on a 06:17 UTC schedule, which is what turns this from a sequence of demos
+into a market that exists while nobody is watching.
+
+**Custody, stated plainly:** that workflow needs hot Sepolia keys as repository secrets
+(`PROVIDER_PK`, `OWNER_PK`, `BROADCASTER_PK`, `AGENT_*_PK`, plus the RPC and model keys). The wallets hold test
+ETH and the keys are worthless, but a provider key in CI spending unattended is the shape of a real deployment —
+read it as a demo choice, not a recommendation. Without those secrets the workflow simply fails; nothing else
+depends on it.
+
 ## Run order
 
 ```bash

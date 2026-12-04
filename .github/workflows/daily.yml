@@ -1,0 +1,71 @@
+# The market runs itself.
+#
+# Every day this opens tomorrow's delivery day, has the treasurer approve exactly that auction, runs the four
+# agents until they settle, and sweeps the seller's proceeds — with no human in the loop. The console's history
+# table is the log of it doing so.
+#
+# Custody, stated plainly: this workflow needs hot Sepolia keys as repository secrets (see the list below). The
+# wallets hold test ETH only and the keys are worthless, but the shape — a provider key in CI, unattended
+# spending — is the shape of a real deployment and should be read as a demo choice, not a recommendation.
+name: daily
+
+on:
+  schedule:
+    - cron: '17 6 * * *'          # 06:17 UTC, before the day's delivery window opens
+  workflow_dispatch:               # and on demand, which is how you rehearse it
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90            # a day is 121 blocks ≈ 25 min, plus setup and settlement
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run contracts:build   # open-day reads contracts/out for the credit's ABI and bytecode
+
+      - name: run the day
+        env:
+          SEPOLIA_RPC_URL: ${{ secrets.SEPOLIA_RPC_URL }}
+          PROVIDER_ENS: ${{ secrets.PROVIDER_ENS }}
+          REDEEMER: ${{ secrets.REDEEMER }}
+          GATEWAY_PUBLIC_URL: ${{ secrets.GATEWAY_PUBLIC_URL }}
+          # wallets
+          PROVIDER_PK: ${{ secrets.PROVIDER_PK }}
+          OWNER_PK: ${{ secrets.OWNER_PK }}
+          BROADCASTER_PK: ${{ secrets.BROADCASTER_PK }}
+          AGENT_GOVERNED_PK: ${{ secrets.AGENT_GOVERNED_PK }}
+          AGENT_RESEARCH_PK: ${{ secrets.AGENT_RESEARCH_PK }}
+          AGENT_BATCH_PK: ${{ secrets.AGENT_BATCH_PK }}
+          AGENT_MONITOR_PK: ${{ secrets.AGENT_MONITOR_PK }}
+          # governance addresses
+          GOVERNED_ACCOUNT: ${{ secrets.GOVERNED_ACCOUNT }}
+          BROADCASTER_ADDRESS: ${{ secrets.BROADCASTER_ADDRESS }}
+          RECOVERY_ADDRESS: ${{ secrets.RECOVERY_ADDRESS }}
+          # the model
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          GATEWAY_MODEL: ${{ secrets.LLM_MODEL }}
+        run: npx tsx scripts/day-cycle.ts
+
+      # The evidence is the log, so it is kept even when the run fails: an agent that could not pay is as much a
+      # result as one that could, and the console's snapshot is built from these lines.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-log-${{ github.run_id }}
+          path: agents/log.jsonl
+          if-no-files-found: ignore

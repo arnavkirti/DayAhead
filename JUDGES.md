@@ -70,6 +70,10 @@ them graduating; four agents bidding in one day; both CCA exit paths; a governed
 a Bloxchain account; a mined rejection; a non-graduating day with four refunds; fractional credits spent at wei
 precision; completions coverage-verified against their source text; the gateway hosted and serving completions.
 
+**Autonomy:** `npm run day` runs a whole delivery day — open, approve, four agents, sweep — and
+`.github/workflows/daily.yml` schedules it, so the history table can grow without anyone at the keyboard.
+It needs hot Sepolia keys as CI secrets; the trade-off is named in the README rather than hidden.
+
 **Not done, in the same voice:** one provider only, Sepolia only, ETH only. The gateway is a free instance, so it
 sleeps. Completions are verified by *coverage* against the source — every promised line present — not by a second
 model, so "verified" does not mean "correct". The daily schedule is currently driven by hand; unattended runs are

@@ -24,7 +24,8 @@
     "test": "node --import tsx --test agents/strategy.test.ts shared/coverage.test.ts shared/credits.test.ts shared/dotenv.test.ts shared/errors.test.ts shared/panel.test.ts",
     "web:snapshot": "tsx --env-file=.env scripts/snapshot.ts",
     "web:build": "npm run web:snapshot && npm run build && node scripts/scrub-falsepositives.mjs",
-    "build": "vite build web --outDir ../dist-web"
+    "build": "vite build web --outDir ../dist-web",
+    "day": "tsx --env-file=.env scripts/day-cycle.ts"
   },
   "dependencies": {
     "@bloxchain/contracts": "2.0.0",
