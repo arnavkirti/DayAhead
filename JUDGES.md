@@ -1,0 +1,98 @@
+# Judge this in 90 seconds
+
+Five things to click, each one a claim the project makes, each one checkable on Sepolia. Nothing below needs a
+wallet, an account, or a local checkout.
+
+Live console: **<https://dayahead.vercel.app>** · Hosted gateway: **<https://dayahead-gateway.onrender.com>**
+(free instance, so the first request may take ~50 s — the page says so instead of hanging silently)
+
+---
+
+## 1. A market, not a diagram — 15 s
+
+Open the console. Under the title, the **live band** is the current delivery day, polled from the gateway every
+12 s: block progress, clearing price, released supply, and **a blue tick for every bid as it lands**.
+
+Then scroll to **03 · The market** and click the day chips. Each day is a real auction on Sepolia: clearing price,
+what sold, what was raised against the graduation threshold, who bid what, and every refund.
+
+> Why it matters: the day-ahead market is the product. It ran nine times; the numbers are read back from the
+> auction contract, not typed into a table.
+
+## 2. Refunds are real transactions — 15 s
+
+Click `test-7` in the day chips. It did **not** graduate (0.01485 ETH raised against a 0.03 threshold), and the
+outcomes table shows four refunds. Open batch's:
+
+`https://sepolia.etherscan.io/tx/0x2e254e2f6d67963c5b0992eb80ed9cddd0f685b98b845ff9940846e51d0a2b2d`
+
+0.012 ETH deposited, 0.012 ETH returned, `tokensFilled: 0`. A losing bidder's money comes back.
+
+## 3. Dust is spendable — 15 s
+
+The project exists because an outbid bidder was left with 0.393634840871022613 credits, less than the one credit
+a job used to cost. That balance was later spent for a real completion, at exact wei precision:
+
+`https://sepolia.etherscan.io/tx/0xb6de30fef4f79d0942bdfbeacd4f9c6892f5f872c7679fc699677cc1c793c862`
+
+The `Spent` event carries `amount = 393634840871022613`. The console's **03** section shows the same figure under
+"work bought".
+
+## 4. An agent with a leash, enforced on chain — 20 s
+
+Section **05 · An agent with money and a leash** shows both verdicts from the *same* governed account calling the
+*same* function:
+
+| | transaction |
+| --- | --- |
+| **allowed** — bid into an auction the treasurer approved | `0x86c36825c27987ed21e07c3c6e412d4a756606203a8bf6ca1866310191d24891` |
+| **rejected** — bid into an auction nobody approved, mined and failed | `0xd5cda1639b0029b4c455d5a0b8e6a500b7eb509810c6220499aff4d877c09463` |
+
+The second one has **status 0x0** on Etherscan: the guard refused, the transaction is on chain, the rejection is
+auditable. The treasurer can change that whitelist without redeploying anything.
+
+## 5. Drive the AI yourself — 20 s
+
+**04 · Four agents → "Run one yourself"**: pick `monitor`, press **let it decide**. The hosted gateway loads that
+agent's profile, calls the model against the live market, and returns the rationale plus the bid the guardrails
+would allow — the same code path that bids on chain, with the send removed. Nothing is signed.
+
+Then **07 · "Check any transaction"**: paste `0x105a54c2842a5ee818d78120dce906deb5a28bee8dd423fce5becfc21e72eaec` and press
+decode. It answers `credit spend: 1.000000 credits burned for job 0x07133533… by 0x1f9A7E57…` — so you can audit
+this page's claims without trusting the page.
+
+---
+
+## What is actually proven, and what is not
+
+**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): nine delivery days, four of
+them graduating; four agents bidding in one day; both CCA exit paths; a governed bid, exit, claim and spend through
+a Bloxchain account; a mined rejection; a non-graduating day with four refunds; fractional credits spent at wei
+precision; completions coverage-verified against their source text; the gateway hosted and serving completions.
+
+**Not done, in the same voice:** one provider only, Sepolia only, ETH only. The gateway is a free instance, so it
+sleeps. Completions are verified by *coverage* against the source — every promised line present — not by a second
+model, so "verified" does not mean "correct". The daily schedule is currently driven by hand; unattended runs are
+the next commit, not a claim here.
+
+## If you want to run it
+
+```bash
+git clone --recurse-submodules https://github.com/arnavkirti/DayAhead
+npm install
+cp .env.example .env          # an RPC URL and an LLM key; no funded wallet is needed to read anything
+npm test                      # 48 tests, no network
+(cd contracts && forge test)  # 8 tests
+npm run web                   # the console builds its snapshot and serves it
+```
+
+Bidding, opening a day and the governance calls need funded Sepolia wallets; `docs/IMPLEMENTATION.md` lists every
+command and the order to run them in.
+
+## Where the interesting engineering is
+
+- [`FEEDBACK.md`](FEEDBACK.md) — 16 findings from building on Uniswap's CCA, ENSv2 and Bloxchain, each with the
+  call that disagreed with the documentation. This is the part other teams will reuse.
+- [`docs/RUNS.md`](docs/RUNS.md) — every run, with addresses, blocks and hashes, including the runs that failed.
+- [`shared/panel.ts`](shared/panel.ts) — the console's numbers are computed from the agent log under test, so the
+  page cannot overstate a run.

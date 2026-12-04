@@ -1,0 +1,49 @@
+# Everything the project claims must be reproducible from a clean clone: contracts, TypeScript, the console
+# build, and the console's own numbers (which are asserted against the agent log in shared/panel.test.ts).
+name: ci
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive          # forge-std and openzeppelin-contracts are submodules
+
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: install
+        run: npm ci
+
+      - name: typecheck
+        run: npm run typecheck
+
+      - name: unit tests (no network)
+        run: npm test
+
+      - name: contracts
+        working-directory: contracts
+        run: forge test
+
+      # The console build is what Vercel runs; if it breaks here it breaks there. No secrets: the snapshot is
+      # committed, and the build only bundles it.
+      - name: console build
+        run: npm run build

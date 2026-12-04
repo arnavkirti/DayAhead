@@ -1,8 +1,12 @@
 # DayAhead
 
+[![ci](https://github.com/arnavkirti/DayAhead/actions/workflows/ci.yml/badge.svg)](https://github.com/arnavkirti/DayAhead/actions/workflows/ci.yml)
+
 **Live console: [dayahead.vercel.app](https://dayahead.vercel.app)** — every number on it is read from the
 Sepolia auctions and the agents' own log. **Gateway: [dayahead-gateway.onrender.com](https://dayahead-gateway.onrender.com)**
 (`dayahead.gateway` in ENS) — it turned two of test-8's credits into completions.
+
+**[Judge this in 90 seconds → JUDGES.md](JUDGES.md)** — five clicks, each one a transaction on Sepolia.
 
 A day-ahead market for AI compute. A provider auctions tomorrow's inference capacity in a Uniswap
 Continuous Clearing Auction (CCA) on Sepolia, publishes the day under its ENS name, and AI agents bid a
@@ -30,6 +34,14 @@ Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)*
 | Console | **all panels shipped**: problem, mechanism, per-day market, agents, governance verdicts, history, feed, limits |
 | `monitor` agent | ran in test-6, bid 200 credits, redeemed a verified completion |
 | A day that does not graduate, with real bids and logged refunds | **done on test-7**: 0.01485 ETH raised against 0.03, four bids, four refund txs, 0.02395 ETH returned, unsold supply swept back |
+
+## What this is aimed at, and the evidence for each
+
+| Track | What we built with it | Where to check it |
+| --- | --- | --- |
+| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: nine days created, funded and settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 16 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
+| **ENS** | Discovery is the mechanism, not decoration: each day is published as text records under `test-N.dayahead.eth` on an ENSv2 permissioned resolver (auction, credit, window, agents, gateway, redeemer). Agents and the console start from a name and nothing else; the treasurer's daily approval is read from that record | `shared/ens.ts`, `provider/open-day.ts`, `governance/approve-day.ts` |
+| **Bloxchain — Governed agent** | A treasury agent with no funds of its own: it signs a meta-request, a broadcaster pays gas, and a `BasicAccount` with `GuardController` + `RuntimeRBAC` decides whether the call is allowed. Both verdicts are mined — an allowed bid and a rejected bid into an unapproved auction | `governance/`, `04` and `05` in the console |
 
 ## The console
 
