@@ -1,4 +1,5 @@
 // shared/panel.test.ts: the console's numbers, asserted against log fixtures. npm test
+import { guardDecisions } from './guardlog';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runs, totals, feed, describe, agentView, labelOf, q96ToEthNum, rejections, lastRejection, type LogEntry } from './panel';
@@ -135,4 +136,18 @@ test('rejections: a mined refusal is found from the reason that carries its expl
 test('rejections: nothing mined means nothing shown', () => {
   assert.deepEqual(rejections([{ t: 1, agent: 'treasury', step: 'rejection-demo', target: '0xabc' }]), []);
   assert.equal(lastRejection([{ t: 1, agent: 'treasury', step: 'rejection-demo' }]), undefined);
+});
+
+test('guardDecisions: the two shapes of refusal are both refusals, and the trail keeps its order', () => {
+  const log = [
+    { t: 1, agent: 'treasury', step: 'bid', via: 'BasicAccount', tx: 'https://a/1' },
+    { t: 2, agent: 'treasury', step: 'bid-skipped', via: 'BasicAccount', target: '0xaa', reason: 'outer transaction reverted: https://a/2' },
+    { t: 3, agent: 'treasury', step: 'policy-probe', allowed: false, target: '0xaa', note: 'not whitelisted' },
+    { t: 4, agent: 'treasury', step: 'policy-probe', allowed: true, target: '0xaa', tx: 'https://a/4' },
+    { t: 5, agent: 'treasury', step: 'decided', rationale: 'thinking' },          // not a decision
+  ] as any;
+  const d = guardDecisions(log);
+  assert.deepEqual(d.map((x) => x.verdict), ['allowed', 'refused', 'refused', 'allowed']);
+  assert.equal(d[1].target, '0xaa');
+  assert.match(d[1].note!, /reverted/);
 });

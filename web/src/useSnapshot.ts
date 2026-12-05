@@ -34,7 +34,8 @@ export type Snapshot = {
   governance: { account: string; redeemer: string; root: string; submitBidTargets: string[]; spendTargets: string[];
     gateway?: string; nextDay?: string;
     publishedPolicy?: { account?: string; bid: string[]; spend: string[]; updated: string };
-    lastRejection?: { target?: string; tx?: string; reason?: string }; minedRejections: number; attempts: number };
+    lastRejection?: { target?: string; tx?: string; reason?: string }; minedRejections: number; attempts: number;
+    decisions?: { t: number; agent: string; step: string; verdict: string; target?: string; tx?: string; note?: string }[] };
 };
 
 /**

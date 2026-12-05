@@ -10,6 +10,7 @@ import { auctionAbi, CCA_FACTORY, factoryAbi, Q96, q96ToEth } from '../shared/cc
 import { accountAbi } from '../shared/abis';
 import { inChunks } from '../shared/logs';
 import { agentView, feed, lastRejection, q96ToEthNum, rejections, runs, totals, type LogEntry } from '../shared/panel';
+import { guardDecisions } from '../shared/guardlog';
 import { gc, owner, account, SUBMIT_BID, SPEND } from '../governance/blox';
 import { readPublishedPolicy } from '../governance/policy';
 
@@ -60,11 +61,13 @@ for (const r of rs) {
     const a = found.day.auction;
     // One retry with a pause: the public RPC throttles bursts, and an unattended runner that hits it once should
     // not lose the day. (Run 47540494102 rebuilt every single day as "HTTP request failed." and committed it.)
-    const readAny = async <T,>(fn: () => Promise<T>, tries = 3): Promise<T> => {
+    // The public RPC throttles hard once a build reads seventeen days back to back: 3 tries with a short pause was
+    // not enough, and the build refused (correctly) rather than writing a partial page. Five tries, doubling backoff.
+    const readAny = async <T,>(fn: () => Promise<T>, tries = 5): Promise<T> => {
       for (let i = 1; ; i++) {
         try { return await fn(); } catch (e) {
           if (i >= tries) throw e;
-          await new Promise((res) => setTimeout(res, 1_500 * i));
+          await new Promise((res) => setTimeout(res, 2_000 * i));
         }
       }
     };
@@ -92,6 +95,7 @@ for (const r of rs) {
     facts = { partial: String((e as Error).message).split('\n')[0].slice(0, 160) };
   }
   days.push({ ...r, auction: r.auction ?? undefined, chain: facts });
+  await new Promise((res) => setTimeout(res, 400));   // pace the reads; the RPC bills a burst as abuse
   // The chain is the authority on graduation and on what was raised: a day whose settle lines predate the
   // logging rewrite has no `settled` row at all, and counting only the log made four graduating days look like two.
   if (facts.graduated !== undefined) r.graduated = facts.graduated;
@@ -141,7 +145,7 @@ const snap = {
   days,
   agents: agentView(rs, log),
   feed: feed(log, 40),
-  governance: { ...gov, lastRejection: rejection, minedRejections: rejections(log).length,
+  governance: { ...gov, decisions: guardDecisions(log), lastRejection: rejection, minedRejections: rejections(log).length,
     attempts: log.filter((e) => e.step === 'rejection-demo').length },
   logLines: log.length,
   ens,
@@ -152,7 +156,9 @@ const snap = {
 // chain facts for every auction. Writing anything less than a complete build is now an error the workflow can retry.
 const partial = days.filter((d) => (d.chain as { partial?: string }).partial).length;
 if (partial > 0 && process.env.ALLOW_PARTIAL !== '1') {
+  const bad = days.filter((d) => (d.chain as { partial?: string }).partial).map((d) => `${d.label}: ${(d.chain as { partial?: string }).partial}`);
   console.error(`${partial} of ${days.length} day(s) could not be read from the chain; refusing to overwrite ${OUT}.`);
+  console.error(bad.slice(0, 6).join('\n'));
   console.error('Retry with a better RPC, or set ALLOW_PARTIAL=1 to write the build anyway.');
   process.exit(1);
 }

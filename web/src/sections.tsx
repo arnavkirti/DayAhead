@@ -565,8 +565,42 @@ export function Governance({ gov, days }: { gov: Snapshot['governance']; days: R
           </div>
         </div>
       </div>
+      <GuardTrail decisions={(gov as { decisions?: GuardRow[] }).decisions ?? []} />
       <LiveGateway url={gov.gateway} />
     </section>
+  );
+}
+
+type GuardRow = { t: number; agent: string; step: string; verdict: string; target?: string; tx?: string; note?: string };
+
+/** Every call the account was asked to make, in order — the audit trail a policy deserves, including the pair that
+ *  proves the policy mattered: refused before the treasurer acted, allowed after. */
+function GuardTrail({ decisions }: { decisions: GuardRow[] }) {
+  if (!decisions.length) return null;
+  const mark: Record<string, string> = { allowed: 'var(--mint)', refused: 'var(--red)', 'policy-change': 'var(--amber)', unclear: 'var(--dimmer)' };
+  return (
+    <div className="card" style={{ marginTop: 18 }}>
+      <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.08em' }}>EVERY DECISION THE GUARD MADE · {decisions.length}</div>
+      <table style={{ marginTop: 10 }}>
+        <thead><tr><th>when</th><th>call</th><th>verdict</th><th>target</th><th /></tr></thead>
+        <tbody>
+          {decisions.slice(-12).map((d, i) => (
+            <tr key={`${d.t}-${i}`}>
+              <td className="mono dim">{new Date(d.t).toISOString().slice(5, 16).replace('T', ' ')}</td>
+              <td className="mono">{d.step}</td>
+              <td className="mono" style={{ color: mark[d.verdict] ?? 'inherit' }}>{d.verdict}</td>
+              <td className="mono dim">{d.target ? short(d.target) : '—'}</td>
+              <td>{d.tx ? <a className="mono" style={{ fontSize: 11 }} href={unhex(d.tx)} target="_blank" rel="noreferrer">{short(txLink(d.tx))}</a> : null}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="dimmer" style={{ fontSize: 11.5, marginTop: 10 }}>
+        Refusals appear twice in the raw log — once when the guard refuses before the call runs, once when the account
+        reports that the work inside it failed — and both are counted here, because a policy that only records its
+        successes is not auditable.
+      </p>
+    </div>
   );
 }
 

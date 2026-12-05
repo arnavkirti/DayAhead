@@ -1,5 +1,5 @@
 {
- "generatedAt": 1796499314,
+ "generatedAt": 1796501024,
  "chainId": 11155111,
  "root": "dayahead.eth",
  "totals": {
@@ -3048,6 +3048,43 @@
  ],
  "feed": [
   {
+   "t": 1796500659277,
+   "agent": "treasury",
+   "step": "policy-probe",
+   "line": "the treasurer had whitelisted this auction",
+   "tx": "https://sepolia.etherscan.io/tx/0x107fb53b500f5411ac0d004bb2fefd7de5e3f1f2cec88fa0cb9a81676cf03c33"
+  },
+  {
+   "t": 1796500622625,
+   "agent": "treasury",
+   "step": "policy-probe",
+   "line": "outer transaction reverted: https://sepolia.etherscan.io/tx/0x3f61c9367c88a5e9f86ae5587311a0314f9c49966606f3c87396e6d094d072bd"
+  },
+  {
+   "t": 1796500023221,
+   "agent": "treasury",
+   "step": "policy-probe",
+   "line": "Transaction mined successfully but the work inside it did not: tx 44 on 0xd79f78dff53094293ad0c9d738e799a81e86073c recorded FAILED: Inner call reverted with und"
+  },
+  {
+   "t": 1796499999973,
+   "agent": "treasury",
+   "step": "policy-probe",
+   "line": "outer transaction reverted: https://sepolia.etherscan.io/tx/0x4e89ed2af699d664330436da026d52009dbd869746970fb2a61af68fa8477d2a"
+  },
+  {
+   "t": 1796499554329,
+   "agent": "treasury",
+   "step": "policy-probe",
+   "line": "Transaction mined successfully but the work inside it did not: tx 42 on 0xd79f78dff53094293ad0c9d738e799a81e86073c recorded FAILED: Inner call reverted with und"
+  },
+  {
+   "t": 1796499518361,
+   "agent": "treasury",
+   "step": "policy-probe",
+   "line": "outer transaction reverted: https://sepolia.etherscan.io/tx/0xaf2f7aec59e10e7390413cd8a904b1687327aefa42f12239bea68a9f4fbbf8ba"
+  },
+  {
    "t": 1796498625250,
    "agent": "research",
    "step": "redeemed",
@@ -3264,44 +3301,6 @@
    "agent": "research",
    "step": "bid-skipped",
    "line": "skipped daily-brief — The request took too long to respond."
-  },
-  {
-   "t": 1796496386912,
-   "agent": "batch",
-   "step": "bid",
-   "line": "bid 1 · archive-summaries 800 credits at 1.20e-5 · 0.009599999999999999 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0x10b50e483105a3fa1501cf74a6f708ac1f6a83fe35736aec76e00dcc6071c8b7"
-  },
-  {
-   "t": 1796496386306,
-   "agent": "monitor",
-   "step": "bid",
-   "line": "bid 0 · alerts 200 credits at 2.00e-5 · 0.003999999999999999 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0xc9cc74dbb9aa71bce8d9cae89d6ebb8a4b616cfaf5d60459838c8a06da3a4990"
-  },
-  {
-   "t": 1796496383206,
-   "agent": "research",
-   "step": "decided",
-   "line": "decided "
-  },
-  {
-   "t": 1796496382293,
-   "agent": "batch",
-   "step": "decided",
-   "line": "decided "
-  },
-  {
-   "t": 1796496382026,
-   "agent": "treasury",
-   "step": "decided",
-   "line": "decided "
-  },
-  {
-   "t": 1796496382025,
-   "agent": "monitor",
-   "step": "decided",
-   "line": "decided "
   }
  ],
  "governance": {
@@ -3323,7 +3322,10 @@
    "0x1D1cACb4a0DDed59bBcB7D5C7BF03163f1253c37",
    "0x62b26a8dBbD2C235A4195E9f746a51EE8EDA1E13",
    "0x1A0ac8b30CA8A5a550781e474454980B3be9eE75",
-   "0x9D0d66E19432CD69A25F9E7FbD730503f6e33f1C"
+   "0x9D0d66E19432CD69A25F9E7FbD730503f6e33f1C",
+   "0x1cF4DD9fFd9c444da0d9e4577C5585230133bb17",
+   "0x90f18244F75655E03B390Cd9fF6C736eC2Cc2060",
+   "0xaDa30D2f7301a0C633A66FfEFaB4E9907b12E379"
   ],
   "spendTargets": [
    "0x1fE608eb3C54114230de37ce9CD370E7c9dcb019",
@@ -3360,6 +3362,246 @@
    ],
    "updated": "2026-12-05T18:01:18.752Z"
   },
+  "decisions": [
+   {
+    "t": 1796386384564,
+    "agent": "treasury",
+    "step": "bid",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0x46de1be0e9595659ea093bdebc39eee0e3746ef14f5cbcab07762910f66f427e"
+   },
+   {
+    "t": 1796388942279,
+    "agent": "treasury",
+    "step": "redeemed",
+    "verdict": "allowed"
+   },
+   {
+    "t": 1796389040793,
+    "agent": "treasury",
+    "step": "redeemed",
+    "verdict": "allowed"
+   },
+   {
+    "t": 1796390127307,
+    "agent": "treasury",
+    "step": "bid-skipped",
+    "verdict": "refused",
+    "target": "0x49e0C35b2Cd9CEAa4b9359c67Bc946763D493618",
+    "tx": "https://sepolia.etherscan.io/tx/0x0eb7cb8c6f4d76fac09e757e429dbaba1832c798bac03369fe4f694df72fcf7d",
+    "note": "Transaction mined successfully but the work inside it did not: tx 15 on 0xd79f78dff53094293ad0c9d738e799a81e86073c recorded FAILED: Inner call reverted with und"
+   },
+   {
+    "t": 1796390263523,
+    "agent": "treasury",
+    "step": "rejection-demo",
+    "verdict": "refused",
+    "target": "0xe1c06847dE89B4e10fE926c5d5C6875112759517"
+   },
+   {
+    "t": 1796390468336,
+    "agent": "treasury",
+    "step": "rejection-demo",
+    "verdict": "refused",
+    "target": "0xe1c06847dE89B4e10fE926c5d5C6875112759517"
+   },
+   {
+    "t": 1796390568668,
+    "agent": "treasury",
+    "step": "bid-skipped",
+    "verdict": "policy-change",
+    "target": "0xe1c06847dE89B4e10fE926c5d5C6875112759517",
+    "note": "TargetNotWhitelisted(address,bytes4) [0x1fe7e0ac] · The contract function \"requestAndApproveExecution\" reverted with the following signature:"
+   },
+   {
+    "t": 1796390568669,
+    "agent": "treasury",
+    "step": "rejection-demo",
+    "verdict": "refused",
+    "target": "0xe1c06847dE89B4e10fE926c5d5C6875112759517"
+   },
+   {
+    "t": 1796390624393,
+    "agent": "treasury",
+    "step": "rejection-demo",
+    "verdict": "refused",
+    "target": "0xe1c06847dE89B4e10fE926c5d5C6875112759517"
+   },
+   {
+    "t": 1796390656556,
+    "agent": "treasury",
+    "step": "bid",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0xe9c3f716f0e6d182a4d350b0584d2c40f4a3c12136b7acc634c991ce4f3357fc"
+   },
+   {
+    "t": 1796390656556,
+    "agent": "treasury",
+    "step": "rejection-demo",
+    "verdict": "refused",
+    "target": "0xe1c06847dE89B4e10fE926c5d5C6875112759517"
+   },
+   {
+    "t": 1796390955699,
+    "agent": "treasury",
+    "step": "bid",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0x27b698105b0cf1d28808fc5b57bdfe1f10cd87bf1ef46e8940fa23c0240a3dec"
+   },
+   {
+    "t": 1796390955700,
+    "agent": "treasury",
+    "step": "rejection-demo",
+    "verdict": "refused",
+    "target": "0xe1c06847dE89B4e10fE926c5d5C6875112759517"
+   },
+   {
+    "t": 1796392301003,
+    "agent": "treasury",
+    "step": "bid-skipped",
+    "verdict": "refused",
+    "target": "0xa4abb83052efC3920CbED66a5ec253426cD7bF4D",
+    "tx": "https://sepolia.etherscan.io/tx/0xd5cda1639b0029b4c455d5a0b8e6a500b7eb509810c6220499aff4d877c09463",
+    "note": "outer transaction reverted: https://sepolia.etherscan.io/tx/0xd5cda1639b0029b4c455d5a0b8e6a500b7eb509810c6220499aff4d877c09463"
+   },
+   {
+    "t": 1796392301004,
+    "agent": "treasury",
+    "step": "rejection-demo",
+    "verdict": "refused",
+    "target": "0xa4abb83052efC3920CbED66a5ec253426cD7bF4D"
+   },
+   {
+    "t": 1796393114106,
+    "agent": "treasury",
+    "step": "bid",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0x5283a632059701f6995fccb28ed6dab9aa6f01761f94f12c63d186ec0a01d367"
+   },
+   {
+    "t": 1796401829180,
+    "agent": "treasury",
+    "step": "bid-skipped",
+    "verdict": "refused",
+    "target": "0x68bEaD4239492d21ffb4E5682aF116D021f579Ba",
+    "tx": "https://sepolia.etherscan.io/tx/0x47c77c8d54176523853ebd047a88bad879230b90bd3221465ab79e73a558d4c2",
+    "note": "BidMustBeAboveClearingPrice() [0x5f259e52] · Transaction mined successfully but the work inside it did not: tx 19 on 0xd79f78dff53094293ad0c9d738e799a81e86073c "
+   },
+   {
+    "t": 1796404718291,
+    "agent": "treasury",
+    "step": "bid",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0x86c36825c27987ed21e07c3c6e412d4a756606203a8bf6ca1866310191d24891"
+   },
+   {
+    "t": 1796415028390,
+    "agent": "treasury",
+    "step": "bid",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0xfe8cb59bb09d362aa17df9f15607a2ace6ece58504d8cd9dd534ccda4a337d4c"
+   },
+   {
+    "t": 1796417306239,
+    "agent": "treasury",
+    "step": "bid",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0x9edc412e704a308040933c3d8264430aadee025cbdef0390f5a4a1ceaf3ca2fa"
+   },
+   {
+    "t": 1796421040934,
+    "agent": "treasury",
+    "step": "bid",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0x2e65f0bb7a6e7f4563eeaabcc9f4dcdee2a0667e2e3f5d0661ad6d190fa8351d"
+   },
+   {
+    "t": 1796422911172,
+    "agent": "treasury",
+    "step": "redeemed",
+    "verdict": "allowed"
+   },
+   {
+    "t": 1796479635436,
+    "agent": "treasury",
+    "step": "bid",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0x34a679e6e013aa053919d1cf1fc8473283d83819c8f402a617a550a3b38010c2"
+   },
+   {
+    "t": 1796482076884,
+    "agent": "treasury",
+    "step": "bid",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0xfc57bf7aa7524140f910599b95854ddb39d6dfbe586711e45c3a0591bbc5cba1"
+   },
+   {
+    "t": 1796483871258,
+    "agent": "treasury",
+    "step": "redeemed",
+    "verdict": "allowed"
+   },
+   {
+    "t": 1796484651652,
+    "agent": "treasury",
+    "step": "bid",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0x1f9076980bd8f9645931b558df3c35e5ab0dda72f8b8d8c80ef7a1b77003931b"
+   },
+   {
+    "t": 1796493892836,
+    "agent": "treasury",
+    "step": "bid",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0x37023b37b7cf04d8d9897c6031fa3cdb2f72854b41c2bbd63bde0051c7c9eae1"
+   },
+   {
+    "t": 1796496399141,
+    "agent": "treasury",
+    "step": "bid-skipped",
+    "verdict": "refused",
+    "target": "0x815D8475053B3aBEfF558517D66015A3b4b0B17f",
+    "tx": "https://sepolia.etherscan.io/tx/0xbe4478ac0b52b96f3cddae3622bbe7e5b330b50d2a92f7454d13506e6f8e4386",
+    "note": "0x5f0ae8b5 [0x5f0ae8b5] · Transaction mined successfully but the work inside it did not: tx 42 on 0xd79f78dff53094293ad0c9d738e799a81e86073c recorded FAILED: In"
+   },
+   {
+    "t": 1796499518361,
+    "agent": "treasury",
+    "step": "policy-probe",
+    "verdict": "refused"
+   },
+   {
+    "t": 1796499554329,
+    "agent": "treasury",
+    "step": "policy-probe",
+    "verdict": "refused"
+   },
+   {
+    "t": 1796499999973,
+    "agent": "treasury",
+    "step": "policy-probe",
+    "verdict": "refused"
+   },
+   {
+    "t": 1796500023221,
+    "agent": "treasury",
+    "step": "policy-probe",
+    "verdict": "refused"
+   },
+   {
+    "t": 1796500622625,
+    "agent": "treasury",
+    "step": "policy-probe",
+    "verdict": "refused"
+   },
+   {
+    "t": 1796500659277,
+    "agent": "treasury",
+    "step": "policy-probe",
+    "verdict": "allowed",
+    "tx": "https://sepolia.etherscan.io/tx/0x107fb53b500f5411ac0d004bb2fefd7de5e3f1f2cec88fa0cb9a81676cf03c33"
+   }
+  ],
   "lastRejection": {
    "t": 1796392301003,
    "target": "0xa4abb83052efC3920CbED66a5ec253426cD7bF4D",
@@ -3369,7 +3611,7 @@
   "minedRejections": 1,
   "attempts": 7
  },
- "logLines": 375,
+ "logLines": 381,
  "ens": {
   "root": "dayahead.eth",
   "rootRecords": [
