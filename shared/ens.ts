@@ -60,6 +60,24 @@ export type Day = {
 /** Everything an agent or the console needs, starting from nothing but the provider's name.
  *  `dayLabel` reads a day other than `dayahead.next`, which is what sweeping an older day needs. */
 export async function discover(client: PublicClient, root: string, dayLabel?: string) {
+  // The offline demo runs against a fork, and a fork has no ENSv2 gateway: text records resolve through an offchain
+  // service the fork cannot reach. `DEMO_DAY` carries the same facts the records would (written by open-day to
+  // `.day-<label>.json`), so the demo exercises every other part of the system honestly. It is a documented stub, and
+  // the one line it logs says so.
+  if (process.env.DEMO_DAY && (!dayLabel || dayLabel === JSON.parse(process.env.DEMO_DAY).label)) {
+    const d = JSON.parse(process.env.DEMO_DAY) as Day & { gateway?: string };
+    console.log(`· discovery stubbed for the offline demo: ${d.name} (a fork has no ENS gateway)`);
+    return {
+      gateway: d.gateway ?? '',
+      redeemer: (process.env.REDEEMER ?? '') as Address,
+      day: {
+        label: d.label, name: d.name, auction: d.auction, credit: d.credit,
+        window: [BigInt(d.window[0]), BigInt(d.window[1])] as [bigint, bigint],
+        reserveEth: d.reserveEth, floorEth: d.floorEth, supplyCredits: d.supplyCredits,
+      },
+      agentLabels: ['research', 'batch', 'monitor', 'treasury'],
+    };
+  }
   const text = (name: string, key: string) => client.getEnsText({ name: normalize(name), key });
   const [gateway, redeemer, next, agents] = await Promise.all([
     text(root, KEYS.gateway), text(root, KEYS.redeemer), text(root, KEYS.next), text(root, KEYS.agents),

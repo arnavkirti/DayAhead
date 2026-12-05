@@ -23,3 +23,5 @@ dist/
 # build output for the console
 dist-web/
 .tmp/
+# open-day's sidecar: what a day is, for anything that cannot read it back from ENS
+.day-*.json

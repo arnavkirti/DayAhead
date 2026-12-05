@@ -5,6 +5,7 @@
 // means the daily job is one log with one exit code, and a failure names the step it died on instead of leaving
 // four half-finished scripts behind.
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { publicClient, env } from '../shared/config';
 import { discover } from '../shared/ens';
 import { readMarket } from '../agents/market';
@@ -59,6 +60,18 @@ console.log(`day ${label} · ${alreadyOpen ? `already published${closed ? ' and 
 
 if (!alreadyOpen) {
   await step('open the day', () => npm('provider:open-day', [label], { DEMO_WINDOW: '1' }));
+}
+
+// Every step after this reads the day from ENS. On the offline demo's fork there is no ENS gateway to read, so the
+// sidecar open-day just wrote is used instead — the same facts, from the same run, with a log line saying so.
+if (process.env.DEMO === '1') {
+  try {
+    const sidecar = JSON.parse(readFileSync(`.day-${label}.json`, 'utf8'));
+    process.env.DEMO_DAY = JSON.stringify({ ...sidecar, gateway: process.env.GATEWAY_PUBLIC_URL ?? '' });
+    console.log(`· demo mode: discovery reads .day-${label}.json instead of ENS`);
+  } catch {
+    console.log('· demo mode: no day sidecar — falling back to ENS');
+  }
 }
 // The four agents run in parallel, as they do for a human: they wait for startBlock themselves, bid, wait for
 // endBlock, exit or claim, and redeem a completion through the gateway named in ENS.

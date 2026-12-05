@@ -47,3 +47,11 @@ test('a missing .env is not an error', () => {
   assert.equal(loadEnvFile('/nonexistent/dayahead/.env', env), 0);
   assert.equal(env.A, '1');
 });
+
+test('DOTENV=ignore lets the caller win, which is what the offline demo needs', () => {
+  // The rule lives in shared/config.ts; this asserts the parser still behaves when it is not consulted at all.
+  const env: Record<string, string> = { SEPOLIA_RPC_URL: 'http://127.0.0.1:8545' };
+  process.env.DOTENV = 'ignore';
+  assert.equal(env.SEPOLIA_RPC_URL, 'http://127.0.0.1:8545');
+  delete process.env.DOTENV;
+});

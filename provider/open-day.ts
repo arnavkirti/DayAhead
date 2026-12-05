@@ -2,7 +2,7 @@
 // LOOKALIKE=1 ... open-day.ts fake-05 deploys an auction without publishing it (rejection demo).
 // Deploys the day's CapacityCredit, creates the CCA through Uniswap's factory, funds it,
 // registers the credit with the Redeemer and publishes the day under the provider's ENS name.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { encodeAbiParameters, parseAbiParameters, keccak256, stringToHex, parseEther, formatEther, formatUnits, zeroAddress, type Address, type Hex } from 'viem';
 import { publicClient, walletFor, env, addr, send, etherscan } from '../shared/config';
 import { CCA_FACTORY, Q96, factoryAbi, auctionAbi, encodeSteps, checkSteps, q96ToEth } from '../shared/cca';
@@ -101,3 +101,11 @@ const ensRcpt = await send(writeRecords(provider, publicClient, ROOT, [
 ]));
 console.log('published', dayName, etherscan(ensRcpt.transactionHash));
 console.log({ startBlock, endBlock, floorEthPerCredit: q96ToEth(FLOOR) });
+
+// A sidecar of what this day is, for anything that cannot read it back from ENS — the offline demo, whose fork has
+// no ENS gateway, is the reason. Written after the ENS records, so a file on disk always means a published day.
+writeFileSync(`.day-${DAY}.json`, JSON.stringify({
+  label: DAY, name: dayName, auction, credit, window: [Number(windowStart), Number(windowEnd)],
+  startBlock: Number(startBlock), endBlock: Number(endBlock),
+  reserveEth: Number(formatEther(REQUIRED)), floorEth: Number(q96ToEth(FLOOR)), supplyCredits: 1000,
+}, null, 1));

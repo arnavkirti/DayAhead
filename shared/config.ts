@@ -6,7 +6,9 @@ import { loadEnvFile } from './dotenv';
 
 // --env-file does not override an existing environment variable, so a stale export silently wins. Load .env
 // ourselves first and let the file decide, which is what test-5's gateway needed after the Redeemer redeploy.
-loadEnvFile();
+// The exception is the offline demo: it points a fork of Sepolia at this process and must not be overridden by the
+// real addresses in .env, so DOTENV=ignore lets the caller's environment win.
+if ((process.env.DOTENV ?? '') !== 'ignore') loadEnvFile();
 
 export const env = (k: string): string => {
   const v = process.env[k];
