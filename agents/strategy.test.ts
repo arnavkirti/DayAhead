@@ -5,7 +5,7 @@ import { parseEther } from 'viem';
 import { planEscalation } from './escalate';
 import { applyGuardrails, affordableCredits, raceRetryPrice, creditsForWei, weiForCredits, type Plan, type Profile } from './strategy';
 import type { Market } from './market';
-import { Q96, ethToQ96, roundDownToTick } from '../shared/cca';
+import { Q96, ethToQ96, roundDownToTick, roundUpToTick } from '../shared/cca';
 
 const tick = Q96 / 10_000_000n;
 const market: Market = {
@@ -131,7 +131,10 @@ test('raceRetryPrice: a retry never lowers the ceiling that just failed', () => 
   const chosen = ethToQ96('0.000016');          // what the agent decided
   const clearing = ethToQ96('0.000010');        // the clearing happened to sit at the floor
   const bumped = raceRetryPrice(clearing, tick, ethToQ96('0.00002'), chosen)!;
-  assert.equal(bumped, chosen);                 // test-11 re-priced 1.6e-5 down to 1.02e-5 before this rule
+  // test-11 re-priced 1.6e-5 down to 1.02e-5 before this rule. Repeating it is no better: the unattended run
+  // logged "retrying once at 1.2e-5 (was 1.2e-5)", a transaction sent to fail the same way twice.
+  assert.ok(bumped > chosen, 'the retry must be strictly above the ceiling that failed');
+  assert.equal(bumped, chosen + tick);
 });
 
 test('planEscalation: raises a bid only when the clearing has passed it', () => {
@@ -156,4 +159,16 @@ test('planEscalation: never chases past the value of the work, and never in the 
   // window closing: a raise here would spend a transaction to lose anyway
   assert.equal(planEscalation({ clearingQ96: ethToQ96('0.000025'), tickQ96: tick, maxPriceQ96: ethToQ96('0.00002'),
     credits: 100, valueCapQ96: ethToQ96('0.00006'), blocksLeft: 3n }), undefined);
+});
+
+test('raceRetryPrice: a retry is strictly above the price that just failed, or not at all', () => {
+  const tick = Q96 / 10_000_000n;
+  const cap = ethToQ96('0.00006');
+  // clearing is back at the floor but our ceiling was 1.2e-5: the retry must beat it, not repeat it
+  const r = raceRetryPrice(ethToQ96('0.00001'), tick, cap, ethToQ96('0.000012'))!;
+  assert.ok(r > ethToQ96('0.000012'), 'retry must exceed the failed ceiling');
+  // no room left: clearing + two ticks would exceed the value cap, so refuse rather than send a doomed transaction
+  assert.equal(raceRetryPrice(ethToQ96('0.0000599'), tick, cap, ethToQ96('0.0000599')), undefined);
+  // first bid (no ceiling yet) takes the clearing + two ticks
+  assert.equal(raceRetryPrice(ethToQ96('0.00002'), tick, cap, 0n), roundUpToTick(ethToQ96('0.00002') + tick * 2n, tick));
 });

@@ -70,8 +70,11 @@ export function raceRetryPrice(clearingQ96: bigint, tickQ96: bigint, capQ96: big
   const bumped = roundUpToTick(clearingQ96 + tickQ96 * 2n, tickQ96);
   // Never lower the ceiling that was already chosen: test-11's retry re-priced a 1.6e-5 bid at 1.02e-5 because the
   // live clearing happened to be at the floor, which is a worse bid than the one that had just failed.
-  const price = bumped > atLeast ? bumped : atLeast;
-  return price <= capQ96 ? price : undefined;
+  // And never repeat it either: the unattended run on 2026-12-05 logged "retrying once at 1.2e-5 (was 1.2e-5)",
+  // which is a transaction sent to fail the same way twice. A retry has to be strictly above what failed.
+  const floor = atLeast > 0n ? atLeast + tickQ96 : 0n;
+  const price = bumped > floor ? bumped : floor;
+  return price <= capQ96 && (atLeast === 0n || price > atLeast) ? price : undefined;
 }
 
 export function affordableCredits(asked: number, maxPriceQ96: bigint, spendableWei: bigint) {

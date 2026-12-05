@@ -47,6 +47,24 @@ Bidders: research `0x1f9A7E57A2EE739cE3cD27Ed579005EA705bE8fB` (630.64 credits l
 4. **Bids buy more credits than the plan asks for.** CCA bids are currency bids: monitor asked for 200 credits, deposited 0.004 ETH, and received 302.62 credits at the 1.336e-5 clearing price. `agents/strategy.ts` sizes the deposit as `credits × expectedClearing`, so the `credits` field in the log is a request, not a bound.
 5. **test-4 completed the loop but the completions are unusable.** monitor returned three invented headlines (an Optimism–Apple partnership, a zkSync "Era 2.0" launch); research refused to summarise news from its own future. The product works; the demo output does not.
 
+## Runs 47531898053 and 47535961175: the retry, and the permissions
+
+The second dispatch (`auto-20261205b`) proved the day *and* the snapshot rebuild: graduated, and **three** credits
+turned into coverage-verified completions through the hosted gateway. It then failed to push —
+`Permission to arnavkirti/DayAhead.git denied to github-actions[bot]` — because the default token is read-only. The
+workflow now grants `contents: write`.
+
+It also logged something worse than a failure, which is why it is written down here:
+
+```
+guardrail  research  backfill  clearing moved under the bid; retrying once at 0.000011999999999999 (was 0.000011999999999999)
+```
+
+The retry was priced at **exactly** the ceiling that had just failed — a transaction sent to fail the same way twice.
+`raceRetryPrice` now lifts the retry at least one tick above the failed price, or refuses and lets the bid be skipped;
+the clamp is unit-tested in both directions. A guardrail that repeats a losing number is worse than no guardrail,
+because it looks like a second attempt.
+
 ## Run 47528040232: the first day nobody ran
 
 GitHub Actions, `daily.yml`, 2026-12-05. No human in the loop: the workflow opened `auto-20261205.dayahead.eth`,
