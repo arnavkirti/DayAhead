@@ -28,7 +28,7 @@ Open the console. Under the title, the **live band** is the current delivery day
 Then scroll to **03 · The market** and click the day chips. Each day is a real auction on Sepolia: clearing price,
 what sold, what was raised against the graduation threshold, who bid what, and every refund.
 
-> Why it matters: the day-ahead market is the product. It has run 17 times; the numbers are read back from the
+> Why it matters: the day-ahead market is the product. It has run 18 times; the numbers are read back from the
 > auction contract, not typed into a table.
 
 ## 2. Refunds are real transactions — 15 s
@@ -77,8 +77,8 @@ this page's claims without trusting the page.
 
 ## What is actually proven, and what is not
 
-**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 17 delivery days, 13 of
-them graduating, 0.2318 ETH raised and 0.1024 ETH refunded in total; four agents bidding in one day; both CCA exit paths; a governed bid, exit, claim and spend through
+**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 18 delivery days, 14 of
+them graduating, 0.2528 ETH raised and 0.1248 ETH refunded in total; four agents bidding in one day; both CCA exit paths; a governed bid, exit, claim and spend through
 a Bloxchain account; a mined rejection; a non-graduating day with four refunds; fractional credits spent at wei
 precision; completions coverage-verified against their source text; the gateway hosted and serving completions.
 
@@ -111,7 +111,7 @@ the keys are test-only and rotated by deleting the secrets, not by wishing it ot
 git clone --recurse-submodules https://github.com/arnavkirti/DayAhead
 npm install
 npm run demo                  # a whole delivery day on a fork of Sepolia: no keys, about six minutes
-npm test                      # 84 tests, no network
+npm test                      # 85 tests, no network
 (cd contracts && forge test)  # 8 unit + 3 fork tests (the fork ones skip without an RPC)
 npm run web                   # the console builds its snapshot and serves it
 ```

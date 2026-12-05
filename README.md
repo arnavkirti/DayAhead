@@ -32,9 +32,9 @@ What the name carries, key by key: **[docs/ENS-SCHEMA.md](docs/ENS-SCHEMA.md)**.
 
 | Leg | State |
 | --- | --- |
-| CCA auction created, funded, graduated | working: 13 of 17 days graduated, 0.2318 ETH raised and 0.1024 ETH refunded in total |
+| CCA auction created, funded, graduated | working: 14 of 18 days graduated, 0.2528 ETH raised and 0.1248 ETH refunded in total |
 | Agents discover the day from ENS, no hardcoded addresses | working |
-| LLM picks tiers, guardrails enforce the value cap and budget | working; deposit sizing fixed after test-4; 79 tests over strategies, guardrails, rate limits, the panel, the gateway views and the gateway's own HTTP routes |
+| LLM picks tiers, guardrails enforce the value cap and budget | working; deposit sizing fixed after test-4; 85 tests over strategies, guardrails, rate limits, the panel, the gateway views and the gateway's own HTTP routes |
 | Exit, claim, spend a credit, receive a completion | working: 22 completions, 21 coverage-verified, the odd one out reported as unverified |
 | A completion checked against its source, with a retry and an extractive fallback | working; caught an empty output and a clean retry (test-5) |
 | Sweep currency and unsold credits | working and idempotent (test-3, test-4, test-5 graduated; test-7 unsold tokens, which is not graduation-gated) |
@@ -87,7 +87,7 @@ browser, no live polling, and every figure on it is traceable to a transaction t
   sceptical judge can audit any claim here without trusting the table it came from (`GET /v1/tx/:hash`)
 - **08 what building it taught us** — the six findings that changed the code, and the known limits
 
-`forge build` clean, `forge test` 8/8, `npm run test:guardrails` 16/16, `npm test` 84/84 (no network needed), and
+`forge build` clean, `forge test` 8/8, `npm run test:guardrails` 16/16, `npm test` 85/85 (no network needed), and
 `npm run typecheck` clean with no unused locals or parameters.
 
 A job may buy a fraction of a credit (`npm run redeem -- batch all test-5`), so an outbid bidder's dust is

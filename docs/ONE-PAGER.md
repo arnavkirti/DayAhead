@@ -19,7 +19,7 @@ before, where the price can be discovered instead of suffered.
 
 | Claim | Evidence |
 | --- | --- |
-| 17 delivery days run on Sepolia, 13 graduating | 0.2318 ETH raised, 0.10 ETH refunded, 48 bids — `docs/RUNS.md` |
+| 18 delivery days run on Sepolia, 14 graduating | 0.2528 ETH raised, 0.1248 ETH refunded, 48 bids — `docs/RUNS.md` |
 | A day that does not graduate refunds every bidder | `test-7`: four refund transactions, 0.012 ETH in and out, `tokensFilled: 0` |
 | A governed agent bids through a Bloxchain account | `test-5`, `test-9`, `test-12`: bid, exit, claim, spend, completion |
 | The guard's refusal is a mined transaction | `0xd5cda163…` — status `0x0`, `TargetNotWhitelisted` |
@@ -52,7 +52,10 @@ deployment.
 
 ```bash
 npm run demo     # a whole delivery day on a fork: no keys, about six minutes
-npm test         # 84 unit tests, no network
+npm test         # 85 unit tests, no network
 (cd contracts && forge test)   # 8 unit + 3 fork tests
 npm run doctor   # is this machine able to run the market right now?
 ```
+
+The end card for the video (`docs/end-card.svg`) carries the same four numbers; regenerate it from
+`web/public/snapshot.json` if a day is added.
