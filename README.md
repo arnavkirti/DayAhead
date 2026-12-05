@@ -27,6 +27,8 @@ Every address, hash and number from the Sepolia runs: **[docs/RUNS.md](docs/RUNS
 Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)**; the practical version, for
 anyone else writing a CCA bidder: **[docs/CCA-GUIDE.md](docs/CCA-GUIDE.md)**.
 What the name carries, key by key: **[docs/ENS-SCHEMA.md](docs/ENS-SCHEMA.md)**.
+Each prize brief, requirement by requirement: **[docs/PRIZES.md](docs/PRIZES.md)**.
+The market over MCP (three read-only tools): `POST /mcp` on the gateway, advertised as `agent-endpoint[mcp]`.
 
 ## Status
 

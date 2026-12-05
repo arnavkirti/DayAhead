@@ -15,9 +15,10 @@ import { formatUnits, type Address } from 'viem';
 import { publicClient, env, addr } from '../shared/config';
 import { auctionAbi } from '../shared/cca';
 
-const KEY = process.env.ETHERSCAN_API_KEY;
+// Both spellings are in the wild (Etherscan's docs say API_KEY, every tutorial says KEY); accept either.
+const KEY = process.env.ETHERSCAN_API_KEY ?? process.env.ETHERSCAN_KEY;
 if (!KEY) {
-  console.error('ETHERSCAN_API_KEY is not set. It is free: https://etherscan.io/apis — one key works on Sepolia.');
+  console.error('ETHERSCAN_API_KEY (or ETHERSCAN_KEY) is not set. It is free: https://etherscan.io/apis — one key works on Sepolia.');
   process.exit(2);
 }
 

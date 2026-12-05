@@ -9,6 +9,7 @@ import { encodePacked, keccak256, type Address, type Hex } from 'viem';
 import { creditsToWei, weiToCredits } from '../shared/credits';
 import { liveDayView, type Market, type LiveBid } from '../shared/txview';
 import { callerKey, createLimiter, type Limiter, type LimiterConfig } from '../shared/ratelimit';
+import { handleMcp } from './mcp';
 
 export type Profile = Record<string, any>;
 export type Decision = { plan: { rationale: string; bids: { kind: string; credits: number; maxPriceEth: number }[] }; bids: { kind: string; credits: number; maxPriceEth: number; amountWei: bigint }[]; dropped: unknown[]; guardrails: unknown[] };
@@ -199,6 +200,23 @@ export function createApp(deps: GatewayDeps, options: { limiter?: Limiter; limit
     }
   });
 
+  // ---- MCP -------------------------------------------------------------------
+  // One endpoint, three read-only tools, so a client that found the name on ENS can use the market without our code.
+  // The `mcp` route class is rate limited like the rest: an unauthenticated endpoint that reads the chain is still an
+  // endpoint that costs us RPC quota.
+  app.post('/mcp', guard('day'), async (req, res) => {
+    const day = deps.day();
+    const out = await handleMcp(req.body, {
+      root: deps.root,
+      day: () => day,
+      market: async (auction) => (await deps.dayView(auction)).market,
+      self: () => process.env.GATEWAY_PUBLIC_URL ?? '',
+      redeemer: deps.redeemer,
+    });
+    if (out === null) return res.status(202).end();
+    res.json(out);
+  });
+
   // The console's reasoning feed: the agents' JSON-lines log, newest last.
   app.get('/v1/agent-log', guard('day'), (_req, res) => res.json(deps.agentLog()));
 
@@ -215,7 +233,7 @@ export function createApp(deps: GatewayDeps, options: { limiter?: Limiter; limit
     redeemer: deps.redeemer,
     day: deps.day()?.name ?? null,
     flow: ['POST /v1/jobs {agent, prompt, credits?, source?} -> 402 {jobId, pay}', 'POST /v1/jobs/:id/complete {txHash} -> {output, verified, attempts}'],
-    feeds: ['GET /v1/jobs', 'GET /v1/agent-log', 'GET /v1/day', 'GET /v1/tx/:hash', 'GET /healthz'],
+    feeds: ['GET /v1/jobs', 'GET /v1/agent-log', 'GET /v1/day', 'GET /v1/tx/:hash', 'GET /healthz', 'POST /mcp (MCP: 3 read-only tools)'],
     limits: DEFAULT_LIMITS.perDay,
   }));
 

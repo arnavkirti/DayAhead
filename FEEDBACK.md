@@ -260,3 +260,15 @@ Updates have to be *additive* — a second bid at a higher ceiling — which mea
 is the sum of both deposits, and an agent that does not check its balance before raising will simply revert. The
 integration docs read as if `exitBid` were available at any time, and nothing in the revert decodes against the
 published ABI, so this cost a mined failed transaction to find.
+
+## 19. ENSv2's PermissionedResolver does not expose its setter ABI
+
+`grantSetterRoles(bytes name, address account)` — the signature we inferred from the resolver's use in `setText` and
+friends — reverts with **no decodable data** when called by the name's owner. The deployed resolver at
+`0xE70F44a0409797058e9186E2dd7d32d02dEcab03` is a `UUPSProxyLogic` proxy whose verified ABI contains only
+`upgradeToAndCall` and friends, so the record-writing ABI (`setText`, `setAddress`, `multicall`, and whatever delegates
+setter rights) is reachable only by guessing selectors or reading the implementation out of the proxy slot.
+
+The practical consequence for anyone building per-record delegation, which the ENS hackathon brief asks for directly:
+you can write records as the name owner, and you cannot discover how to delegate that right to an agent. A published
+interface, or a verified implementation, would turn a research project into an afternoon.

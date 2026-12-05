@@ -32,9 +32,11 @@
     "verify": "tsx --env-file-if-exists=.env scripts/verify.ts",
     "demo": "tsx scripts/demo.ts",
     "ens:next": "tsx --env-file-if-exists=.env scripts/set-next.ts",
+    "ens:delegate": "tsx --env-file-if-exists=.env scripts/ens-delegate.ts",
     "prove:policy": "tsx --env-file-if-exists=.env scripts/prove-policy.ts",
     "resell": "tsx --env-file-if-exists=.env scripts/resell.ts",
-    "doctor": "tsx --env-file-if-exists=.env scripts/doctor.ts"
+    "doctor": "tsx --env-file-if-exists=.env scripts/doctor.ts",
+    "ens:endpoints": "tsx --env-file-if-exists=.env scripts/publish-agent-endpoints.ts"
   },
   "dependencies": {
     "@bloxchain/contracts": "2.0.0",

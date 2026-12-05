@@ -36,6 +36,8 @@ export const KEYS = {
   supply: 'dayahead.supply',
   /** Standard ENSIP-5 keys we also set, so the ENS app has something to render for the name itself. */
   url: 'url',
+  /** ENSIP-26: where to reach the agent — `agent-endpoint[mcp]`, `agent-endpoint[a2a]`. */
+  agentEndpoint: (protocol: string) => `agent-endpoint[${protocol}]`,
 } as const;
 
 export type Rec = { name: string; key: string; value: string } | { name: string; addr: Address };
