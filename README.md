@@ -21,7 +21,8 @@ approve it, runs four agents, settles and sweeps. No funded wallet, no keys, abo
 
 Full guide, parameters, roadmap and demo script: **[docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)**.
 Every address, hash and number from the Sepolia runs: **[docs/RUNS.md](docs/RUNS.md)**.
-Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)**.
+Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)**; the practical version, for
+anyone else writing a CCA bidder: **[docs/CCA-GUIDE.md](docs/CCA-GUIDE.md)**.
 What the name carries, key by key: **[docs/ENS-SCHEMA.md](docs/ENS-SCHEMA.md)**.
 
 ## Status

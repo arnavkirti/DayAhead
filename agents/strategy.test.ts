@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseEther } from 'viem';
 import { planEscalation } from './escalate';
-import { applyGuardrails, affordableCredits, raceRetryPrice, creditsForWei, weiForCredits, type Plan, type Profile } from './strategy';
+import { applyGuardrails, affordableCredits, raceRetryPrice, creditsForWei, weiForCredits, type Plan, type Profile, ladderBids } from './strategy';
 import type { Market } from './market';
 import { Q96, ethToQ96, roundDownToTick, roundUpToTick } from '../shared/cca';
 
@@ -171,4 +171,17 @@ test('raceRetryPrice: a retry is strictly above the price that just failed, or n
   assert.equal(raceRetryPrice(ethToQ96('0.0000599'), tick, cap, ethToQ96('0.0000599')), undefined);
   // first bid (no ceiling yet) takes the clearing + two ticks
   assert.equal(raceRetryPrice(ethToQ96('0.00002'), tick, cap, 0n), roundUpToTick(ethToQ96('0.00002') + tick * 2n, tick));
+});
+
+test('ladderBids: splits credits across ticks without lowering the planned ceiling', () => {
+  const tick = Q96 / 10_000_000n;
+  const bid = { kind: 'daily-brief', credits: 300, maxPriceQ96: ethToQ96('0.00002'), maxPriceEth: 2e-5,
+    expectedClearingEth: 1.5e-5, amountWei: weiForCredits(300, ethToQ96('0.00002')) };
+  const rungs = ladderBids(bid, tick);
+  assert.equal(rungs.length, 2);
+  assert.equal(rungs[0].credits + rungs[1].credits, 300);
+  assert.equal(rungs[0].maxPriceQ96, bid.maxPriceQ96);
+  assert.equal(rungs[1].maxPriceQ96, bid.maxPriceQ96 + tick * 2n);
+  assert.equal(rungs[0].amountWei, weiForCredits(rungs[0].credits, rungs[0].maxPriceQ96));
+  assert.equal(ladderBids({ ...bid, credits: 1 }, tick).length, 1);
 });

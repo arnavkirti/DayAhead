@@ -6,7 +6,9 @@ import { describe, type Market } from './market';
 import { ethToQ96, roundDownToTick, roundUpToTick, maxBidPriceQ96, Q96, q96ToEth } from '../shared/cca';
 
 export type Workload = { kind: string; requests: number; deadline: 'in-window' | 'flexible'; valueEthPerRequest: number };
-export type Profile = { label: string; persona: string; workload: Workload[]; walletCapEth: number };
+export type Profile = { label: string; persona: string; workload: Workload[]; walletCapEth: number;
+  /** Opt-in: split each bid across ticks rather than betting on one ceiling (see ladderBids). */
+  ladder?: boolean };
 
 const Plan = z.object({
   bids: z.array(z.object({
@@ -77,6 +79,30 @@ export function raceRetryPrice(clearingQ96: bigint, tickQ96: bigint, capQ96: big
   return price <= capQ96 && (atLeast === 0n || price > atLeast) ? price : undefined;
 }
 
+/**
+ * Split one bid into a ladder across ticks: most credits at the planned ceiling, the rest two ticks higher per rung.
+ * This is the CCA's own shape — price is discovered from the book of ceilings, not from one guess — and an agent that
+ * expects the clearing to land between "cheap" and "possible" is better served by two rungs than by the midpoint.
+ * Every rung fills at the clearing, so the ladder only changes how much the agent will pay before it stops wanting
+ * the capacity, never what it pays for what it gets.
+ */
+export function ladderBids<T extends { kind: string; credits: number; maxPriceQ96: bigint; maxPriceEth: number; expectedClearingEth: number; amountWei: bigint }>(
+  b: T, tickQ96: bigint, rungs = 2,
+): T[] {
+  if (rungs < 2 || b.credits < 2) return [b];
+  const out: T[] = [];
+  const share = Math.max(1, Math.floor(b.credits / rungs));
+  let left = b.credits;
+  for (let i = 0; i < rungs; i++) {
+    const credits = i === rungs - 1 ? left : share;
+    if (credits <= 0) continue;
+    left -= credits;
+    const maxPriceQ96 = b.maxPriceQ96 + tickQ96 * BigInt(i) * 2n;
+    out.push({ ...b, credits, maxPriceQ96, maxPriceEth: eth(maxPriceQ96), amountWei: weiForCredits(credits, maxPriceQ96) });
+  }
+  return out;
+}
+
 export function affordableCredits(asked: number, maxPriceQ96: bigint, spendableWei: bigint) {
   const want = weiForCredits(asked, maxPriceQ96);
   if (want <= spendableWei) return { credits: asked, amountWei: want, scaled: false as const };
@@ -130,6 +156,13 @@ export function applyGuardrails(p: Profile, m: Market, plan: Plan): Biased {
 
   const kept = bids.filter((b) => b.amountWei > 0n && b.credits > 0);
   for (const b of bids) if (!kept.includes(b)) dropped.push(`${b.kind}: budget scaling left nothing for it`);
+  // Opt-in per profile: split each bid across ticks instead of guessing one ceiling. The CCA fills everything at the
+  // clearing either way, so a ladder changes only how much the agent will pay before it stops wanting the capacity.
+  if (p.ladder && kept.length) {
+    const laddered = kept.flatMap((b) => ladderBids(b, m.tickQ96));
+    guardrails.push(`ladder: ${kept.length} bid(s) → ${laddered.length} rungs across ticks`);
+    return { bids: laddered, dropped, guardrails };
+  }
   return { bids: kept, dropped, guardrails };
 }
 
