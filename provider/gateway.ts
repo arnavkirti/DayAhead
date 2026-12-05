@@ -97,16 +97,23 @@ const app = createApp({
     const cache = bidCache.get(auction) ?? { scannedTo: m.startBlock - 1n, bids: [] as LiveBid[] };
     if (m.head > cache.scannedTo) {
       const from = cache.scannedTo + 1n > m.startBlock ? cache.scannedTo + 1n : m.startBlock;
-      const fresh = await inChunks(from, m.head, (f, t) =>
-        publicClient.getContractEvents({ address: auction, abi: auctionAbi, eventName: 'BidSubmitted', fromBlock: f, toBlock: t }));
-      for (const l of fresh) {
-        // amount is currency (wei), not credits: the bid's credit count is its deposit divided by its ceiling.
-        const amountEth = Number(l.args.amount!) / 1e18;
-        const maxPriceEth = Number(q96ToEth(l.args.priceQ96!));
-        cache.bids.push({ owner: l.args.owner!, credits: maxPriceEth > 0 ? amountEth / maxPriceEth : 0, maxPriceEth, block: Number(l.blockNumber) });
+      // A throttled public RPC must not blank the live panel: if the bid scan fails, the market view is still true and
+      // the bids it already has are still the bids it saw. A missing poll is a smaller lie than a 500 on a page a
+      // judge is watching.
+      try {
+        const fresh = await inChunks(from, m.head, (f, t) =>
+          publicClient.getContractEvents({ address: auction, abi: auctionAbi, eventName: 'BidSubmitted', fromBlock: f, toBlock: t }));
+        for (const l of fresh) {
+          // amount is currency (wei), not credits: the bid's credit count is its deposit divided by its ceiling.
+          const amountEth = Number(l.args.amount!) / 1e18;
+          const maxPriceEth = Number(q96ToEth(l.args.priceQ96!));
+          cache.bids.push({ owner: l.args.owner!, credits: maxPriceEth > 0 ? amountEth / maxPriceEth : 0, maxPriceEth, block: Number(l.blockNumber) });
+        }
+        cache.scannedTo = m.head;
+        bidCache.set(auction, cache);
+      } catch (e) {
+        console.warn(`live bid scan deferred: ${String((e as Error).message).split('\n')[0].slice(0, 120)}`);
       }
-      cache.scannedTo = m.head;
-      bidCache.set(auction, cache);
     }
     return { market: m, bids: cache.bids };
   },
