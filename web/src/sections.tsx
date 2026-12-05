@@ -134,6 +134,7 @@ function EnsRecords() {
   return (
     <div className="card" style={{ marginTop: 18 }}>
       <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.08em' }}>WHAT THE NAME CARRIES · {root}</div>
+      <div style={{ overflowX: 'auto' }}>
       <table style={{ marginTop: 10 }}>
         <thead><tr><th>key</th><th>value</th></tr></thead>
         <tbody>
@@ -145,6 +146,7 @@ function EnsRecords() {
           ))}
         </tbody>
       </table>
+      </div>
       <p className="dimmer" style={{ fontSize: 11.5, marginTop: 10 }}>
         Read with <code className="mono">npm run check-ens</code>. Nothing here comes from an environment variable: the
         gateway URL, the Redeemer and the next day are all records, and a day's own record carries its auction, credit,
@@ -581,6 +583,7 @@ function GuardTrail({ decisions }: { decisions: GuardRow[] }) {
   return (
     <div className="card" style={{ marginTop: 18 }}>
       <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.08em' }}>EVERY DECISION THE GUARD MADE · {decisions.length}</div>
+      <div style={{ overflowX: 'auto' }}>
       <table style={{ marginTop: 10 }}>
         <thead><tr><th>when</th><th>call</th><th>verdict</th><th>target</th><th /></tr></thead>
         <tbody>
@@ -595,6 +598,7 @@ function GuardTrail({ decisions }: { decisions: GuardRow[] }) {
           ))}
         </tbody>
       </table>
+      </div>
       <p className="dimmer" style={{ fontSize: 11.5, marginTop: 10 }}>
         Refusals appear twice in the raw log — once when the guard refuses before the call runs, once when the account
         reports that the work inside it failed — and both are counted here, because a policy that only records its

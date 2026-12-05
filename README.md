@@ -87,7 +87,7 @@ browser, no live polling, and every figure on it is traceable to a transaction t
   sceptical judge can audit any claim here without trusting the table it came from (`GET /v1/tx/:hash`)
 - **08 what building it taught us** — the six findings that changed the code, and the known limits
 
-`forge build` clean, `forge test` 8/8, `npm run test:guardrails` 14/14, `npm test` 79/79 (no network needed), and
+`forge build` clean, `forge test` 8/8, `npm run test:guardrails` 16/16, `npm test` 84/84 (no network needed), and
 `npm run typecheck` clean with no unused locals or parameters.
 
 A job may buy a fraction of a credit (`npm run redeem -- batch all test-5`), so an outbid bidder's dust is

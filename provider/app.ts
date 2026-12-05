@@ -141,14 +141,21 @@ export function createApp(deps: GatewayDeps, options: { limiter?: Limiter; limit
   }))));
 
   // ---- live market ---------------------------------------------------------------
+  // The last view that worked. A throttled RPC must not turn a panel a judge is watching into a 500: if the chain
+  // cannot be read right now, the page gets the previous view marked stale, and the band says so.
+  let lastDayView: { auction: Address; body: unknown } | undefined;
   app.get('/v1/day', guard('day'), async (_req, res) => {
     const day = deps.day();
     if (!day) return unresolved(res);
     try {
       const { market, bids } = await deps.dayView(day.auction);
-      res.json({ day: day.name, auction: day.auction, ...liveDayView(market, bids), updatedAt: Math.floor(Date.now() / 1000) });
+      const body = { day: day.name, auction: day.auction, ...liveDayView(market, bids), updatedAt: Math.floor(Date.now() / 1000) };
+      lastDayView = { auction: day.auction, body };
+      res.json(body);
     } catch (e) {
-      res.status(500).json({ error: String((e as Error).message).split('\n')[0].slice(0, 200) });
+      const why = String((e as Error).message).split('\n')[0].slice(0, 200);
+      if (lastDayView && lastDayView.auction === day.auction) return res.json({ ...(lastDayView.body as object), stale: true, error: why });
+      res.status(503).json({ error: 'the chain could not be read', detail: why });
     }
   });
 

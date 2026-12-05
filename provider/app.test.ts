@@ -199,3 +199,22 @@ test('a paid job completes once, and asking again returns the same answer', asyn
     assert.equal(String(seen[0].creditsWei), '1000000000000000000');
   });
 });
+
+test('GET /v1/day serves the last good view, marked stale, rather than a 500 when the RPC fails', async () => {
+  let fail = false;
+  const base = deps({ dayView: async () => {
+    if (fail) throw new Error('HTTP request failed.');
+    return { market, bids: [] };
+  } });
+  await withServer(base, async (url) => {
+    const first: any = await (await get(`${url}/v1/day`)).json();
+    assert.equal(first.stale, undefined);
+    fail = true;
+    const r = await get(`${url}/v1/day`);
+    assert.equal(r.status, 200);                       // not a 500 on a page someone is watching
+    const body: any = await r.json();
+    assert.equal(body.stale, true);
+    assert.match(body.error, /HTTP request failed/);
+    assert.equal(body.phase, first.phase);
+  });
+});

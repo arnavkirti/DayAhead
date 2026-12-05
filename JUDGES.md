@@ -110,11 +110,15 @@ the keys are test-only and rotated by deleting the secrets, not by wishing it ot
 ```bash
 git clone --recurse-submodules https://github.com/arnavkirti/DayAhead
 npm install
-cp .env.example .env          # an RPC URL and an LLM key; no funded wallet is needed to read anything
-npm test                      # 79 tests, no network
-(cd contracts && forge test)  # 8 tests
+npm run demo                  # a whole delivery day on a fork of Sepolia: no keys, about six minutes
+npm test                      # 84 tests, no network
+(cd contracts && forge test)  # 8 unit + 3 fork tests (the fork ones skip without an RPC)
 npm run web                   # the console builds its snapshot and serves it
 ```
+
+With an `.env` of your own, `npm run doctor` says whether this machine can actually run the market — variables,
+chain, every balance, the name, the day's phase, the gateway and the model — and `npm run check-ens` prints every
+record `discover()` reads.
 
 Bidding, opening a day and the governance calls need funded Sepolia wallets; `docs/IMPLEMENTATION.md` lists every
 command and the order to run them in.
@@ -124,5 +128,8 @@ command and the order to run them in.
 - [`FEEDBACK.md`](FEEDBACK.md) — 18 findings from building on Uniswap's CCA, ENSv2 and Bloxchain, each with the
   call that disagreed with the documentation. This is the part other teams will reuse.
 - [`docs/RUNS.md`](docs/RUNS.md) — every run, with addresses, blocks and hashes, including the runs that failed.
+- [`docs/CCA-GUIDE.md`](docs/CCA-GUIDE.md) — how to bid against a Continuous Clearing Auction, written for the
+  next team: the hint is a uint256, a bid cannot be withdrawn mid-window, and both sweeps are one-shot.
+- [`docs/ENS-SCHEMA.md`](docs/ENS-SCHEMA.md) — every record this name carries, standard or ours, and what reads it.
 - [`shared/panel.ts`](shared/panel.ts) — the console's numbers are computed from the agent log under test, so the
   page cannot overstate a run.
