@@ -14,7 +14,6 @@ dist/
 
 # runtime output: appended by every agent run, so it would dirty the tree on each demo.
 # Curated evidence for the README is copied into docs/, not committed from here.
-agents/log.jsonl
 *.log
 
 # editors and OS

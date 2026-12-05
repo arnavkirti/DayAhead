@@ -1,15 +1,15 @@
 {
- "generatedAt": 1796427177,
+ "generatedAt": 1796478048,
  "chainId": 11155111,
  "root": "dayahead.eth",
  "totals": {
-  "days": 12,
-  "bids": 29,
-  "creditsBid": 9988,
-  "committedEth": 0.19995499999999997,
-  "raisedEth": 0.15070035175879395,
+  "days": 14,
+  "bids": 33,
+  "creditsBid": 12988,
+  "committedEth": 0.23275499999999996,
+  "raisedEth": 0.16784835175879395,
   "refundedEth": 0.088649648241206,
-  "graduatedDays": 8,
+  "graduatedDays": 10,
   "creditsClaimed": 5965,
   "completions": 15,
   "verifiedCompletions": 14,
@@ -43,7 +43,12 @@
     "requiredEth": 0.005,
     "floorEth": 0.00001,
     "credit": "0xa59ebec1f77edb5953aa794c89fa871a71e8457d",
-    "curve": []
+    "curve": [],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -85,7 +90,12 @@
       "block": 12266577,
       "clearingEth": 0.00001
      }
-    ]
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -123,7 +133,12 @@
       "block": 12268700,
       "clearingEth": 0.00001
      }
-    ]
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -161,7 +176,12 @@
       "block": 12269074,
       "clearingEth": 0.00001
      }
-    ]
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -341,7 +361,12 @@
       "block": 12269433,
       "clearingEth": 0.000012
      }
-    ]
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -540,7 +565,12 @@
       "block": 12269711,
       "clearingEth": 0.000014070351758794
      }
-    ]
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -653,7 +683,12 @@
       "block": 12269940,
       "clearingEth": 0.00001
      }
-    ]
+    ],
+    "rule": {
+     "reserveEth": 0.03,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -791,7 +826,12 @@
       "block": 12270585,
       "clearingEth": 0.00001
      }
-    ]
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -929,7 +969,12 @@
       "block": 12270803,
       "clearingEth": 0.00001
      }
-    ]
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -1003,7 +1048,12 @@
       "block": 12271573,
       "clearingEth": 0.00001
      }
-    ]
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -1153,7 +1203,12 @@
       "block": 12271748,
       "clearingEth": 0.00001
      }
-    ]
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -1320,7 +1375,126 @@
       "block": 12272028,
       "clearingEth": 0.00001
      }
-    ]
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
+   }
+  },
+  {
+   "label": "test-15",
+   "name": "test-15.dayahead.eth",
+   "bids": [
+    {
+     "agent": "research",
+     "kind": "prove-escalation",
+     "credits": 1000,
+     "maxPriceEth": 0.0000104,
+     "amountEth": 0.0104,
+     "bidId": "0",
+     "tx": "https://sepolia.etherscan.io/tx/0xe9e6b0882d447f9d85b722f58a61133d3a453cf52acf24cfb1d40f2e6049eae3"
+    },
+    {
+     "agent": "batch",
+     "kind": "prove-escalation",
+     "credits": 500,
+     "maxPriceEth": 0.000012,
+     "amountEth": 0.005999999999999999,
+     "bidId": "1",
+     "tx": "https://sepolia.etherscan.io/tx/0xad6d5c1488a868baae3551f9de44ed8e674a97b0ec2906d250c34a72f4835204"
+    }
+   ],
+   "skips": [],
+   "refunds": [],
+   "claims": [],
+   "redeems": [],
+   "refundedEth": 0,
+   "spentEth": 0,
+   "firstSeen": 1796431696737,
+   "lastSeen": 1796431719748,
+   "chain": {
+    "graduated": true,
+    "raisedEth": 0.006655999999999999,
+    "clearingEth": 0.000010399999999999,
+    "soldCredits": 640,
+    "supplyCredits": 1000,
+    "startBlock": 12272805,
+    "endBlock": 12272826,
+    "sweepCurrencyBlock": 0,
+    "sweepUnsoldBlock": 12276249,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x8789c1d488646f03b8e4eb3f960364070a2184f9",
+    "curve": [
+     {
+      "block": 12272817,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12272818,
+      "clearingEth": 0.0000104
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.000009999999999999,
+     "supplyCredits": 1000
+    }
+   }
+  },
+  {
+   "label": "test-16",
+   "name": "test-16.dayahead.eth",
+   "bids": [
+    {
+     "agent": "research",
+     "kind": "prove-escalation",
+     "credits": 1000,
+     "maxPriceEth": 0.0000104,
+     "amountEth": 0.0104,
+     "bidId": "0",
+     "tx": "https://sepolia.etherscan.io/tx/0x4a8af47b380df55d90a3e00b407ea1dc44ea53334c0f51d38c70582eadda85c4"
+    },
+    {
+     "agent": "batch",
+     "kind": "prove-escalation",
+     "credits": 500,
+     "maxPriceEth": 0.000012,
+     "amountEth": 0.005999999999999999,
+     "bidId": "1",
+     "tx": "https://sepolia.etherscan.io/tx/0x459272ac177a4f7adf6d47635270febf841f253324e84ba8c1ac65639bacaed7"
+    }
+   ],
+   "skips": [],
+   "refunds": [],
+   "claims": [],
+   "redeems": [],
+   "refundedEth": 0,
+   "spentEth": 0,
+   "firstSeen": 1796431995781,
+   "lastSeen": 1796435835331,
+   "auction": "0x1ED71D335Fb17366C7712cacd1324f58Feff56Eb",
+   "chain": {
+    "graduated": true,
+    "raisedEth": 0.010492,
+    "clearingEth": 0.000010599999999999,
+    "soldCredits": 990,
+    "supplyCredits": 1000,
+    "startBlock": 12272834,
+    "endBlock": 12272955,
+    "sweepCurrencyBlock": 12276250,
+    "sweepUnsoldBlock": 12276251,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x4a2d86d401df5ddffa77d856c55c70f552f7f7dc",
+    "curve": [],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.000009999999999999,
+     "supplyCredits": 1000
+    }
    }
   }
  ],
@@ -1407,6 +1581,26 @@
      "bidId": "0",
      "tx": "https://sepolia.etherscan.io/tx/0x693a9917bd530892d61cf68e2beef42561a6cc307474e520842b0c653f230f86",
      "day": "test-12"
+    },
+    {
+     "agent": "research",
+     "kind": "prove-escalation",
+     "credits": 1000,
+     "maxPriceEth": 0.0000104,
+     "amountEth": 0.0104,
+     "bidId": "0",
+     "tx": "https://sepolia.etherscan.io/tx/0xe9e6b0882d447f9d85b722f58a61133d3a453cf52acf24cfb1d40f2e6049eae3",
+     "day": "test-15"
+    },
+    {
+     "agent": "research",
+     "kind": "prove-escalation",
+     "credits": 1000,
+     "maxPriceEth": 0.0000104,
+     "amountEth": 0.0104,
+     "bidId": "0",
+     "tx": "https://sepolia.etherscan.io/tx/0x4a8af47b380df55d90a3e00b407ea1dc44ea53334c0f51d38c70582eadda85c4",
+     "day": "test-16"
     }
    ],
    "redeems": [
@@ -1744,6 +1938,26 @@
      "bidId": "3",
      "tx": "https://sepolia.etherscan.io/tx/0x02791484c70cc1690639e23e16a76d95e745382c609ca4e1bd4105ea3ac52f1a",
      "day": "test-12"
+    },
+    {
+     "agent": "batch",
+     "kind": "prove-escalation",
+     "credits": 500,
+     "maxPriceEth": 0.000012,
+     "amountEth": 0.005999999999999999,
+     "bidId": "1",
+     "tx": "https://sepolia.etherscan.io/tx/0xad6d5c1488a868baae3551f9de44ed8e674a97b0ec2906d250c34a72f4835204",
+     "day": "test-15"
+    },
+    {
+     "agent": "batch",
+     "kind": "prove-escalation",
+     "credits": 500,
+     "maxPriceEth": 0.000012,
+     "amountEth": 0.005999999999999999,
+     "bidId": "1",
+     "tx": "https://sepolia.etherscan.io/tx/0x459272ac177a4f7adf6d47635270febf841f253324e84ba8c1ac65639bacaed7",
+     "day": "test-16"
     }
    ],
    "redeems": [
@@ -1947,6 +2161,53 @@
   }
  ],
  "feed": [
+  {
+   "t": 1796435835331,
+   "agent": "batch",
+   "step": "settle-failed",
+   "line": "Timed out while waiting for transaction with hash \"0x6658c3670cfc9bade9cd073b4518ec465b9671c2e95c8122a652127552314ae5\" to be confirmed.\n\nVersion: viem@2.58.8"
+  },
+  {
+   "t": 1796434844405,
+   "agent": "research",
+   "step": "settle-failed",
+   "line": "Timed out while waiting for transaction with hash \"0xad282e8fd8d9bacf992321de8b7637b9ae6b228e83acbbf715e1fe4cbf04114d\" to be confirmed.\n\nVersion: viem@2.58.8"
+  },
+  {
+   "t": 1796432020033,
+   "agent": "research",
+   "step": "bid-update",
+   "line": "outbid: clearing 1.04e-5 ≥ ceiling 1.04e-5",
+   "tx": "https://sepolia.etherscan.io/tx/0x283b574945056e6d9b63eb7eb0e912b926f60483749eac9d3f3dd29cc390ecfb"
+  },
+  {
+   "t": 1796432009779,
+   "agent": "batch",
+   "step": "bid",
+   "line": "bid 1 · prove-escalation 500 credits at 1.20e-5 · 0.005999999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x459272ac177a4f7adf6d47635270febf841f253324e84ba8c1ac65639bacaed7"
+  },
+  {
+   "t": 1796431995781,
+   "agent": "research",
+   "step": "bid",
+   "line": "bid 0 · prove-escalation 1000 credits at 1.04e-5 · 0.010399999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x4a8af47b380df55d90a3e00b407ea1dc44ea53334c0f51d38c70582eadda85c4"
+  },
+  {
+   "t": 1796431719748,
+   "agent": "batch",
+   "step": "bid",
+   "line": "bid 1 · prove-escalation 500 credits at 1.20e-5 · 0.005999999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0xad6d5c1488a868baae3551f9de44ed8e674a97b0ec2906d250c34a72f4835204"
+  },
+  {
+   "t": 1796431696737,
+   "agent": "research",
+   "step": "bid",
+   "line": "bid 0 · prove-escalation 1000 credits at 1.04e-5 · 0.010399999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0xe9e6b0882d447f9d85b722f58a61133d3a453cf52acf24cfb1d40f2e6049eae3"
+  },
   {
    "t": 1796422914246,
    "agent": "monitor",
@@ -2163,50 +2424,6 @@
    "agent": "research",
    "step": "bid-skipped",
    "line": "skipped backfill — BidMustBeAboveClearingPrice() [0x5f259e52] · The contract function \"submitBid\" reverted with the following signature:"
-  },
-  {
-   "t": 1796417307076,
-   "agent": "research",
-   "step": "guardrail",
-   "line": "guardrail — clearing moved under the bid; retrying once at 0.000010199999999999 (was 0.000015999999999999)"
-  },
-  {
-   "t": 1796417306239,
-   "agent": "treasury",
-   "step": "bid",
-   "line": "bid 3 · risk-notes 150 credits at 1.20e-5 · 0.001799999999999999 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0x9edc412e704a308040933c3d8264430aadee025cbdef0390f5a4a1ceaf3ca2fa"
-  },
-  {
-   "t": 1796417305812,
-   "agent": "research",
-   "step": "bid",
-   "line": "bid 0 · daily-brief 300 credits at 5.00e-5 · 0.014999999999999999 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0xe34c6671a404fff89dd882fc6d79a1f56df73aa3f74170ec6f1b47190cb90086"
-  },
-  {
-   "t": 1796417291990,
-   "agent": "treasury",
-   "step": "decided",
-   "line": "decided "
-  },
-  {
-   "t": 1796417291676,
-   "agent": "research",
-   "step": "decided",
-   "line": "decided "
-  },
-  {
-   "t": 1796417291212,
-   "agent": "monitor",
-   "step": "decided",
-   "line": "decided "
-  },
-  {
-   "t": 1796417290948,
-   "agent": "batch",
-   "step": "decided",
-   "line": "decided "
   }
  ],
  "governance": {
@@ -2221,7 +2438,10 @@
    "0xF227238F3e25A96F4Ed3eE419c546362fb278075",
    "0x92bFBDcC248Da4BF870682B3558392D18fD044C6",
    "0xD8f79AAdffB79393CE43aD2BdF18586a26615e7f",
-   "0xf55A705F3AaCD5323178502998083f8620E17b16"
+   "0xf55A705F3AaCD5323178502998083f8620E17b16",
+   "0x681Bdad158d829Be36CF92f9B359886295bc25EA",
+   "0xbC7D3C5FE39F992b135CaCc5A4763E10A917087B",
+   "0x1ED71D335Fb17366C7712cacd1324f58Feff56Eb"
   ],
   "spendTargets": [
    "0x1fE608eb3C54114230de37ce9CD370E7c9dcb019",
@@ -2230,7 +2450,7 @@
   "redeemer": "0xeb2120ae2BF34ae49aF52452FAe8989f015627eb",
   "root": "dayahead.eth",
   "gateway": "https://dayahead-gateway.onrender.com",
-  "nextDay": "test-12.dayahead.eth",
+  "nextDay": "test-16.dayahead.eth",
   "publishedPolicy": {
    "account": "0xd79f78Dff53094293ad0c9D738E799A81E86073C",
    "bid": [
@@ -2243,13 +2463,13 @@
     "0xF227238F3e25A96F4Ed3eE419c546362fb278075",
     "0x92bFBDcC248Da4BF870682B3558392D18fD044C6",
     "0xD8f79AAdffB79393CE43aD2BdF18586a26615e7f",
-    "0xf55A705F3AaCD5323178502998083f8620E17b16"
+    "0xf55A705F3AaCD5323178502998083f8620E17b16",
+    "0x681Bdad158d829Be36CF92f9B359886295bc25EA",
+    "0xbC7D3C5FE39F992b135CaCc5A4763E10A917087B",
+    "0x1ED71D335Fb17366C7712cacd1324f58Feff56Eb"
    ],
-   "spend": [
-    "0x1fE608eb3C54114230de37ce9CD370E7c9dcb019",
-    "0xeb2120ae2BF34ae49aF52452FAe8989f015627eb"
-   ],
-   "updated": "2026-12-04T21:46:52.427Z"
+   "spend": [],
+   "updated": "2026-12-05T00:51:51.374Z"
   },
   "lastRejection": {
    "t": 1796392301003,
@@ -2260,5 +2480,5 @@
   "minedRejections": 1,
   "attempts": 7
  },
- "logLines": 225
+ "logLines": 232
 }

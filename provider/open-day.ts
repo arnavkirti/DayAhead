@@ -3,7 +3,7 @@
 // Deploys the day's CapacityCredit, creates the CCA through Uniswap's factory, funds it,
 // registers the credit with the Redeemer and publishes the day under the provider's ENS name.
 import { readFileSync } from 'node:fs';
-import { encodeAbiParameters, parseAbiParameters, keccak256, stringToHex, parseEther, zeroAddress, type Address, type Hex } from 'viem';
+import { encodeAbiParameters, parseAbiParameters, keccak256, stringToHex, parseEther, formatEther, formatUnits, zeroAddress, type Address, type Hex } from 'viem';
 import { publicClient, walletFor, env, addr, send, etherscan } from '../shared/config';
 import { CCA_FACTORY, Q96, factoryAbi, auctionAbi, encodeSteps, checkSteps, q96ToEth } from '../shared/cca';
 import { creditAbi, redeemerAbi, hookAbi } from '../shared/abis';
@@ -91,6 +91,11 @@ const ensRcpt = await send(writeRecords(provider, publicClient, ROOT, [
   { name: dayName, key: KEYS.window, value: `${windowStart}-${windowEnd}` },
   { name: dayName, key: KEYS.description, value: `DayAhead capacity for ${DAY}: 1,000 requests, floor ${q96ToEth(FLOOR)} ETH` },
   ...(hook !== zeroAddress ? [{ name: dayName, key: KEYS.hook, value: hook }] : []),
+  // The rule of the day travels with the day: a reader with only the name can see the terms it was opened under,
+  // without decoding a factory event that has no getter.
+  { name: dayName, key: KEYS.reserve, value: formatEther(REQUIRED) },
+  { name: dayName, key: KEYS.floor, value: q96ToEth(FLOOR) },
+  { name: dayName, key: KEYS.supply, value: formatUnits(SUPPLY, 18) },
   { name: dayName, addr: auction },
   { name: ROOT, key: KEYS.next, value: DAY },
 ]));

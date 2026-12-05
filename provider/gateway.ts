@@ -1,25 +1,23 @@
-// provider/gateway.ts: the provider's inference gateway, a 402-style flow over the Redeemer.
+// provider/gateway.ts: the provider's inference gateway. This file supplies the chain and the model; the routes
+// themselves live in provider/app.ts so they can be tested over HTTP without either.
 //   POST /v1/jobs                {agent, prompt, credits?, source?} -> 402 {jobId, pay:{redeemer, credit, amount}}
 //   POST /v1/jobs/:id/complete   {txHash}                  -> 200 {output, verified, attempts}  (only if Spent matches)
-//   GET  /v1/jobs                                          -> the console's redemption feed
-//   GET  /v1/agent-log                                     -> the console's reasoning feed
-import express from 'express';
-import { existsSync, readFileSync } from 'node:fs';
-import { encodePacked, keccak256, parseEventLogs, type Address, type Hex } from 'viem';
+//   GET  /v1/day                 -> the running market, for the console's live band
+//   GET  /v1/tx/:hash            -> what a transaction did, decoded
+import { readFileSync } from 'node:fs';
+import { parseEventLogs, type Address, type Hex, type Log } from 'viem';
 import { publicClient, env, addr } from '../shared/config';
 import { redeemerAbi } from '../shared/abis';
 import { discover, type Day } from '../shared/ens';
 import { body, extract, uncovered } from '../shared/coverage';
-import { creditsToWei, maxTokensFor, maxWordsFor, weiToCredits } from '../shared/credits';
+import { maxTokensFor, maxWordsFor } from '../shared/credits';
 import { readMarket } from '../agents/market';
 import { decide } from '../agents/strategy';
 import { auctionAbi, q96ToEth } from '../shared/cca';
 import { inChunks } from '../shared/logs';
-import { decodeLogs, liveDayView } from '../shared/txview';
+import { decodeLogs, type LiveBid } from '../shared/txview';
+import { createApp, type Job } from './app';
 
-type Done = { output: string; txHash: Hex; verified: boolean; method: 'model' | 'extractive'; missing: number; attempts: number };
-type Job = { agent: Address; prompt: string; creditsWei: bigint; credit: Address; source?: string; done?: Done };
-const jobs = new Map<Hex, Job>();
 const redeemer = addr('REDEEMER');
 const ROOT = env('PROVIDER_ENS');
 
@@ -64,7 +62,7 @@ async function generate(system: string, user: string, maxTokens: number): Promis
  * With a source, the output has to cover every line of it or we try once more. test-3 returned an empty
  * completion and test-4 returned three invented headlines; a credit is supposed to buy work, not a coin flip.
  */
-async function complete(job: Job): Promise<Omit<Done, 'txHash'>> {
+async function complete(job: Job) {
   const maxTokens = maxTokensFor(job.creditsWei);
   const user = job.source ? `${job.prompt}\n\nText to summarise:\n${body(job.source)}` : job.prompt;
   const system = job.source ? SUMMARY_SYSTEM : 'You are a helpful assistant.';
@@ -85,73 +83,22 @@ async function complete(job: Job): Promise<Omit<Done, 'txHash'>> {
   return { output: fallback, verified: missing === 0, method: 'extractive' as const, missing, attempts };
 }
 
-const app = express();
-app.use(express.json());
-// CORS first, and the preflight answer has to carry the origin header too: sent before this middleware, the 204
-// looked fine in curl and the browser still blocked the POST behind it. Agents never preflight; a page does.
-app.use((_req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'content-type');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-  next();
-});
-app.use((req, res, next) => {
-  if (req.method === 'OPTIONS') return res.sendStatus(204);
-  next();
-});
-
-app.post('/v1/jobs', (req, res) => {
-  const { agent, prompt, credits = 1, source } = req.body as { agent: Address; prompt: string; credits?: number | string; source?: string };
-  if (!agent || !prompt) return res.status(400).json({ error: 'agent and prompt are required' });
-  if (!day) return res.status(503).json({ error: `no day resolved for ${ROOT}`, detail: dayError || 'still resolving' });
-  let creditsWei: bigint;
-  // A job may buy a fraction of a credit: an outbid bidder's dust is otherwise unspendable.
-  try { creditsWei = creditsToWei(credits); } catch (e) { return res.status(400).json({ error: (e as Error).message }); }
-  const jobId = keccak256(encodePacked(['address', 'string', 'uint256'], [agent, prompt, BigInt(Date.now())]));
-  jobs.set(jobId, { agent, prompt, creditsWei, credit: day.credit, source });
-  res.status(402).json({ jobId, pay: { redeemer, credit: day.credit, amount: creditsWei.toString(), fn: 'spend(address,uint256,bytes32)' } });
-});
-
-app.post('/v1/jobs/:id/complete', async (req, res) => {
-  const id = req.params.id as Hex;
-  const job = jobs.get(id);
-  if (!job) return res.status(404).json({ error: 'unknown job' });
-  if (job.done) return res.json(job.done); // idempotent
-  const receipt = await publicClient.waitForTransactionReceipt({ hash: req.body.txHash as Hex });
-  const paid = parseEventLogs({ abi: redeemerAbi, logs: receipt.logs, eventName: 'Spent' }).some(
-    (l) => l.address.toLowerCase() === redeemer.toLowerCase() && l.args.jobId === id &&
-      l.args.spender.toLowerCase() === job.agent.toLowerCase() &&
-      l.args.credit.toLowerCase() === job.credit.toLowerCase() && l.args.amount >= job.creditsWei,
-  );
-  if (!paid) return res.status(402).json({ error: 'no matching Spent event' });
-  const done = await complete(job);
-  job.done = { ...done, txHash: receipt.transactionHash };
-  res.json(job.done);
-});
-
-app.get('/v1/jobs', (_req, res) => res.json([...jobs.entries()].map(([id, j]) => ({
-  id, agent: j.agent, credits: weiToCredits(j.creditsWei), creditsWei: j.creditsWei.toString(),
-  prompt: j.prompt.slice(0, 120), sourceLen: j.source?.length ?? 0,
-  done: !!j.done, verified: j.done?.verified, method: j.done?.method, missing: j.done?.missing,
-  attempts: j.done?.attempts, output: j.done?.output?.slice(0, 400),
-}))));
-
-// ---- live market ---------------------------------------------------------------
-// The console polls this so a judge can watch a delivery day as it happens, served by the same process that
-// sells the credits. Bids are appended to a cache and only new blocks are scanned: the public RPC caps
-// eth_getLogs at a 10-block range, and a live panel cannot afford a full rescan per poll.
-type LiveBid = { owner: Address; credits: number; maxPriceEth: number; block: number };
+// Bids are appended to a cache and only new blocks are scanned: the public RPC caps eth_getLogs at a 10-block
+// range, and a live panel cannot afford a full rescan per poll.
 const bidCache = new Map<string, { scannedTo: bigint; bids: LiveBid[] }>();
 
-app.get('/v1/day', async (_req, res) => {
-  if (!day) return res.status(503).json({ error: `no day resolved for ${ROOT}`, detail: dayError || 'still resolving' });
-  try {
-    const m = await readMarket(day.auction);
-    const cache = bidCache.get(day.auction) ?? { scannedTo: m.startBlock - 1n, bids: [] as LiveBid[] };
+const app = createApp({
+  root: ROOT,
+  redeemer,
+  day: () => (day ? { name: day.name, auction: day.auction, credit: day.credit } : undefined),
+  dayError: () => dayError,
+  dayView: async (auction) => {
+    const m = await readMarket(auction);
+    const cache = bidCache.get(auction) ?? { scannedTo: m.startBlock - 1n, bids: [] as LiveBid[] };
     if (m.head > cache.scannedTo) {
       const from = cache.scannedTo + 1n > m.startBlock ? cache.scannedTo + 1n : m.startBlock;
       const fresh = await inChunks(from, m.head, (f, t) =>
-        publicClient.getContractEvents({ address: day!.auction, abi: auctionAbi, eventName: 'BidSubmitted', fromBlock: f, toBlock: t }));
+        publicClient.getContractEvents({ address: auction, abi: auctionAbi, eventName: 'BidSubmitted', fromBlock: f, toBlock: t }));
       for (const l of fresh) {
         // amount is currency (wei), not credits: the bid's credit count is its deposit divided by its ceiling.
         const amountEth = Number(l.args.amount!) / 1e18;
@@ -159,85 +106,38 @@ app.get('/v1/day', async (_req, res) => {
         cache.bids.push({ owner: l.args.owner!, credits: maxPriceEth > 0 ? amountEth / maxPriceEth : 0, maxPriceEth, block: Number(l.blockNumber) });
       }
       cache.scannedTo = m.head;
-      bidCache.set(day.auction, cache);
+      bidCache.set(auction, cache);
     }
-    res.json({ day: day.name, auction: day.auction, ...liveDayView(m, cache.bids), updatedAt: Math.floor(Date.now() / 1000) });
-  } catch (e) {
-    res.status(500).json({ error: String((e as Error).message).split('\n')[0].slice(0, 200) });
-  }
-});
-
-
-// ---- run an agent from the page -------------------------------------------------
-// Same persona files and the same guardrails the real agents use, so what a judge sees here is the code path that
-// bids on chain — minus the send. Nothing is signed and no funds move.
-const PROFILES = ['research', 'batch', 'monitor', 'treasury'];
-
-app.post('/v1/agents/decide', async (req, res) => {
-  const label = String((req.body ?? {}).agent ?? 'research');
-  if (!PROFILES.includes(label)) return res.status(400).json({ error: `agent must be one of ${PROFILES.join(', ')}` });
-  if (!day) return res.status(503).json({ error: `no day resolved for ${ROOT}`, detail: dayError || 'still resolving' });
-  try {
+    return { market: m, bids: cache.bids };
+  },
+  decideAgent: async (label) => {
     const profile = JSON.parse(readFileSync(`agents/profiles/${label}.json`, 'utf8'));
+    if (!day) throw new Error('no day resolved');
     const m = await readMarket(day.auction);
-    const started = Date.now();
     const decision = await decide(profile, m);
-    res.json({
-      agent: label, persona: profile.persona, walletCapEth: profile.walletCapEth,
-      day: day.name, sent: false, ms: Date.now() - started,
-      market: {
-        clearingEth: Number(m.clearingQ96) / 2 ** 96, soldPct: m.soldPct, floorEth: Number(m.floorQ96) / 2 ** 96,
-        head: Number(m.head), end: Number(m.endBlock), graduated: m.graduated,
-        phase: m.head < m.startBlock ? 'before' : m.head > m.endBlock ? 'settled' : 'bidding',
-      },
-      rationale: decision.plan.rationale,
-      asked: decision.plan.bids.map((b) => ({ kind: b.kind, credits: b.credits, maxPriceEth: b.maxPriceEth })),
-      bids: decision.bids.map((b) => ({ kind: b.kind, credits: b.credits, maxPriceEth: b.maxPriceEth,
-        amountEth: Number(b.amountWei) / 1e18 })),
-      dropped: decision.dropped, guardrails: decision.guardrails,
-    });
-  } catch (e) {
-    res.status(500).json({ error: String((e as Error).message).split('\n')[0].slice(0, 240) });
-  }
+    return { profile, market: m, decision };
+  },
+  receipt: async (hash: Hex) => {
+    const r = await publicClient.getTransactionReceipt({ hash });
+    return { transactionHash: r.transactionHash, blockNumber: r.blockNumber, status: r.status, to: r.to, logs: r.logs };
+  },
+  // A completion is served only for a payment that names this job, this agent and this credit.
+  paidFor: (job, jobId, receipt) =>
+    parseEventLogs({ abi: redeemerAbi, logs: receipt.logs as Log[], eventName: 'Spent' }).some(
+      (l) => l.address.toLowerCase() === redeemer.toLowerCase() && l.args.jobId === jobId &&
+        l.args.spender.toLowerCase() === job.agent.toLowerCase() &&
+        l.args.credit.toLowerCase() === job.credit.toLowerCase() && l.args.amount >= job.creditsWei,
+    ),
+  completeJob: complete,
+  agentLog: () => {
+    try {
+      const lines = readFileSync('agents/log.jsonl', 'utf8').trim().split('\n').slice(-200);
+      return lines.filter(Boolean).map((l) => JSON.parse(l));
+    } catch { return []; }
+  },
+  describeTx: (receipt) => decodeLogs(receipt.logs as Log[], [{ label: 'auction', abi: auctionAbi }, { label: 'redeemer', abi: redeemerAbi }]),
+  log: (msg) => console.warn(msg),
 });
-
-// ---- audit a transaction ----------------------------------------------------
-// Reads a hash and says what it did, decoded from the three contracts this project uses. A sceptical judge can
-// check any claim on the page without trusting the table it came from.
-app.get('/v1/tx/:hash', async (req, res) => {
-  const hash = String(req.params.hash);
-  if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) return res.status(400).json({ error: 'a transaction hash is 0x followed by 64 hex characters' });
-  try {
-    const rcpt = await publicClient.getTransactionReceipt({ hash: hash as Hex });
-    // Decoding lives in shared/txview.ts so it can be tested against logs built from the real ABIs.
-    const { events, summary } = decodeLogs(rcpt.logs, [
-      { label: 'auction', abi: auctionAbi },
-      { label: 'redeemer', abi: redeemerAbi },
-    ]);
-    res.json({ hash, block: Number(rcpt.blockNumber), status: rcpt.status, to: rcpt.to, logs: rcpt.logs.length, events, summary,
-      explorer: `https://sepolia.etherscan.io/tx/${hash}` });
-  } catch (e) {
-    res.status(404).json({ error: `not found on Sepolia: ${String((e as Error).message).split('\n')[0].slice(0, 140)}` });
-  }
-});
-
-// The console's reasoning feed: the agents' JSON-lines log, newest last.
-app.get('/v1/agent-log', (_req, res) => {
-  const lines = existsSync('agents/log.jsonl') ? readFileSync('agents/log.jsonl', 'utf8').trim().split('\n').slice(-200) : [];
-  res.json(lines.filter(Boolean).map((l) => JSON.parse(l)));
-});
-// The platform's health check needs a route that answers before the day resolves: a 503 readiness probe would
-// restart a service that is merely waiting on ENS.
-app.get('/healthz', (_req, res) => res.json({ ok: true, root: ROOT, day: day?.name ?? null, resolving: !day, error: dayError || undefined }));
-
-app.get('/', (_req, res) => res.json({
-  service: 'dayahead-gateway',
-  root: ROOT,
-  redeemer,
-  day: day?.name ?? null,
-  flow: ['POST /v1/jobs {agent, prompt, credits?, source?} -> 402 {jobId, pay}', 'POST /v1/jobs/:id/complete {txHash} -> {output, verified, attempts}'],
-  feeds: ['GET /v1/jobs', 'GET /v1/agent-log', 'GET /healthz'],
-}));
 
 const port = Number(process.env.PORT ?? 8787);
 app.listen(port, () => console.log(`gateway up on ${port} · ${ROOT}${day ? ` · ${day.name}` : ' · day unresolved'}`));

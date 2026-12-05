@@ -241,3 +241,13 @@ records are set by whoever the resolver recognises as the controller of the node
 is the account that registered the `eth` subnode, not necessarily the address users think of as "the owner", and the
 revert carries no error signature to tell you which. Any tool that publishes records should be explicit about which
 key it signs with, and print the block it landed in so the failure is visible rather than silent.
+
+## 18. A CCA bid cannot be withdrawn while the auction is open
+
+`exitBid` reverts with `AuctionIsNotOver()` (`0x00175ba8`) for the whole bidding window; the exit paths exist for
+settlement, not for changing your mind. The consequence for an agent design is not small: "raise my bid when I am
+outbid" cannot be implemented as exit-and-re-bid, because the first deposit stays locked until the auction ends.
+Updates have to be *additive* — a second bid at a higher ceiling — which means the capital requirement for a raise
+is the sum of both deposits, and an agent that does not check its balance before raising will simply revert. The
+integration docs read as if `exitBid` were available at any time, and nothing in the revert decodes against the
+published ABI, so this cost a mined failed transaction to find.

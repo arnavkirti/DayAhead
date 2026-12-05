@@ -110,7 +110,10 @@ if (bidIds.length === 0) {
 
 // 2b. Watch what is left of the window and raise a ceiling that the market has passed.
 //     An agent that can see it is losing and does nothing is choosing to lose; one that chases without a limit is
-//     choosing to overpay. Both are bounded here: two raises, and never above what the workload is worth.
+//     choosing to overpay. Both are bounded here: two raises, only what is spendable, and never above what the
+//     workload is worth. A raise adds a bid rather than replacing one, because a CCA bid cannot be withdrawn while
+//     the window is open (`exitBid` reverts `AuctionIsNotOver()`, 0x00175ba8) — so the first deposit stays locked
+//     until settlement and the check on the balance is the one that keeps this honest.
 const MAX_RAISES = 2;
 let raises = 0;
 try {
@@ -120,21 +123,27 @@ try {
     let acted = false;
     for (const w of [...watched]) {
       const standing = await standingBid(day.auction, w.id);
-      if (standing.exitedBlock !== 0n || standing.tokensFilled > 0n) continue;   // already out, or partly filled
+      if (standing.exitedBlock !== 0n || standing.tokensFilled > 0n) continue;   // already out, or already filling
       const valueCapQ96 = ethToQ96(String(profile.workload.find((x) => x.kind === w.kind)?.valueEthPerRequest ?? 0));
       const plan2 = planEscalation({ clearingQ96: live.clearingQ96, tickQ96: live.tickQ96, maxPriceQ96: standing.maxPriceQ96,
         credits: w.credits, valueCapQ96, blocksLeft: blocksLeft(live.head, live.endBlock) });
       if (!plan2) continue;
+      // The standing deposit is still locked: a raise has to be funded on top of it, not out of it.
+      const spendableNow = (await publicClient.getBalance({ address: me })) - GAS_RESERVE;
+      if (spendableNow < plan2.amountWei) {
+        log({ step: 'bid-update', day: day.name, kind: w.kind, bidId: String(w.id), skipped: true,
+          reason: `raising needs ${plan2.amountWei} wei on top of the standing deposit; ${spendableNow} is spendable` });
+        continue;
+      }
       try {
         const done = await escalate(wallet, day.auction, me, standing, plan2, deployBlock);
-        const at = bidIds.indexOf(w.id);
-        if (at >= 0) bidIds[at] = done.newId;
-        watched.splice(watched.indexOf(w), 1, { id: done.newId, kind: w.kind, credits: w.credits, maxPriceQ96: plan2.toQ96 });
+        // Both bids stay: the old one may still fill, so it keeps its place in the settle list.
+        bidIds.push(done.addedId);
+        watched.splice(watched.indexOf(w), 1, { id: done.addedId, kind: w.kind, credits: w.credits, maxPriceQ96: plan2.toQ96 });
         raises++;
         acted = true;
-        log({ step: 'bid-update', day: day.name, kind: w.kind, bidId: String(done.newId), replaced: String(w.id),
-          maxPriceQ96: plan2.toQ96, amountWei: plan2.amountWei, refundedWei: done.refundedWei,
-          reason: plan2.reason, tx: etherscan(done.hash), exitTx: etherscan(done.exitHash) });
+        log({ step: 'bid-update', day: day.name, kind: w.kind, bidId: String(done.addedId), raisedFrom: String(done.keptId),
+          maxPriceQ96: plan2.toQ96, amountWei: plan2.amountWei, reason: plan2.reason, tx: etherscan(done.hash) });
       } catch (e) {
         log({ step: 'bid-update', day: day.name, kind: w.kind, bidId: String(w.id), failed: true, reason: reason(e) });
       }

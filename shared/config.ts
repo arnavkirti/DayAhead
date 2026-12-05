@@ -30,8 +30,24 @@ export const publicClient = new Proxy({} as ReturnType<typeof buildClient>, {
 export const walletFor = (pkEnv: string) =>
   createWalletClient({ account: privateKeyToAccount(env(pkEnv) as Hex), chain: sepolia, transport: http(env('SEPOLIA_RPC_URL')) });
 
+/**
+ * A receipt, or an honest error. Sepolia's public RPC drops the wait often enough that a timeout was being reported as
+ * a failed settlement while the transaction had in fact been mined (test-16 logged two `settle-failed` lines for
+ * transactions that succeeded). A timeout is not a result: when the wait gives up, the receipt is looked up once more
+ * before anything calls it a failure.
+ */
+export async function receiptFor(hash: Hex) {
+  try {
+    return await publicClient.waitForTransactionReceipt({ hash, timeout: 120_000 });
+  } catch (e) {
+    const mined = await publicClient.getTransactionReceipt({ hash }).catch(() => undefined);
+    if (mined) return mined;
+    throw e;
+  }
+}
+
 export const send = async (hash: Promise<Hex>) => {
-  const receipt = await publicClient.waitForTransactionReceipt({ hash: await hash });
+  const receipt = await receiptFor(await hash);
   if (receipt.status !== 'success') throw new Error(`tx reverted: ${receipt.transactionHash}`);
   return receipt;
 };

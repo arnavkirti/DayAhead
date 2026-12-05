@@ -1,32 +1,34 @@
-// agents/escalate.ts: a live bid that gets outbid can raise its ceiling, once it knows what it is losing to.
+// agents/escalate.ts: a live bid that gets outbid can be topped up with a higher one.
 //
-// The auction is continuous, so the price to beat is observable. An agent that can see it and does nothing is
-// choosing to lose; an agent that chases it without a limit is choosing to overpay. This does the middle: exit the
-// standing bid (nothing has filled, so the deposit comes back whole) and re-bid at clearing + a margin, never above
-// what the workload is worth.
+// The obvious design — exit the standing bid and re-bid — does not exist in this market. `exitBid` reverts with
+// `AuctionIsNotOver()` (0x00175ba8) while the window is open: a CCA bid cannot be withdrawn mid-auction, only at
+// settlement. So the only way an agent can raise its ceiling while bidding runs is to place a *second* bid at a
+// higher price. The first deposit stays committed until the auction ends, which means a raise costs real capital and
+// has to be bounded by what is actually spendable — not by a preference.
+//
+// Both bids then settle normally: whichever filled claims its credits, the other exits at settlement and refunds.
 import { parseEventLogs, type Address } from 'viem';
-import { publicClient, type Wallet } from '../shared/config';
-import { auctionAbi, prevTickHint, roundUpToTick, type Cp } from '../shared/cca';
-import { inChunks } from '../shared/logs';
+import { publicClient, receiptFor, type Wallet } from '../shared/config';
+import { auctionAbi, prevTickHint, roundUpToTick } from '../shared/cca';
 import { initializedTicks } from './bid';
 import { weiForCredits } from './strategy';
 
-export type Standing = { id: bigint; credits: number; maxPriceQ96: bigint; tokensFilled: bigint; exitedBlock: bigint };
+export type Standing = { id: bigint; maxPriceQ96: bigint; tokensFilled: bigint; exitedBlock: bigint };
 
-/** The bid as the auction holds it: what it asked, what it has filled, whether it has already left. */
+/** The bid as the auction holds it: its ceiling, what has filled, whether it already left. */
 export async function standingBid(auction: Address, id: bigint): Promise<Standing> {
   const b = await publicClient.readContract({
     address: auction, abi: auctionAbi, functionName: 'bids', args: [id],
   }) as { exitedBlock: bigint; maxPrice: bigint; tokensFilled: bigint };
-  return { id, credits: 0, maxPriceQ96: b.maxPrice, tokensFilled: b.tokensFilled, exitedBlock: b.exitedBlock };
+  return { id, maxPriceQ96: b.maxPrice, tokensFilled: b.tokensFilled, exitedBlock: b.exitedBlock };
 }
 
 export type Escalation = { toQ96: bigint; amountWei: bigint; reason: string };
 
 /**
  * What a standing bid should be raised to, if anything. Undefined means "leave it alone": the bid is still in the
- * money, it has already filled something (exiting a filled bid is a different, more expensive operation), the
- * remaining window is too short to be worth a transaction, or the price needed is above what the work is worth.
+ * money, the remaining window is too short to be worth a transaction, or the price needed is above what the work is
+ * worth. `blocksLeft` is checked because a raise in the last blocks pays gas to lose anyway.
  */
 export function planEscalation(args: {
   clearingQ96: bigint; tickQ96: bigint; maxPriceQ96: bigint; credits: number; valueCapQ96: bigint;
@@ -42,34 +44,26 @@ export function planEscalation(args: {
   if (toQ96 <= maxPriceQ96) return undefined;                            // nothing to gain
   if (toQ96 > valueCapQ96) return undefined;                             // the work is not worth it
   return { toQ96, amountWei: weiForCredits(credits, toQ96),
-    reason: `outbid: clearing ${(Number(clearingQ96) / 2 ** 96).toExponential(2)} ≥ ceiling ${(Number(maxPriceQ96) / 2 ** 96).toExponential(2)}` };
+    reason: `outbid: clearing ${eth(clearingQ96)} ≥ ceiling ${eth(maxPriceQ96)}` };
 }
 
-/** Exit a bid that has filled nothing and place the raised one. Returns the new bid id and both hashes. */
+const eth = (q96: bigint) => (Number(q96) / 2 ** 96).toExponential(2);
+
+/** Place the raised bid. The standing one is left alone — it cannot be withdrawn, and it may still fill. */
 export async function escalate(
   wallet: Wallet, auction: Address, owner: Address, bid: Standing, plan: Escalation, deployBlock: bigint,
 ) {
-  const exitHash = await wallet.writeContract({ address: auction, abi: auctionAbi, functionName: 'exitBid', args: [bid.id] });
-  const exitRcpt = await publicClient.waitForTransactionReceipt({ hash: exitHash });
-  const [exited] = parseEventLogs({ abi: auctionAbi, logs: exitRcpt.logs, eventName: 'BidExited' });
-  if (exited && exited.args.tokensFilled! > 0n)
-    throw new Error(`bid ${bid.id} filled ${exited.args.tokensFilled} while exiting; not re-bidding`);
-
+  if (bid.exitedBlock !== 0n) throw new Error(`bid ${bid.id} has already exited; nothing to raise`);
   const hint = prevTickHint(await initializedTicks(auction, deployBlock > 2n ? deployBlock : 0n), plan.toQ96);
   const { request } = await publicClient.simulateContract({
     account: wallet.account, address: auction, abi: auctionAbi, functionName: 'submitBid',
     args: [plan.toQ96, plan.amountWei, owner, hint, '0x'], value: plan.amountWei,
   });
   const hash = await wallet.writeContract(request);
-  const rcpt = await publicClient.waitForTransactionReceipt({ hash });
+  const rcpt = await receiptFor(hash);
   const [submitted] = parseEventLogs({ abi: auctionAbi, logs: rcpt.logs, eventName: 'BidSubmitted' });
   if (!submitted) throw new Error('the raised bid did not produce a BidSubmitted event');
-  return {
-    exited: bid.id, newId: submitted.args.id!, exitHash, hash,
-    refundedWei: exited?.args.currencyRefunded ?? 0n,
-  };
+  return { addedId: submitted.args.id!, keptId: bid.id, hash, amountWei: plan.amountWei };
 }
 
-/** Checkpoint blocks, for the caller that wants to know when the window closes. */
 export const blocksLeft = (head: bigint, endBlock: bigint) => (endBlock > head ? endBlock - head : 0n);
-export type { Cp };

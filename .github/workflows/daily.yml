@@ -61,6 +61,23 @@ jobs:
           GATEWAY_MODEL: ${{ secrets.LLM_MODEL }}
         run: npx tsx scripts/day-cycle.ts
 
+      # Rebuild the console from the log the day just wrote. The snapshot is committed, so the page a judge opens
+      # is always a record of a run that happened — never a live query that could be empty when they arrive.
+      - name: rebuild the console snapshot
+        run: npm run web:snapshot
+
+      - name: commit the snapshot and the log
+        run: |
+          git config user.name  "dayahead bot"
+          git config user.email "bot@dayahead.eth"
+          git add agents/log.jsonl web/public/snapshot.json
+          if git diff --cached --quiet; then
+            echo "nothing changed — the day wrote nothing"
+          else
+            git commit -m "day $(date -u +%F): opened, bid, settled, swept; console snapshot rebuilt"
+            git push
+          fi
+
       # The evidence is the log, so it is kept even when the run fails: an agent that could not pay is as much a
       # result as one that could, and the console's snapshot is built from these lines.
       - uses: actions/upload-artifact@v4

@@ -24,7 +24,7 @@ Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)*
 | --- | --- |
 | CCA auction created, funded, graduated | working: 8 of 12 days graduated, 0.1507 ETH raised and 0.0886 ETH refunded in total |
 | Agents discover the day from ENS, no hardcoded addresses | working |
-| LLM picks tiers, guardrails enforce the value cap and budget | working; deposit sizing fixed after test-4; 64 unit tests over strategies, guardrails, the panel and the gateway views |
+| LLM picks tiers, guardrails enforce the value cap and budget | working; deposit sizing fixed after test-4; 79 tests over strategies, guardrails, rate limits, the panel, the gateway views and the gateway's own HTTP routes |
 | Exit, claim, spend a credit, receive a completion | working: 15 completions, 14 coverage-verified, the odd one out reported as unverified |
 | A completion checked against its source, with a retry and an extractive fallback | working; caught an empty output and a clean retry (test-5) |
 | Sweep currency and unsold credits | working and idempotent (test-3, test-4, test-5 graduated; test-7 unsold tokens, which is not graduation-gated) |
@@ -33,16 +33,16 @@ Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)*
 | Rejection of an unapproved auction | **captured on test-6** as a mined failed tx |
 | Console | **all panels shipped**: problem, mechanism, per-day market, one credit's life, agents, governance verdicts, history, feed, limits |
 | `monitor` agent | ran from test-6 onwards; on test-12 it bid 200 credits and redeemed a 560-character verified completion |
-| Policy published in ENS (`dayahead.policy.*`) | working: republished on every daily approval — 10 auctions and 2 redeemers as of test-12 |
-| Escalating an outbid standing bid | **armed, unit-tested, never fired on chain**: the exit-then-re-bid path has no transaction yet |
+| Policy and terms published in ENS | working: `dayahead.policy.*` republished on every daily approval (13 auctions, 2 redeemers), and every day carries `reserve`/`floor`/`supply` |
+| Escalating an outbid standing bid | **proven on test-16**: the clearing reached a bid's ceiling, the agent added a higher one, and the raise is a mined transaction |
 | A day that does not graduate, with real bids and logged refunds | **done on test-7**: 0.01485 ETH raised against 0.03, four bids, four refund txs, 0.02395 ETH returned, unsold supply swept back |
 
 ## What this is aimed at, and the evidence for each
 
 | Track | What we built with it | Where to check it |
 | --- | --- | --- |
-| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: twelve days created, funded and settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 17 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
-| **ENS** | Discovery is the mechanism, not decoration: each day is published as text records under `test-N.dayahead.eth` on an ENSv2 permissioned resolver (auction, credit, window, agents, gateway, redeemer). Agents and the console start from a name and nothing else; the treasurer's daily approval is read from that record, and `dayahead.policy.*` on the same name publishes the guard's whitelists so the rule is auditable without a dashboard | `shared/ens.ts`, `provider/open-day.ts`, `governance/approve-day.ts` |
+| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: twelve days created, funded and settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 18 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
+| **ENS** | Discovery is the mechanism, not decoration: each day is published as text records under `test-N.dayahead.eth` on an ENSv2 permissioned resolver (auction, credit, window, agents, gateway, redeemer). Agents and the console start from a name and nothing else; the treasurer's daily approval is read from that record, `dayahead.policy.*` on the same name publishes the guard's whitelists, and `dayahead.reserve`/`floor`/`supply` on each day publish the terms it was opened under, so both are auditable from the name alone | `shared/ens.ts`, `provider/open-day.ts`, `governance/approve-day.ts` |
 | **Bloxchain — Governed agent** | A treasury agent with no funds of its own: it signs a meta-request, a broadcaster pays gas, and a `BasicAccount` with `GuardController` + `RuntimeRBAC` decides whether the call is allowed. Both verdicts are mined — an allowed bid and a rejected bid into an unapproved auction | `governance/`, `04` and `05` in the console |
 
 ## The console
@@ -61,13 +61,16 @@ browser, no live polling, and every figure on it is traceable to a transaction t
 - **06 history** — every day so far side by side, read back from the auctions
 - **memory** — before deciding, each agent is given the last five days' clearing and how often its own bids
   filled (`shared/history.ts`), and the day panel prints **forecast vs actual** side by side
-- **escalation** — a plain agent watches its own standing bids and, if the clearing passes one, exits it (nothing
-  has filled, so the deposit comes back whole) and re-bids at clearing + two ticks, at most twice and never above
-  what the workload is worth (`agents/escalate.ts`)
+- **escalation** — a plain agent watches its own standing bids and, if the clearing passes one, raises its ceiling
+  by placing a second bid at clearing + two ticks (`agents/escalate.ts`). It cannot withdraw the first one: a CCA
+  bid is only exitable once the auction is over (`exitBid` reverts `AuctionIsNotOver()`), so a raise is funded on
+  top of the standing deposit, at most twice, never above the value of the work
 - **one credit's life** — bid → fill → claim → spend → completion, five steps and five links, picked from the
   newest day where an agent both claimed and redeemed
 - **policy in ENS** — `dayahead.policy.*` text records carry the treasurer's whitelists, republished on every daily
   approval; the account's own list is still the authority and the console shows both
+- **the day's rule in ENS** — `dayahead.reserve`, `dayahead.floor` and `dayahead.supply` on each day record the
+  terms it was opened under, so a reader with only the name can see what the auction had to raise
 - **04 agents → run one yourself** — pick a persona and let it decide against the live market: real model, real
   guardrails, nothing signed (`POST /v1/agents/decide`)
 - **07 feed → check any transaction** — paste a Sepolia hash and the page decodes it into plain English, so a
@@ -80,6 +83,12 @@ locals or parameters.
 A job may buy a fraction of a credit (`npm run redeem -- batch all test-5`), so an outbid bidder's dust is
 spendable rather than stranded — verified on test-5 to the wei.
 
+The gateway has limits, because its endpoints spend a real model key: a per-caller token bucket (3 decisions at
+once, 6 a minute; 20 transaction reads a minute) and a daily budget shared by everyone (120 decisions, 200 jobs,
+5,000 transaction reads). Over the limit it answers `429` with `Retry-After` and says which limit was hit, and
+`GET /healthz` reports what is left of today's budget rather than leaving it a mystery. The limits are in
+`provider/app.ts`, tested over HTTP in `provider/app.test.ts`, and change nothing about the flow below.
+
 One honest caveat. Delivery is off-chain: the gateway trusts the `Spent` event and returns text no contract can
 check. It is now checked against a supplied source before it is served, which is a demo-grade answer, not a
 verifiable-compute one. `docs/IMPLEMENTATION.md` says what would replace it.
@@ -90,8 +99,10 @@ verifiable-compute one. `docs/IMPLEMENTATION.md` says what would replace it.
 agents in parallel until they settle → sweep. It skips the open step if that day is already published, so a retry
 cannot deploy a second auction on top of yesterday's, and `DRY=1` prints the plan without sending anything.
 
-`.github/workflows/daily.yml` runs it on a 06:17 UTC schedule, which is what turns this from a sequence of demos
-into a market that exists while nobody is watching.
+`.github/workflows/daily.yml` runs it on a 06:17 UTC schedule and then rebuilds `web/public/snapshot.json` and
+commits it, so the console redeploys itself and the history table grows without anyone at the keyboard. That is what
+turns this from a sequence of demos into a market that exists while nobody is watching — once someone accepts the
+custody trade-off below and adds the keys.
 
 **Custody, stated plainly:** that workflow needs hot Sepolia keys as repository secrets
 (`PROVIDER_PK`, `OWNER_PK`, `BROADCASTER_PK`, `AGENT_*_PK`, plus the RPC and model keys). The wallets hold test
@@ -120,6 +131,11 @@ npm run contracts:build && npm run contracts:test      # forge build + forge tes
 7. After the auction: `npm run provider:sweep -- <day>`.
 
 Diagnostics: `npm run check-ens` prints every record `discover()` reads.
+
+Optional, and each one is a single command with a written-up result in `docs/RUNS.md`:
+`npm run gov:publish-rules` backfills a day's ENS terms, `npm run gov:publish-policy` republishes the guard policy,
+`npm run prove:escalation -- <day>` builds the outbid situation and makes the escalation path happen on chain, and
+`npm run day` runs a whole day unattended.
 
 ## Layout
 

@@ -78,8 +78,10 @@ It needs hot Sepolia keys as CI secrets; the trade-off is named in the README ra
 sleeps, and it has **no rate limit or token budget** — the public endpoints spend a real Groq key, which is the next
 thing to fix. Completions are verified by *coverage* against the source — every promised line present — not by a
 second model, so "verified" does not mean "correct" (14 of 15 verified; the fifteenth is shown as unverified, not
-hidden). The escalation loop is armed and unit-tested but **never fired on chain**: no ceiling has been passed yet,
-so the exit-then-re-bid path has no transaction to show. The daily workflow exists, but nobody has run it unattended
+hidden). The escalation loop is proven once, by a scripted scenario rather than a lucky day: on test-16 the clearing reached
+a bid's ceiling and the agent added a higher bid
+([`0x283b5749…`](https://sepolia.etherscan.io/tx/0x283b574945056e6d9b63eb7eb0e912b926f60483749eac9d3f3dd29cc390ecfb)).
+It fires rarely in ordinary days — four small bidders rarely push the clearing past anyone's ceiling. The daily workflow exists, but nobody has run it unattended
 — it needs hot Sepolia keys as repository secrets, and until someone accepts that custody trade-off it is a
 capability, not evidence.
 
@@ -99,7 +101,7 @@ command and the order to run them in.
 
 ## Where the interesting engineering is
 
-- [`FEEDBACK.md`](FEEDBACK.md) — 17 findings from building on Uniswap's CCA, ENSv2 and Bloxchain, each with the
+- [`FEEDBACK.md`](FEEDBACK.md) — 18 findings from building on Uniswap's CCA, ENSv2 and Bloxchain, each with the
   call that disagreed with the documentation. This is the part other teams will reuse.
 - [`docs/RUNS.md`](docs/RUNS.md) — every run, with addresses, blocks and hashes, including the runs that failed.
 - [`shared/panel.ts`](shared/panel.ts) — the console's numbers are computed from the agent log under test, so the

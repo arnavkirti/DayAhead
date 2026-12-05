@@ -47,6 +47,39 @@ Bidders: research `0x1f9A7E57A2EE739cE3cD27Ed579005EA705bE8fB` (630.64 credits l
 4. **Bids buy more credits than the plan asks for.** CCA bids are currency bids: monitor asked for 200 credits, deposited 0.004 ETH, and received 302.62 credits at the 1.336e-5 clearing price. `agents/strategy.ts` sizes the deposit as `credits × expectedClearing`, so the `credits` field in the log is a request, not a bound.
 5. **test-4 completed the loop but the completions are unusable.** monitor returned three invented headlines (an Optimism–Apple partnership, a zkSync "Era 2.0" launch); research refused to summarise news from its own future. The product works; the demo output does not.
 
+## Test-16: the escalation path, made to happen
+
+`agents/escalate.ts` had unit tests and no transaction. Ordinary days never push the clearing past anyone's
+ceiling, so the situation was built on purpose with `npm run prove:escalation -- test-16`:
+
+- A (research) took the whole supply at a low ceiling — 1,000 credits at 1.04e-5
+  ([`0x4a8af47b…`](https://sepolia.etherscan.io/tx/0x4a8af47b380df55d90a3e00b407ea1dc44ea53334c0f51d38c70582eadda85c4)).
+- B (batch) demanded 500 credits at a higher one — 1.2e-5
+  ([`0x459272ac…`](https://sepolia.etherscan.io/tx/0x459272ac177a4f7adf6d47635270febf841f253324e84ba8c1ac65639bacaed7)),
+  which pushed the clearing to A's exact ceiling.
+- A read the market, planned a raise to clearing + two ticks, and placed it: **1.06e-5**
+  ([`0x283b5749…`](https://sepolia.etherscan.io/tx/0x283b574945056e6d9b63eb7eb0e912b926f60483749eac9d3f3dd29cc390ecfb)).
+
+Outcome: **graduated, 990 credits sold for 0.010492 ETH at 1.06e-5** — the clearing is exactly the price the raised
+bid set, which is the escalation doing its job rather than merely being logged. Currency and unsold supply swept at
+12276250/12276251 ([`0x69ff23c0…`](https://sepolia.etherscan.io/tx/0x69ff23c03122d7f7c8e62a5c49518e04bd53b9873fd9717af5a53c596715651b),
+[`0x2cebb342…`](https://sepolia.etherscan.io/tx/0x2cebb3429579196f4052d79a09a8ad59e874f58c8f6be5c3faf5041b4116f17b)).
+
+**What this run taught, and changed.** Two things, both fixed rather than noted:
+
+1. The first attempt tried to exit the standing bid and re-bid and reverted with `AuctionIsNotOver()` (`0x00175ba8`):
+   a CCA bid cannot be withdrawn while the window is open. The agent design was wrong, not the market — a raise is
+   *additive*, funded on top of the locked deposit, which is why `agents/run.ts` checks spendable balance before
+   raising. See `FEEDBACK.md` §18.
+2. Both settlement transactions were reported as `settle-failed` while in fact being mined: the RPC dropped the
+   confirmation wait and the code treated a timeout as a result. `shared/config.ts` now looks the receipt up once
+   before calling anything a failure (`receiptFor`), because "I stopped waiting" and "it failed" are different
+   claims.
+
+`test-15` is the abandoned first attempt at this run — a 21-block window opened to rehearse, where the bids landed
+and the exit reverted. It is left in the history rather than deleted: 990 unsold credits swept, nothing raised,
+which is the correct end for an auction whose only bidders left.
+
 ## Test-12: twelve days, the sweeps still correct
 
 Auction `0xf55A705F…7b16`, credit `0x4c1aba27…eb1ab`, blocks 12272027–12272148. Graduated: **995 of 1,000 credits sold for 0.0195

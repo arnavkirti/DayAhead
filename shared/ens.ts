@@ -29,6 +29,11 @@ export const KEYS = {
   policyBid: 'dayahead.policy.bid',
   policySpend: 'dayahead.policy.spend',
   policyUpdated: 'dayahead.policy.updated',
+  // The day's rule, on the day: what it must raise to graduate, its floor, and its size. A reader with only the
+  // name can see the terms the auction was opened under, without decoding a factory event.
+  reserve: 'dayahead.reserve',
+  floor: 'dayahead.floor',
+  supply: 'dayahead.supply',
 } as const;
 
 export type Rec = { name: string; key: string; value: string } | { name: string; addr: Address };
@@ -46,7 +51,11 @@ export async function writeRecords(wallet: WalletClient, client: PublicClient, r
   });
 }
 
-export type Day = { label: string; name: string; auction: Address; credit: Address; window: [bigint, bigint]; hook?: Address };
+export type Day = {
+  label: string; name: string; auction: Address; credit: Address; window: [bigint, bigint]; hook?: Address;
+  /** The terms the day was opened under, when it published them: graduate above `reserveEth`, floor `floorEth`. */
+  reserveEth?: number; floorEth?: number; supplyCredits?: number;
+};
 
 /** Everything an agent or the console needs, starting from nothing but the provider's name.
  *  `dayLabel` reads a day other than `dayahead.next`, which is what sweeping an older day needs. */
@@ -58,11 +67,19 @@ export async function discover(client: PublicClient, root: string, dayLabel?: st
   if (!gateway || !redeemer || !next) throw new Error(`${root} is missing DayAhead records`);
   const label = dayLabel ?? next;
   const dayName = `${label}.${root}`;
-  const [auction, credit, window, hook] = await Promise.all([
+  const [auction, credit, window, hook, reserve, floor, supply] = await Promise.all([
     text(dayName, KEYS.auction), text(dayName, KEYS.credit), text(dayName, KEYS.window), text(dayName, KEYS.hook),
+    text(dayName, KEYS.reserve), text(dayName, KEYS.floor), text(dayName, KEYS.supply),
   ]);
   if (!auction || !credit || !window) throw new Error(`${dayName} is missing auction records`);
   const [s, e] = window.split('-').map(BigInt);
-  const day: Day = { label, name: dayName, auction: auction as Address, credit: credit as Address, window: [s, e], hook: (hook || undefined) as Address | undefined };
+  const day: Day = {
+    label, name: dayName, auction: auction as Address, credit: credit as Address, window: [s, e],
+    hook: (hook || undefined) as Address | undefined,
+    // Optional: days opened before these records existed simply do not have them.
+    reserveEth: reserve ? Number(reserve) : undefined,
+    floorEth: floor ? Number(floor) : undefined,
+    supplyCredits: supply ? Number(supply) : undefined,
+  };
   return { gateway, redeemer: redeemer as Address, day, agentLabels: agents ? agents.split(',') : [] };
 }

@@ -70,7 +70,7 @@ test('decodeLogs: an unrelated event is kept but gets no sentence, and an empty 
 
 test('liveDayView: a day that has not opened reports no clearing price', () => {
   const m = { head: 100n, startBlock: 110n, endBlock: 230n, clearingQ96: ethToQ96('0.00001'),
-    soldPct: 0, supply: 1_000n * 10n ** 18n, raisedWei: 0n, graduated: false };
+    soldPct: 0, supply: 1_000n * 10n ** 18n, raisedWei: 0n, graduated: false, floorQ96: 1n };
   const view = liveDayView(m, []);
   assert.equal(view.phase, 'before');
   assert.equal(view.clearingEth, 0);           // the floor is not a price when the door is shut
@@ -79,7 +79,7 @@ test('liveDayView: a day that has not opened reports no clearing price', () => {
 
 test('liveDayView: mid-auction reports the schedule released so far and every bid seen', () => {
   const m = { head: 170n, startBlock: 110n, endBlock: 230n, clearingQ96: ethToQ96('0.000015'),
-    soldPct: 50, supply: 1_000n * 10n ** 18n, raisedWei: 7_500_000_000_000_000n, graduated: false };
+    soldPct: 50, supply: 1_000n * 10n ** 18n, raisedWei: 7_500_000_000_000_000n, graduated: false, floorQ96: 1n };
   const view = liveDayView(m, [{ owner: '0xbE73', credits: 800, maxPriceEth: 0.000015, block: 120 }]);
   assert.equal(view.phase, 'bidding');
   assert.equal(view.clearingEth, 0.000015);
@@ -90,7 +90,7 @@ test('liveDayView: mid-auction reports the schedule released so far and every bi
 
 test('liveDayView: past the end block the day is settled, whatever the clearing says', () => {
   const m = { head: 231n, startBlock: 110n, endBlock: 230n, clearingQ96: ethToQ96('0.00002'),
-    soldPct: 100, supply: 1_000n * 10n ** 18n, raisedWei: 19_000_000_000_000_000n, graduated: true };
+    soldPct: 100, supply: 1_000n * 10n ** 18n, raisedWei: 19_000_000_000_000_000n, graduated: true, floorQ96: ethToQ96('0.00001') };
   const view = liveDayView(m, []);
   assert.equal(view.phase, 'settled');
   assert.equal(view.graduated, true);

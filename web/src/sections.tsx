@@ -173,6 +173,13 @@ export function Market({ snaps }: { snaps: Run[] }) {
             )}
             <dt>sold</dt><dd>{c.soldCredits?.toFixed(2)} of {c.supplyCredits} credits</dd>
             <dt>swept</dt><dd>{c.graduated ? `currency at ${c.sweepCurrencyBlock}, unsold at ${c.sweepUnsoldBlock}` : `unsold supply at ${c.sweepUnsoldBlock}`}</dd>
+            <dt>rule (ENS)</dt>
+            <dd>
+              {c.rule?.reserveEth !== undefined
+                ? `raise ${eth(c.rule.reserveEth)} ETH · floor ${exp(c.rule.floorEth ?? 0)} · ${c.rule.supplyCredits} credits`
+                : <span className="dim">no rule record on this day</span>}
+              <span className="dimmer"> · read from {day.label}.dayahead.eth</span>
+            </dd>
           </dl>
           <div style={{ marginTop: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: 'var(--dimmer)' }} className="mono">

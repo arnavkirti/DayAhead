@@ -6,6 +6,8 @@ export type Chain = {
   graduated?: boolean; raisedEth?: number; clearingEth?: number; soldCredits?: number; supplyCredits?: number;
   requiredEth?: number; floorEth?: number; startBlock?: number; endBlock?: number; sweepCurrencyBlock?: number;
   sweepUnsoldBlock?: number; credit?: string; partial?: string; curve?: { block: number; clearingEth: number }[];
+  /** The day's terms as published on its ENS record; the factory decode is the chain's word for the same thing. */
+  rule?: { reserveEth?: number; floorEth?: number; supplyCredits?: number };
 };
 export type Bid = { agent: string; kind: string; credits: number; maxPriceEth: number; amountEth: number; bidId?: string; tx?: string };
 export type Run = {

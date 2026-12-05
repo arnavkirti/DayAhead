@@ -55,10 +55,14 @@ export function decodeLogs(logs: readonly Log[], abis: readonly NamedAbi[]): Dec
  * The market state a running day should report. Pure so the numbers the console prints can be asserted: the sold
  * count is derived from the release schedule, and a day that has not opened yet must not claim a clearing price.
  */
-export function liveDayView(m: {
+/** Just enough of a market read to render a live day: the fields agents/market.ts returns, structurally. */
+export type Market = {
   head: bigint; startBlock: bigint; endBlock: bigint; clearingQ96: bigint; soldPct: number;
-  supply: bigint; raisedWei: bigint; graduated: boolean;
-}, bids: { owner: string; credits: number; maxPriceEth: number; block: number }[]) {
+  supply: bigint; raisedWei: bigint; graduated: boolean; floorQ96: bigint;
+};
+export type LiveBid = { owner: string; credits: number; maxPriceEth: number; block: number };
+
+export function liveDayView(m: Market, bids: LiveBid[]) {
   const phase = m.head < m.startBlock ? 'before' : m.head > m.endBlock ? 'settled' : 'bidding';
   return {
     phase,

@@ -71,6 +71,9 @@ for (const r of rs) {
       soldCredits: Number(cleared) / 1e18, supplyCredits: Number(supply) / 1e18,
       startBlock: Number(start), endBlock: Number(end), sweepCurrencyBlock: Number(sweepC), sweepUnsoldBlock: Number(sweepT),
       requiredEth: req?.requiredEth, floorEth: req?.floorEth, credit: found.day.credit, curve,
+      // The terms as published on the day's own ENS record. The factory decode above is the chain's word; these are
+      // what a reader with only the name would find, which is the point of publishing them.
+      rule: { reserveEth: found.day.reserveEth, floorEth: found.day.floorEth, supplyCredits: found.day.supplyCredits },
     };
   } catch (e) {
     facts = { partial: String((e as Error).message).split('\n')[0].slice(0, 160) };

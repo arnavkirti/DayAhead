@@ -1,6 +1,6 @@
 // agents/bid.ts: submit a bid with the cheapest valid tick hint.
 import { parseEventLogs, type Address } from 'viem';
-import { publicClient, type Wallet } from '../shared/config';
+import { publicClient, receiptFor, type Wallet } from '../shared/config';
 import { auctionAbi, prevTickHint } from '../shared/cca';
 import { inChunks } from '../shared/logs';
 
@@ -25,7 +25,7 @@ export async function submitBid(
     args: [maxPriceQ96, amountWei, owner, hint, '0x'], value: amountWei,
   });
   const hash = await wallet.writeContract(request);
-  const receipt = await publicClient.waitForTransactionReceipt({ hash });
+  const receipt = await receiptFor(hash);
   const [ev] = parseEventLogs({ abi: auctionAbi, logs: receipt.logs, eventName: 'BidSubmitted' });
   return { bidId: ev.args.id, hash };
 }
