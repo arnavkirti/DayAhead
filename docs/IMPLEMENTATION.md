@@ -519,6 +519,23 @@ Written the same way the rest of this document is: a list of things that are not
    that cannot lie about a run — but it means a judge watching mid-day sees the live band and yesterday's history.
 
 
+## The offline demo
+
+`npm run demo` exists so that "clone it and see" is true for someone with no Sepolia ETH:
+
+1. `anvil --fork-url $SEPOLIA_RPC_URL` — the fork already holds the factory, the Redeemer, the guard account and the
+   ENS name, so nothing is redeployed.
+2. The demo funds the seven wallets it uses with fork-ETH (`anvil_setBalance`), which is the point: worthless money
+   on a worthless chain.
+3. It starts the gateway against the fork and republishes `dayahead.gateway` to it — on the fork, a local write.
+4. `scripts/day-cycle.ts <label>` runs unchanged, with `DEMO_BLOCKS` widening the window so the fork's block clock
+   cannot eat it during setup.
+5. The summary is read back from the auction, not from the log.
+
+Two compromises, both visible in the output: a fork has **no ENSv2 gateway**, so `discover()` falls back to the
+`.day-<label>.json` sidecar `open-day.ts` writes and logs `discovery stubbed for the offline demo` every time; and
+the block clock is fast-forwarded, so the day takes minutes rather than a day.
+
 ## Testing, demo runbook and submission
 
 **Tests, cheapest first.** All three run in `.github/workflows/ci.yml` on every push, with no secrets.

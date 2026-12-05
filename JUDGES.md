@@ -8,6 +8,18 @@ Live console: **<https://dayahead.vercel.app>** · Hosted gateway: **<https://da
 
 ---
 
+## 0. Run it yourself, in one command — 6 min, no keys
+
+```bash
+git clone --recurse-submodules https://github.com/arnavkirti/DayAhead && cd DayAhead
+npm install && npm run demo
+```
+
+That forks Sepolia into a local chain, funds its own wallets on the fork, opens a delivery day, has the treasurer
+approve it, runs all four agents, settles, sweeps, and prints what the auction did. Nothing is real ETH, nothing
+needs a funded key, and no part of it is staged — it is `scripts/day-cycle.ts`, the same script the 06:17 UTC
+workflow runs. Takes about six minutes on a laptop.
+
 ## 1. A market, not a diagram — 15 s
 
 Open the console. Under the title, the **live band** is the current delivery day, polled from the gateway every

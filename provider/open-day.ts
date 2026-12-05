@@ -15,9 +15,20 @@ const SUPPLY = 1_000n * 10n ** 18n;                 // 1,000 credits; 1 credit =
 const TICK = Q96 / 10_000_000n;                     // 1e-7 ETH per credit
 const FLOOR = TICK * 100n;                          // 1e-5 ETH per credit (must be a multiple of TICK)
 // 60% over 120 blocks, 40% in the last block (~24 min). FAST=1: 60% over 20 blocks, 40% in the last (~4 min) for dry runs.
-const STEPS = process.env.FAST === '1'
-  ? [{ mps: 300_000, blocks: 20 }, { mps: 4_000_000, blocks: 1 }]
-  : [{ mps: 50_000, blocks: 120 }, { mps: 4_000_000, blocks: 1 }];
+// DEMO_BLOCKS exists because the offline demo spends real seconds on setup (deploying, approving) while its fork
+// keeps mining, so a 21-block window can close before the agents arrive. It sets the window length explicitly.
+const DEMO_BLOCKS = Number(process.env.DEMO_BLOCKS ?? 0);
+// The steps must sum to MPS exactly, so a custom window is computed rather than guessed: 60% spread over the
+// window and the remaining 40% released in the last block.
+const stepsFor = (n: number) => {
+  const first = Math.max(1, Math.floor(6_000_000 / (n - 1)));
+  return [{ mps: first, blocks: n - 1 }, { mps: 10_000_000 - first * (n - 1), blocks: 1 }];
+};
+const STEPS = DEMO_BLOCKS > 1
+  ? stepsFor(DEMO_BLOCKS)
+  : process.env.FAST === '1'
+    ? [{ mps: 300_000, blocks: 20 }, { mps: 4_000_000, blocks: 1 }]
+    : [{ mps: 50_000, blocks: 120 }, { mps: 4_000_000, blocks: 1 }];
 // Graduation threshold: half the supply at the floor by default. REQUIRED_RAISE overrides it, which is how a
 // non-graduating day is opened on purpose: set it above what the agents can raise and the day must fail to
 // graduate, so every bid takes the full-refund exit path.

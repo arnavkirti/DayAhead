@@ -16,6 +16,9 @@ budget and a max price with an LLM behind hard limits. Credits they win are spen
 completions. One agent bids from a Bloxchain-governed account that can only bid in auctions its treasurer
 approved.
 
+**Run the whole market locally in one command** — `npm run demo` forks Sepolia, opens a day, has the treasurer
+approve it, runs four agents, settles and sweeps. No funded wallet, no keys, about six minutes.
+
 Full guide, parameters, roadmap and demo script: **[docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)**.
 Every address, hash and number from the Sepolia runs: **[docs/RUNS.md](docs/RUNS.md)**.
 Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)**.

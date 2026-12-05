@@ -24,7 +24,9 @@ const RPC = `http://127.0.0.1:${PORT}`;
 // A fresh label per run: reusing one means the fork already has that day settled, and the demo would print
 // "already published and settled" instead of a day. That happened, and it looked like a broken demo.
 const LABEL = process.env.DEMO_LABEL ?? `demo-${new Date().toISOString().slice(11, 19).replace(/:/g, '')}`;
-const BLOCK_TIME = process.env.DEMO_BLOCK_TIME ?? '0.5';
+const BLOCK_TIME = process.env.DEMO_BLOCK_TIME ?? '0.25';
+// Long enough that the slow part of the setup (open + approve, about 100s on a fork) cannot eat the window.
+const DEMO_BLOCKS = process.env.DEMO_BLOCKS ?? '1200';
 
 if (!process.env.SEPOLIA_RPC_URL && existsSync('.env')) {
   process.env.SEPOLIA_RPC_URL = parseEnv(readFileSync('.env', 'utf8')).SEPOLIA_RPC_URL;
@@ -72,6 +74,9 @@ for (let i = 0; i < 60; i++) {
   await sleep(500);
   try { await capture('cast', ['block-number', '--rpc-url', RPC]); break; } catch { /* still booting */ }
 }
+// Mining is left entirely to anvil's --block-time. Both ways of pushing it from here made it stop confirming
+// (automine + interval stopped mining outright; setIntervalMining alone timed a write out), which is the sort of
+// thing only running it teaches.
 
 // ---- 2. the wallets -------------------------------------------------------------------------------------------
 // The same keys as .env, on a chain where their ETH costs nothing. A fork of Sepolia already has their balances,
@@ -102,6 +107,10 @@ const env: NodeJS.ProcessEnv = {
   GATEWAY_PUBLIC_URL: `http://127.0.0.1:${GATEWAY_PORT}`,
 };
 for (const k of Object.keys(env)) if (env[k] === '') delete env[k];
+// FAKE_AUCTION and LOOKALIKE are for the rejection demo; left set, the treasurer points at an auction that closed
+// weeks ago and the demo dies with "open a fresh lookalike first" — which is exactly what happened the first time.
+delete env.FAKE_AUCTION;
+delete env.LOOKALIKE;
 
 console.log('▶ starting the gateway against the fork');
 const gateway = spawn('npx', ['tsx', 'provider/gateway.ts'], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env } });
@@ -131,7 +140,7 @@ await run('npx', ['tsx', 'scripts/demo-set-gateway.ts', `http://127.0.0.1:${GATE
 console.log('\n▶ the day: open → approve → four agents → sweep (this is scripts/day-cycle.ts, unchanged)\n');
 const started = Date.now();
 try {
-  await run('npx', ['tsx', 'scripts/day-cycle.ts', LABEL], { ...env, FAST: '1', DEMO_WINDOW: '1', DEMO: '1' });
+  await run('npx', ['tsx', 'scripts/day-cycle.ts', LABEL], { ...env, FAST: '1', DEMO_WINDOW: '1', DEMO: '1', DEMO_BLOCKS });
 } catch (e) {
   console.error(`\n✗ the day did not finish: ${(e as Error).message}`);
   console.error(gatewayLog.split('\n').slice(-12).join('\n'));
@@ -148,8 +157,25 @@ const settled = lines.filter((e) => e.step === 'settled');
 const redeemed = lines.filter((e) => e.step === 'redeemed');
 const bids = lines.filter((e) => e.step === 'bid');
 const secs = Math.round((Date.now() - started) / 1000);
-console.log(`\n✔ day ${day} in ${secs}s · ${bids.length} bid(s) · graduated ${settled.some((e) => e.graduated)}`);
-console.log(`  credits sold   ${settled[0]?.totalCleared ?? '—'}`);
+// Read the result off the fork's auction rather than the log: the log says what the agents did, the contract says
+// what actually happened, and a demo that reports its own success is not evidence of anything.
+const auction = lines.find((e) => e.auction)?.auction as string | undefined;
+const call = async (fn: string, fmt = (v: bigint) => String(v)) => {
+  if (!auction) return '—';
+  try {
+    // `cast call` prints "990000000000000000000 [9.9e20]", so the number is the first token, not the whole line.
+    const raw = (await capture('cast', ['call', auction, fn, '--rpc-url', RPC])).trim().split(/\s+/)[0];
+    return fmt(BigInt(raw));
+  } catch { return '—'; }
+};
+const sold = await call('totalCleared()(uint256)', (v) => (Number(v) / 1e18).toFixed(2));
+const raised = await call('currencyRaised()(uint256)', (v) => (Number(v) / 1e18).toFixed(6));
+const clearing = await call('clearingPrice()(uint256)', (v) => (Number(v) / 2 ** 96).toExponential(2));
+const graduated = await call('isGraduated()(bool)', (v) => (v === 1n ? 'yes' : 'no')).catch(() => '—');
+console.log(`\n✔ day ${day} in ${secs}s`);
+console.log(`  auction        ${auction ?? '—'}`);
+console.log(`  graduated      ${graduated} · ${sold} credits sold · ${raised} ETH raised · clearing ${clearing}`);
+console.log(`  bids           ${bids.length} on chain (${lines.filter((e) => e.step === 'bid-skipped').length} refused by the guardrails and logged)`);
 console.log(`  completions    ${redeemed.length} (${redeemed.filter((e) => e.verified).length} verified)`);
 for (const r of redeemed.slice(0, 2)) console.log(`   · ${r.agent}: ${String(r.output ?? '').slice(0, 90)}…`);
 console.log('\nNothing above touched the real chain: it is a fork, the ETH is worthless, and the log entry is real.');
