@@ -22,7 +22,7 @@ Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)*
 
 | Leg | State |
 | --- | --- |
-| CCA auction created, funded, graduated | working: 8 of 12 days graduated, 0.1507 ETH raised and 0.0886 ETH refunded in total |
+| CCA auction created, funded, graduated | working: 10 of 14 days graduated, 0.1678 ETH raised and 0.0886 ETH refunded in total |
 | Agents discover the day from ENS, no hardcoded addresses | working |
 | LLM picks tiers, guardrails enforce the value cap and budget | working; deposit sizing fixed after test-4; 79 tests over strategies, guardrails, rate limits, the panel, the gateway views and the gateway's own HTTP routes |
 | Exit, claim, spend a credit, receive a completion | working: 15 completions, 14 coverage-verified, the odd one out reported as unverified |
@@ -41,7 +41,7 @@ Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)*
 
 | Track | What we built with it | Where to check it |
 | --- | --- | --- |
-| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: twelve days created, funded and settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 18 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
+| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: fourteen days created, funded and settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 18 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
 | **ENS** | Discovery is the mechanism, not decoration: each day is published as text records under `test-N.dayahead.eth` on an ENSv2 permissioned resolver (auction, credit, window, agents, gateway, redeemer). Agents and the console start from a name and nothing else; the treasurer's daily approval is read from that record, `dayahead.policy.*` on the same name publishes the guard's whitelists, and `dayahead.reserve`/`floor`/`supply` on each day publish the terms it was opened under, so both are auditable from the name alone | `shared/ens.ts`, `provider/open-day.ts`, `governance/approve-day.ts` |
 | **Bloxchain — Governed agent** | A treasury agent with no funds of its own: it signs a meta-request, a broadcaster pays gas, and a `BasicAccount` with `GuardController` + `RuntimeRBAC` decides whether the call is allowed. Both verdicts are mined — an allowed bid and a rejected bid into an unapproved auction | `governance/`, `04` and `05` in the console |
 
@@ -75,10 +75,10 @@ browser, no live polling, and every figure on it is traceable to a transaction t
   guardrails, nothing signed (`POST /v1/agents/decide`)
 - **07 feed → check any transaction** — paste a Sepolia hash and the page decodes it into plain English, so a
   sceptical judge can audit any claim here without trusting the table it came from (`GET /v1/tx/:hash`)
-- **08 what it cost us** — the findings that changed the code, and the known limits
+- **08 what building it taught us** — the six findings that changed the code, and the known limits
 
-`forge build` clean, `forge test` 8/8, `npm run test:guardrails` 9/9, `npm test` 35/35, `npm run typecheck` clean with no unused
-locals or parameters.
+`forge build` clean, `forge test` 8/8, `npm run test:guardrails` 14/14, `npm test` 79/79 (no network needed), and
+`npm run typecheck` clean with no unused locals or parameters.
 
 A job may buy a fraction of a credit (`npm run redeem -- batch all test-5`), so an outbid bidder's dust is
 spendable rather than stranded — verified on test-5 to the wei.
@@ -141,12 +141,17 @@ Optional, and each one is a single command with a written-up result in `docs/RUN
 
 ```text
 contracts/   CapacityCredit, Redeemer, BidCapHook and their Foundry tests
-shared/      cca.ts (auction ABI, Q96 maths, exit planner), ens.ts (discovery), abis.ts, config.ts
-provider/    open-day.ts, setup-ens.ts, gateway.ts, sweep.ts
-agents/      llm.ts, market.ts, strategy.ts, bid.ts, settle.ts, redeem.ts, run.ts, profiles/
-governance/  blox.ts, mint-account.ts, configure.ts, check.ts, approve-day.ts, governed-agent.ts
-web/         Vite + React console
-docs/        IMPLEMENTATION.md (the guide), RUNS.md (Sepolia evidence)
+shared/      cca.ts (auction ABI, Q96 maths, exit planner), ens.ts (discovery), config.ts, abis.ts,
+             panel.ts (the console's numbers), history.ts (the agents' memory), txview.ts (receipt decoding),
+             ratelimit.ts (the gateway's two buckets), credits.ts, coverage.ts, errors.ts, logs.ts, dotenv.ts
+provider/    open-day.ts, setup-ens.ts, sweep.ts, and the gateway split into app.ts (routes, testable)
+             and gateway.ts (the chain and the model)
+agents/      llm.ts, market.ts, strategy.ts, bid.ts, escalate.ts, settle.ts, redeem.ts, run.ts, eventlog.ts,
+             source.ts, profiles/ (four personas)
+governance/  blox.ts, mint-account.ts, configure.ts, check.ts, approve-day.ts, policy.ts, governed-agent.ts
+scripts/     day-cycle.ts (a whole day unattended), snapshot.ts, prove-escalation.ts, publish-day-rules.ts
+web/         Vite + React console, built from web/public/snapshot.json
+docs/        IMPLEMENTATION.md (the guide), RUNS.md (Sepolia evidence), VIDEO.md (the demo script)
 ```
 
 ## Licence

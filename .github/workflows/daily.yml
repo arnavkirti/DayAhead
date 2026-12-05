@@ -13,6 +13,10 @@ on:
   schedule:
     - cron: '17 6 * * *'          # 06:17 UTC, before the day's delivery window opens
   workflow_dispatch:               # and on demand, which is how you rehearse it
+    inputs:
+      label:
+        description: 'Day label (default: auto-YYYYMMDD). Use a new one to open a new day.'
+        required: false
 
 concurrency:
   group: daily
@@ -22,6 +26,28 @@ jobs:
   cycle:
     runs-on: ubuntu-latest
     timeout-minutes: 90            # a day is 121 blocks ≈ 25 min, plus setup and settlement
+    env:
+      SEPOLIA_RPC_URL: ${{ secrets.SEPOLIA_RPC_URL }}
+      PROVIDER_ENS: ${{ secrets.PROVIDER_ENS }}
+      REDEEMER: ${{ secrets.REDEEMER }}
+      GATEWAY_PUBLIC_URL: ${{ secrets.GATEWAY_PUBLIC_URL }}
+      # wallets
+      PROVIDER_PK: ${{ secrets.PROVIDER_PK }}
+      OWNER_PK: ${{ secrets.OWNER_PK }}
+      BROADCASTER_PK: ${{ secrets.BROADCASTER_PK }}
+      AGENT_GOVERNED_PK: ${{ secrets.AGENT_GOVERNED_PK }}
+      AGENT_RESEARCH_PK: ${{ secrets.AGENT_RESEARCH_PK }}
+      AGENT_BATCH_PK: ${{ secrets.AGENT_BATCH_PK }}
+      AGENT_MONITOR_PK: ${{ secrets.AGENT_MONITOR_PK }}
+      # governance addresses
+      GOVERNED_ACCOUNT: ${{ secrets.GOVERNED_ACCOUNT }}
+      BROADCASTER_ADDRESS: ${{ secrets.BROADCASTER_ADDRESS }}
+      RECOVERY_ADDRESS: ${{ secrets.RECOVERY_ADDRESS }}
+      # the model
+      LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
+      GATEWAY_MODEL: ${{ secrets.LLM_MODEL }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,29 +63,7 @@ jobs:
       - run: npm run contracts:build   # open-day reads contracts/out for the credit's ABI and bytecode
 
       - name: run the day
-        env:
-          SEPOLIA_RPC_URL: ${{ secrets.SEPOLIA_RPC_URL }}
-          PROVIDER_ENS: ${{ secrets.PROVIDER_ENS }}
-          REDEEMER: ${{ secrets.REDEEMER }}
-          GATEWAY_PUBLIC_URL: ${{ secrets.GATEWAY_PUBLIC_URL }}
-          # wallets
-          PROVIDER_PK: ${{ secrets.PROVIDER_PK }}
-          OWNER_PK: ${{ secrets.OWNER_PK }}
-          BROADCASTER_PK: ${{ secrets.BROADCASTER_PK }}
-          AGENT_GOVERNED_PK: ${{ secrets.AGENT_GOVERNED_PK }}
-          AGENT_RESEARCH_PK: ${{ secrets.AGENT_RESEARCH_PK }}
-          AGENT_BATCH_PK: ${{ secrets.AGENT_BATCH_PK }}
-          AGENT_MONITOR_PK: ${{ secrets.AGENT_MONITOR_PK }}
-          # governance addresses
-          GOVERNED_ACCOUNT: ${{ secrets.GOVERNED_ACCOUNT }}
-          BROADCASTER_ADDRESS: ${{ secrets.BROADCASTER_ADDRESS }}
-          RECOVERY_ADDRESS: ${{ secrets.RECOVERY_ADDRESS }}
-          # the model
-          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
-          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-          LLM_MODEL: ${{ secrets.LLM_MODEL }}
-          GATEWAY_MODEL: ${{ secrets.LLM_MODEL }}
-        run: npx tsx scripts/day-cycle.ts
+        run: npx tsx scripts/day-cycle.ts ${{ inputs.label || '' }}
 
       # Rebuild the console from the log the day just wrote. The snapshot is committed, so the page a judge opens
       # is always a record of a run that happened — never a live query that could be empty when they arrive.
@@ -75,6 +79,9 @@ jobs:
             echo "nothing changed — the day wrote nothing"
           else
             git commit -m "day $(date -u +%F): opened, bid, settled, swept; console snapshot rebuilt"
+            # Someone may have pushed while the day was running (25 minutes is long enough). Rebase rather than
+            # fail: the snapshot is a generated file, so the newest build wins and nothing is lost.
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
             git push
           fi
 

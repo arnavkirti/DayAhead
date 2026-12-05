@@ -1,124 +1,172 @@
-# The two-and-a-half minute video
+# The demo video
 
-Record this at 1920×1080, 30 fps, no cursor jitter. Two tabs open before you start: **the console**
-(`dayahead.vercel.app`) and a terminal at the repo root. Close everything else — notifications are the fastest way
-to make a demo look unserious.
+**Verdict on the previous version of this file: the content was strong and the numbers were stale.** It said "twelve
+auctions" when there were fourteen, "fifty-three tests" in the narration beside "64 tests" on screen, and it spent
+none of its 2:35 on ENS — one of the three tracks this is submitted to. It also gave no production direction beyond
+"don't jitter", which is the difference between a demo that is credible and one that looks recorded in a hurry.
 
-If you would rather not speak, every line below works as a caption. Nothing on screen is staged: every hash in this
-script is a real transaction, and the numbers come from the same snapshot the page reads.
+This version fixes all three. Nine shots, 2:45, and every shot is either evidence or a claim you can check in one
+click on the next screen.
 
 ---
 
-## Before you press record (2 minutes)
+## The one idea
+
+> A judge remembers **one number and one joke**. Ours: *"995 of 1,000 credits sold to four AI agents, and the losing
+> bidder got a refund you can click."* Everything else is supporting evidence. Say that sentence in the first 15
+> seconds and again, in different words, in the last 15. Everything in between proves it.
+
+## Pre-flight, 5 minutes before you record
 
 ```bash
-# 1. a day that is running right now, so the live band moves during the video
+# 1. a day running right now, so the live band actually moves on camera
 DEMO_WINDOW=1 npm run provider:open-day -- demo
 npm run gov:approve-day
-# 2. the four agents, in the background: they wait for the window and bid on their own
 npm run agent -- research &  npm run agent -- batch &  npm run agent -- monitor &
 npm run gov:agent -- treasury &
+
+# 2. warm the hosted gateway (it sleeps on a free instance), so no spinner appears on camera
+curl -s https://dayahead-gateway.onrender.com/healthz
+curl -s https://dayahead-gateway.onrender.com/v1/day
 ```
 
-Wait until section **03** shows a non-zero clearing price and at least one bid, then start recording. If the band
-says *opens soon*, give it five minutes — a static clock in a live-market demo undercuts everything after it.
+Then, in this order:
+
+1. Open `dayahead.vercel.app` in Chrome. **Zoom to 110%**, hide the bookmarks bar, close every other tab, turn off
+   notifications, set the window to exactly 1920×1080.
+2. Open the terminal at the repo root in a second window. Font **16 pt minimum, 18 pt preferred**. Dark theme, empty
+   scrollback, `clear` before every command.
+3. Open on standby, to be cut in: Etherscan for the `Spent` tx, and the GitHub Actions page of the last `daily` run.
+4. Check the live band is past "opens soon" and showing a clearing price. If it says the century is coming, wait five
+   minutes — a frozen clock in a live-market demo poisons everything after it.
 
 ---
 
-## Shot 1 · 0:00–0:15 · The claim
+## The look, in one page
 
-**Screen:** bare console, hero visible, live band ticking.
+This is what separates "a screen recording" from "a demo".
 
-> "AI agents buy inference the way you buy a coffee: at the moment of use, at the spot price, and if they lose the
-> race they get nothing. DayAhead puts capacity on a schedule — a provider auctions tomorrow's capacity today."
+| Thing | Do this | Why |
+| --- | --- | --- |
+| Capture | OBS (or QuickTime) at **1920×1080, 60 fps**, H.264 ~14 Mbps, 48 kHz audio | 60 fps makes scrolling and the live band read as live. 30 fps looks like a screenshot reel. |
+| Browser | 110% zoom, dark mode, no bookmarks bar, one window, no extensions | The page is designed for wide dark screens; at 100% the text is small on a laptop. |
+| Terminal | 18 pt mono, dark theme, no prompt decorations, one command per line | Judges read the terminal on a laptop, in a tab, at arm's length. |
+| Cursor | Move **deliberately, then stop, then click**. A click ring (Screen Studio, Cursorful, or Zoom's preference) | A hunting cursor is the single loudest signal that nobody rehearsed. |
+| Zoom | 1.6–2× push-in for 1.5 s on the one number that matters per shot (clearing price, hash, guardrail line) | It tells the eye where to look, which is what a speaker's gesture does. |
+| Cuts | Hard cuts only. No crossfades, no slides, no zoom-blur | Motion transitions read as filler. |
+| Lower thirds | One line, mono, bottom-left, 2 s: `tx 0x283b5749… · Sepolia` | Lets you keep talking instead of reading a hash aloud. |
+| Music | A quiet ambient bed at about −28 dB, ducked under the voice | Silence makes a demo feel unfinished; a loud bed makes it feel like an ad. |
+| Captions | Burn in the four numbers, or fix YouTube's auto-captions by hand | Half of judging happens muted. |
+| Colour | Record on the same display you designed on, no HDR, no True Tone | Dark mint UI shifts noticeably under True Tone; it will look muddy in the upload. |
+| Length | 2:45. If you overrun, cut shot 7, never shot 2 or 5 | The market and the leash are the submission. |
 
-*Point at the live band:* "that is a delivery day running right now. Every blue tick is a bid landing."
+**Record shot by shot, not in one take.** Cut between shots. Inside a shot, never cut. The previous version of this
+file said "one take if you can" — that is wrong advice for a 2:45 explainer: it invites fumbles on camera in exchange
+for continuity no judge can perceive across a shot boundary.
 
-## Shot 2 · 0:15–0:35 · The market is a real auction
+---
 
-**Screen:** scroll to **03**, click through `test-5` → `test-7` → `test-9`.
+## The shots
 
-> "Twelve auctions on Sepolia. This one graduated: 995 of a thousand credits sold at 1.5e-5, and the seller swept
-> the proceeds. This one did not graduate — you can see the four refunds, each one a transaction."
+### Shot 1 · 0:00–0:12 · Cold open
 
-**Click the refund tx.** Etherscan opens: 0.012 ETH in, 0.012 ETH out, `tokensFilled: 0`.
+**Screen:** the console, hero and live band, already mid-day. Bids ticking in.
 
-> "A losing bidder's money comes back. It is not burned and it is not stranded."
+> "Four AI agents just bought tomorrow's inference capacity at auction — and if they lose, their money comes back."
 
-## Shot 3 · 0:35–0:55 · Why it exists
+*Cut to nothing; no logo, no title card. The first frame is evidence.*
 
-**Screen:** scroll to **01 · Why this exists**.
+### Shot 2 · 0:12–0:34 · The market is a real auction
 
-> "Three things pushed this design. Spot buying is a race the agent cannot win twice — this agent priced at 1.33e-5
-> and the auction cleared at 1.407e-5 in the block its bid landed. An outbid bidder's refund used to be worth less
-> than one credit — 0.3936 credits, unspendable. So the gateway charges fractional credits now, and this
-> transaction spends exactly that number of wei."
+**Screen:** **03**, click `test-16` → `test-12` → `test-7`.
 
-**Click the `0xb6de30fe…` link.** Etherscan shows `amount = 393634840871022613`.
+> "Fourteen auctions on Sepolia. This one graduated — 990 of a thousand credits at 1.06e-5, and the seller swept the
+> proceeds. This one missed its reserve, so every bidder exited for a full refund."
 
-## Shot 4 · 0:55–1:20 · The agent with a leash
+**Click a refund tx.** Etherscan: value in, value out, `tokensFilled: 0`.
 
-**Screen:** **05 · An agent with money and a leash**.
+> "Nobody's money is burned and nobody's money is stranded."
 
-> "The treasury agent has no funds of its own. It signs a request, a broadcaster pays gas, and a Bloxchain account
-> decides whether the call is allowed. The treasurer names which contracts and functions may be called — and can
-> change that list without redeploying anything."
+### Shot 3 · 0:34–0:52 · ENS is the interface
 
-*Show the two verdicts side by side.*
+**Screen:** **02**, the ENS step, then **05** and the `policy (ENS)` row. Terminal: `npm run check-ens`.
 
-> "Same account, same function, two auctions. The one the treasurer approved is mined and successful. The one
-> nobody approved is mined and **failed** — status zero, `TargetNotWhitelisted`. The rejection is on chain, so you
-> can audit the policy, not just the happy path."
+> "There is no config file. Each day is text records under its own name — auction, credit, window, agents, gateway —
+> plus the terms it was opened under and the treasurer's whitelist. An agent starts from a name and finds the market."
 
-## Shot 5 · 1:20–1:45 · The AI, driven by you
+*Lower third:* `dayahead.eth · 13 auctions authorised · 2 redeemers`
+
+### Shot 4 · 0:52–1:12 · One credit's life
+
+**Screen:** **03**, the credit strip.
+
+> "One credit, followed end to end: bid, filled at the clearing, claimed, spent, and a completion that was checked
+> against its source. Five steps, five links."
+
+**Click step 04.** Etherscan: `Spent`, amount `1000000000000000000`.
+
+> "A credit is a real claim on real work, and you can see where it went."
+
+### Shot 5 · 1:12–1:34 · The agent with a leash
+
+**Screen:** **05**.
+
+> "The treasury agent holds no funds of its own. It signs a request, a broadcaster pays gas, and a Bloxchain account
+> decides whether the call is allowed. Same account, same function, two auctions:"
+
+*Point at each line in turn.*
+
+> "approved — mined, successful. Never approved — mined, and **failed**. The rejection is a transaction, so you can
+> audit the policy instead of taking the happy path on trust."
+
+### Shot 6 · 1:34–1:52 · The AI, driven by you
 
 **Screen:** **04**, click `monitor`, press **let it decide**.
 
-> "This is the hosted gateway doing a real decision: it loads the agent's profile, calls the model against the live
-> market, and passes the result through the guardrails that run before any transaction exists. It stops there —
-> nothing is signed."
+> "This is the hosted gateway making a real decision: the agent's profile, the live market, the model, then the
+> guardrails that run before any transaction exists. It stops before signing — you are watching the thinking, not a
+> transfer."
 
-*Let the rationale appear, then point at the guardrail line if one shows.*
+### Shot 7 · 1:52–2:10 · When it is losing, it says so
 
-> "If a bid breaks the value cap or the wallet budget, you see it scaled or dropped here instead of on chain."
+**Screen:** **03** → `test-16` bids, or **07** with the raise hash.
 
-## Shot 6 · 1:45–2:05 · Audit it yourself
+> "Here the clearing reached a bid's ceiling. The agent could not withdraw — a CCA bid is only exitable after the
+> auction — so it added a higher one. The auction settled at exactly that raised price."
 
-**Screen:** **07**, paste `0x105a54c2842a5ee818d78120dce906deb5a28bee8dd423fce5becfc21e72eaec`, press decode.
+*Lower third:* `0x283b5749… · 1.06e-5 · the price it set`
 
-> "I do not want you to trust the table, so paste any hash and the page decodes it: a credit spend, one credit
-> burned, the job id, the spender. That is the same service that runs the market answering."
+### Shot 8 · 2:10–2:26 · Audit it yourself
 
-## Shot 7 · 2:05–2:25 · What is actually running
+**Screen:** **07**, paste the `Spent` hash, decode.
 
-**Screen:** terminal.
+> "I don't want to be trusted, so the page decodes any hash you give it: the event, the amount, the job. Same service
+> that runs the market answering."
 
-```bash
-npm test            # 64 tests, no network
-(cd contracts && forge test)   # 8 tests
-npm run day         # one whole delivery day: open, approve, four agents, sweep
-```
+### Shot 9 · 2:26–2:45 · What actually runs, and what doesn't
 
-> "Fifty-three unit tests, eight contract tests, CI green. `npm run day` is a whole delivery day in one command, and
-> a GitHub schedule runs it — so the history table grows without me at the keyboard."
+**Screen:** the GitHub Actions `daily` run, green, then **08**.
 
-## Shot 8 · 2:25–2:35 · The honest ending
+> "This runs itself on a schedule: open a day, approve it, four agents, sweep — and the console rebuilds from the log
+> afterwards. One provider, Sepolia only, ETH only, and completions are checked by coverage rather than correctness.
+> It is a working market, not a finished product."
 
-**Screen:** **08 · What building this taught us**, then the known-limits card.
-
-> "Four of those findings came from runs that disagreed with the documentation — the full list, with the calls
-> that produced them, is in `FEEDBACK.md`. One provider, Sepolia only, ETH only; completions are verified by
-> coverage, not correctness. It is a working market, not a finished product."
-
-**End card:** `dayahead.vercel.app` · `github.com/arnavkirti/DayAhead` · `JUDGES.md`
+**End card, 3 s:** `dayahead.vercel.app` · `github.com/arnavkirti/DayAhead` · `JUDGES.md`
 
 ---
 
-## Recording notes
+## Script discipline
 
-- Record in one take if you can; cuts make judges suspect the flow. Two takes is fine, rehearse once muted.
-- Keep the terminal font at 16 pt or larger — it is read on a laptop in a tab next to nine other projects.
-- If the gateway is cold (free instance sleeps), the live band says so in amber. Press **refresh** once and move
-  on; that honesty reads better than a frozen spinner.
-- Do not narrate the code. Narrate what a judge can verify in one click.
-- Upload unlisted to YouTube, put the link at the top of the README and in the submission form.
+- Narrate what a judge can **verify in one click**. Never narrate internals you cannot show.
+- One number per sentence. "990 of a thousand at 1.06e-5" lands; "0.010492 ETH raised against 0.005 reserve at a
+  clearing of 1.06e-5" does not.
+- Say the words *auction*, *refund*, *leash*, *audit* — the four ideas. Skip "utilise", "seamless", "revolutionary".
+- If something on screen fails, keep it. A live band that says "gateway waking" for two seconds is more credible than
+  a perfect take.
+
+## After the record
+
+1. Upload **unlisted** to YouTube, 1080p, with chapters (the nine shot times above) in the description.
+2. Fix the auto-captions — the hashes and "Bloxchain" will be mangled.
+3. Put the link at the top of `README.md`, in `JUDGES.md`, and in the submission form.
+4. Keep `docs/VIDEO.md` and the recorded video in sync: if a number changes in the repo, say so on screen.

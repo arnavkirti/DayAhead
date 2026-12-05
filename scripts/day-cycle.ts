@@ -7,6 +7,7 @@
 import { spawn } from 'node:child_process';
 import { publicClient, env } from '../shared/config';
 import { discover } from '../shared/ens';
+import { readMarket } from '../agents/market';
 
 const label = process.argv[2] ?? `auto-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
 const ROOT = env('PROVIDER_ENS');
@@ -41,12 +42,20 @@ const step = async (name: string, fn: () => Promise<void>) => {
 // A day that already exists is not reopened: the scheduler can retry a failed run without deploying another
 // credit and another auction on top of yesterday's.
 let alreadyOpen = false;
+let closed = false;
 try {
   const found = await discover(publicClient, ROOT, label);
   alreadyOpen = Boolean(found.day.auction);
+  // A retry after the window shut must not send four agents into a finished auction. The first unattended run
+  // proved this the hard way: its day succeeded and its follow-up step failed, so the obvious retry would have
+  // had every agent bidding on an auction that had already settled.
+  if (alreadyOpen) {
+    const m = await readMarket(found.day.auction);
+    closed = m.head > m.endBlock;
+  }
 } catch { alreadyOpen = false; }
 
-console.log(`day ${label} · ${alreadyOpen ? 'already published, skipping open' : 'not published yet'}`);
+console.log(`day ${label} · ${alreadyOpen ? `already published${closed ? ' and settled' : ''}, skipping open` : 'not published yet'}`);
 
 if (!alreadyOpen) {
   await step('open the day', () => npm('provider:open-day', [label], { DEMO_WINDOW: '1' }));
@@ -55,14 +64,18 @@ await step('treasurer approves the auction', () => npm('gov:approve-day'));
 
 // The four agents run in parallel, as they do for a human: they wait for startBlock themselves, bid, wait for
 // endBlock, exit or claim, and redeem a completion through the gateway named in ENS.
-await step('four agents', async () => {
-  await Promise.all([
-    npm('agent', ['research']),
-    npm('agent', ['batch']),
-    npm('agent', ['monitor']),
-    npm('gov:agent', ['treasury']),
-  ]);
-});
+if (closed) {
+  console.log('· agents skipped: this day has already settled, so there is nothing left to bid for');
+} else {
+  await step('four agents', async () => {
+    await Promise.all([
+      npm('agent', ['research']),
+      npm('agent', ['batch']),
+      npm('agent', ['monitor']),
+      npm('gov:agent', ['treasury']),
+    ]);
+  });
+}
 
 await step('sweep', () => npm('provider:sweep', [label]));
 console.log(DRY ? `\nplan for ${label}.${ROOT} — nothing was sent` : `\nday ${label} complete · ${label}.${ROOT}`);

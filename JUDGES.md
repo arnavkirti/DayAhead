@@ -65,8 +65,8 @@ this page's claims without trusting the page.
 
 ## What is actually proven, and what is not
 
-**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): twelve delivery days, eight of
-them graduating, 0.1507 ETH raised and 0.0886 ETH refunded in total; four agents bidding in one day; both CCA exit paths; a governed bid, exit, claim and spend through
+**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): fourteen delivery days, ten of
+them graduating, 0.1678 ETH raised and 0.0886 ETH refunded in total; four agents bidding in one day; both CCA exit paths; a governed bid, exit, claim and spend through
 a Bloxchain account; a mined rejection; a non-graduating day with four refunds; fractional credits spent at wei
 precision; completions coverage-verified against their source text; the gateway hosted and serving completions.
 
@@ -91,7 +91,7 @@ capability, not evidence.
 git clone --recurse-submodules https://github.com/arnavkirti/DayAhead
 npm install
 cp .env.example .env          # an RPC URL and an LLM key; no funded wallet is needed to read anything
-npm test                      # 64 tests, no network
+npm test                      # 79 tests, no network
 (cd contracts && forge test)  # 8 tests
 npm run web                   # the console builds its snapshot and serves it
 ```

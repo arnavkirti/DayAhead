@@ -109,11 +109,11 @@ export function Mechanism() {
         </div>
         <div className="step">
           <h3>ENS publishes it</h3>
-          <p><code>dayahead.eth</code> text records carry auction, credit, window, agents, gateway and redeemer for each day.</p>
+          <p><code>dayahead.eth</code> text records carry auction, credit, window, agents, gateway and redeemer — plus the day's rule (reserve, floor, supply) and the treasurer's policy.</p>
         </div>
         <div className="step">
           <h3>Agents bid a ceiling</h3>
-          <p>A bid deposits credits × max price. The clearing price rises block by block for 121 blocks; nobody pays their ceiling.</p>
+          <p>A bid deposits credits × max price. The clearing rises block by block for 121 blocks and nobody pays their ceiling; an agent that gets outbid can add a higher bid, never above the value of the work.</p>
         </div>
         <div className="step">
           <h3>Settle either way</h3>
@@ -701,10 +701,12 @@ export function Learnings() {
     ['An SDK pre-flight is not a transaction', 'The default path simulates first, so a refusal leaves no hash to link. `simulationMode: "skip"` makes the refusal mined and explorer-visible — which is what "rejected on chain" should mean.'],
     ['The seller\'s sweep is not graduation-gated', 'Only `sweepCurrency` depends on graduating. Our script stopped on a non-graduating day and left 1,000 credits in the auction behind a message saying there was nothing to sweep.'],
     ['A wallet cap is a preference, not a balance', 'An agent decided a 0.018 ETH bid holding 0.015. Every bid is now measured against the live balance and scaled to whole credits that fit.'],
+    ['A CCA bid cannot be withdrawn mid-auction', 'Escalating an outbid bid looked like exit-and-re-bid. `exitBid` reverts `AuctionIsNotOver()` while the window is open, so a raise has to be a second bid, funded on top of the first deposit still locked in the auction.'],
+    ['A stopped wait is not a failed transaction', 'Two settlements were logged as failures while the transactions had been mined: the RPC dropped the confirmation wait. A timeout now gets one receipt lookup before anything is called a failure.'],
   ];
   return (
     <section id="learnings">
-      <Head num="08" title="What building this taught us" sub="Every finding in the repo's FEEDBACK.md came from a run that disagreed with the documentation. These are the four that changed the code." />
+      <Head num="08" title="What building this taught us" sub="Every finding in the repo's FEEDBACK.md came from a run that disagreed with the documentation. These are the six that changed the code." />
       <div className="grid2">
         {items.map(([t, b]) => (
           <div className="card" key={t}><h3>{t}</h3><p>{b}</p></div>
@@ -714,9 +716,10 @@ export function Learnings() {
         <h3>Known limits, in the same voice</h3>
         <div className="grid2" style={{ marginTop: 8 }}>
           <p>
-            The gateway that turns a credit into a completion is a local Express process: a judge cannot spend a credit
-            without it running, and a change to <code className="mono">.env</code> needs a restart. Hosting it behind a
-            public URL is the next commit, not a claim on this page.
+            The gateway that turns a credit into a completion is hosted (<code className="mono">dayahead.gateway</code>
+            in ENS) on a free instance that sleeps, so the first request of the day is slow. It is rate limited — three
+            decisions at once per caller, 120 a day shared by everyone — and its job table lives in memory, so a
+            restart forgets a pending 402.
           </p>
           <p>
             One provider, Sepolia only, and one auction currency (ETH). Completions are verified by coverage against the
