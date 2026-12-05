@@ -143,7 +143,9 @@ npm run contracts:build && npm run contracts:test      # forge build + forge tes
 6. `npm run web`, open the console, type the provider name.
 7. After the auction: `npm run provider:sweep -- <day>`.
 
-Diagnostics: `npm run check-ens` prints every record `discover()` reads.
+Diagnostics: `npm run check-ens` prints every record `discover()` reads, and `npm run doctor` checks the whole
+setting in one go — variables, chain, every balance, the name, the day's phase, the gateway and the model —
+without sending a transaction.
 
 Optional, and each one is a single command with a written-up result in `docs/RUNS.md`:
 `npm run gov:publish-rules` backfills a day's ENS terms, `npm run gov:publish-policy` republishes the guard policy,

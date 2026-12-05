@@ -25,3 +25,5 @@ dist-web/
 .tmp/
 # open-day's sidecar: what a day is, for anything that cannot read it back from ENS
 .day-*.json
+# the gateway's job table: runtime state, not source
+.gateway-jobs.json

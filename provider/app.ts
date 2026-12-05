@@ -4,6 +4,7 @@
 // neither: the tests in provider/app.test.ts start this app on port 0 and talk to it. provider/gateway.ts supplies
 // the real dependencies and listens.
 import express, { type Express, type Request } from 'express';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { encodePacked, keccak256, type Address, type Hex } from 'viem';
 import { creditsToWei, weiToCredits } from '../shared/credits';
 import { liveDayView, type Market, type LiveBid } from '../shared/txview';
@@ -55,7 +56,22 @@ export const DEFAULT_LIMITS: LimiterConfig = {
 
 export function createApp(deps: GatewayDeps, options: { limiter?: Limiter; limits?: LimiterConfig } = {}): Express {
   const limiter = options.limiter ?? createLimiter(options.limits ?? DEFAULT_LIMITS);
-  const jobs = new Map<Hex, Job>();
+  // Jobs survive a restart. The gateway runs on a free instance that sleeps, and a job whose 402 was answered a
+  // minute before the process went to sleep used to vanish — the agent had paid and there was nothing to complete.
+  const JOBS_FILE = process.env.GATEWAY_JOBS_FILE ?? '.gateway-jobs.json';
+  const loadJobs = (): [Hex, Job][] => {
+    try {
+      const raw = JSON.parse(readFileSync(JOBS_FILE, 'utf8')) as [Hex, string][];
+      return raw.map(([id, j]) => [id, reviver(j)] as [Hex, Job]);
+    } catch { return []; }
+  };
+  const saveJobs = (m: Map<Hex, Job>) => {
+    try { writeFileSync(JOBS_FILE, JSON.stringify([...m].map(([id, j]) => [id, replacer(j)]))); } catch { /* read-only host */ }
+  };
+  // bigint does not survive JSON, so credit amounts travel as strings.
+  const replacer = (j: Job) => ({ ...j, creditsWei: j.creditsWei.toString() });
+  const reviver = (j: string | Job): Job => { const o = (typeof j === 'string' ? JSON.parse(j) : j) as Job & { creditsWei: string }; return { ...o, creditsWei: BigInt(o.creditsWei) }; };
+  const jobs = new Map<Hex, Job>(loadJobs());
   const app = express();
   app.use(express.json({ limit: '256kb' }));
 
@@ -96,6 +112,7 @@ export function createApp(deps: GatewayDeps, options: { limiter?: Limiter; limit
     try { creditsWei = creditsToWei(credits); } catch (e) { return res.status(400).json({ error: (e as Error).message }); }
     const jobId = keccak256(encodePacked(['address', 'string', 'uint256'], [agent, prompt, BigInt(Date.now())]));
     jobs.set(jobId, { agent, prompt, creditsWei, credit: day.credit, source });
+    saveJobs(jobs);
     res.status(402).json({ jobId, pay: { redeemer: deps.redeemer, credit: day.credit, amount: creditsWei.toString(), fn: 'spend(address,uint256,bytes32)' } });
   });
 
@@ -109,6 +126,7 @@ export function createApp(deps: GatewayDeps, options: { limiter?: Limiter; limit
       if (!deps.paidFor(job, id, receipt)) return res.status(402).json({ error: 'no matching Spent event' });
       const done = await deps.completeJob(job);
       job.done = { ...done, txHash: receipt.transactionHash };
+      saveJobs(jobs);
       res.json(job.done);
     } catch (e) {
       res.status(500).json({ error: String((e as Error).message).split('\n')[0].slice(0, 200) });
