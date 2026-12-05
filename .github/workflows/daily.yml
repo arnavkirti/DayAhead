@@ -79,14 +79,21 @@ jobs:
         run: |
           git config user.name  "dayahead bot"
           git config user.email "bot@dayahead.eth"
+          # The log is append-only and the snapshot is generated, so a rebase is the wrong tool: two runs that both
+          # appended lines conflict textually (run 47535961175 died on exactly this). Instead: keep this run's log,
+          # take the remote tree, union the two logs, rebuild the snapshot from the union, and commit. Deterministic,
+          # and it cannot lose someone else's day.
+          cp agents/log.jsonl /tmp/run-log.jsonl
+          git fetch origin "${GITHUB_REF_NAME}"
+          git reset --hard "origin/${GITHUB_REF_NAME}"
+          cat /tmp/run-log.jsonl agents/log.jsonl | awk '!seen[$0]++' > agents/log.jsonl.union
+          mv agents/log.jsonl.union agents/log.jsonl
+          npx tsx scripts/snapshot.ts
           git add agents/log.jsonl web/public/snapshot.json
           if git diff --cached --quiet; then
             echo "nothing changed — the day wrote nothing"
           else
             git commit -m "day $(date -u +%F): opened, bid, settled, swept; console snapshot rebuilt"
-            # Someone may have pushed while the day was running (25 minutes is long enough). Rebase rather than
-            # fail: the snapshot is a generated file, so the newest build wins and nothing is lost.
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
             git push
           fi
 
