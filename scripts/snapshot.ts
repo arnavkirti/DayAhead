@@ -55,11 +55,21 @@ for (const r of rs) {
   try {
     const found = await discover(publicClient, ROOT, r.label);
     const a = found.day.auction;
-    const [graduated, raised, cleared, clearing, supply, start, end, sweepC, sweepT] = await Promise.all([
+    // One retry with a pause: the public RPC throttles bursts, and an unattended runner that hits it once should
+    // not lose the day. (Run 47540494102 rebuilt every single day as "HTTP request failed." and committed it.)
+    const readAny = async <T,>(fn: () => Promise<T>, tries = 3): Promise<T> => {
+      for (let i = 1; ; i++) {
+        try { return await fn(); } catch (e) {
+          if (i >= tries) throw e;
+          await new Promise((res) => setTimeout(res, 1_500 * i));
+        }
+      }
+    };
+    const [graduated, raised, cleared, clearing, supply, start, end, sweepC, sweepT] = await readAny(() => Promise.all([
       read<boolean>(a, 'isGraduated'), read<bigint>(a, 'currencyRaised'), read<bigint>(a, 'totalCleared'),
       read<bigint>(a, 'clearingPrice'), read<bigint>(a, 'totalSupply'), read<bigint>(a, 'startBlock'),
       read<bigint>(a, 'endBlock'), read<bigint>(a, 'sweepCurrencyBlock'), read<bigint>(a, 'sweepUnsoldTokensBlock'),
-    ]);
+    ]));
     const req = await requiredFromFactory(a, start).catch(() => undefined);
     // The auction's own price history, so the page can draw the curve it is describing.
     const cps = await inChunks(start, end, (f, t) =>
@@ -121,6 +131,16 @@ const snap = {
     attempts: log.filter((e) => e.step === 'rejection-demo').length },
   logLines: log.length,
 };
+
+// A snapshot built while the RPC was throttling is worse than no snapshot: it looks authoritative and is wrong.
+// Run 47540494102 rebuilt all sixteen days as "HTTP request failed." and committed it, so the live page lost the
+// chain facts for every auction. Writing anything less than a complete build is now an error the workflow can retry.
+const partial = days.filter((d) => (d.chain as { partial?: string }).partial).length;
+if (partial > 0 && process.env.ALLOW_PARTIAL !== '1') {
+  console.error(`${partial} of ${days.length} day(s) could not be read from the chain; refusing to overwrite ${OUT}.`);
+  console.error('Retry with a better RPC, or set ALLOW_PARTIAL=1 to write the build anyway.');
+  process.exit(1);
+}
 
 mkdirSync('web/public', { recursive: true });
 writeFileSync(OUT, JSON.stringify(snap, null, 1));

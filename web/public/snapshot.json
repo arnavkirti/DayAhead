@@ -1,5 +1,5 @@
 {
- "generatedAt": 1796487128,
+ "generatedAt": 1796487435,
  "chainId": 11155111,
  "root": "dayahead.eth",
  "totals": {
@@ -7,9 +7,9 @@
   "bids": 41,
   "creditsBid": 15804,
   "committedEth": 0.2993349999999999,
-  "raisedEth": 0.15133999999999995,
+  "raisedEth": 0.21182835175879394,
   "refundedEth": 0.111249648241206,
-  "graduatedDays": 8,
+  "graduatedDays": 12,
   "creditsClaimed": 7945,
   "completions": 20,
   "verifiedCompletions": 19,
@@ -147,7 +147,29 @@
    "graduated": true,
    "clearingEth": 0.000021105527638191,
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": true,
+    "raisedEth": 0.020999999999999994,
+    "clearingEth": 0.00002110552763819,
+    "soldCredits": 995,
+    "supplyCredits": 1000,
+    "startBlock": 12276364,
+    "endBlock": 12276485,
+    "sweepCurrencyBlock": 12276491,
+    "sweepUnsoldBlock": 12276492,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x6800529db307815d78005ca19577cbeb01ecc95c",
+    "curve": [
+     {
+      "block": 12276365,
+      "clearingEth": 0.00001
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.000009999999999999,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -297,7 +319,29 @@
    "graduated": true,
    "clearingEth": 0.000023329949238579,
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": true,
+    "raisedEth": 0.022979999999999997,
+    "clearingEth": 0.000023329949238578,
+    "soldCredits": 985,
+    "supplyCredits": 1000,
+    "startBlock": 12276540,
+    "endBlock": 12276661,
+    "sweepCurrencyBlock": 12276668,
+    "sweepUnsoldBlock": 12276669,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x8cce354150493ab22e23247a7762941075318777",
+    "curve": [
+     {
+      "block": 12276543,
+      "clearingEth": 0.00001
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.000009999999999999,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -314,7 +358,24 @@
    "lastSeen": 1796346790969,
    "auction": "0xE5F8D3a288D597fcf63A8831cB30586D8F1A6f07",
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": false,
+    "raisedEth": 0,
+    "clearingEth": 0.000009999999999999,
+    "soldCredits": 0,
+    "supplyCredits": 1000,
+    "startBlock": 12266415,
+    "endBlock": 12266436,
+    "sweepCurrencyBlock": 0,
+    "sweepUnsoldBlock": 0,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0xa59ebec1f77edb5953aa794c89fa871a71e8457d",
+    "curve": [],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -331,7 +392,37 @@
    "lastSeen": 1796348191648,
    "auction": "0xC81d20b6407620B9258243ACcb34C2F1AB1E18f8",
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": false,
+    "raisedEth": 0.003983999999999999,
+    "clearingEth": 0.000009999999999999,
+    "soldCredits": 398.4,
+    "supplyCredits": 1000,
+    "startBlock": 12266574,
+    "endBlock": 12266595,
+    "sweepCurrencyBlock": 0,
+    "sweepUnsoldBlock": 0,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x36c8ca28c4386a2c2e0d8d40364c8e2e1c21ac37",
+    "curve": [
+     {
+      "block": 12266575,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12266576,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12266577,
+      "clearingEth": 0.00001
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -348,7 +439,33 @@
    "lastSeen": 1796376416933,
    "auction": "0xE0CEb4Db4d15ECDe38a232931C2f4fb17E691B21",
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": true,
+    "raisedEth": 0.010191,
+    "clearingEth": 0.000010558697082693,
+    "soldCredits": 966.582474226804,
+    "supplyCredits": 1000,
+    "startBlock": 12268698,
+    "endBlock": 12268719,
+    "sweepCurrencyBlock": 12269175,
+    "sweepUnsoldBlock": 12269176,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0xf8677462c2b4ff18d629e8460686ab9329634c06",
+    "curve": [
+     {
+      "block": 12268699,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12268700,
+      "clearingEth": 0.00001
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -365,7 +482,33 @@
    "lastSeen": 1796381452400,
    "auction": "0xd22Cb38755939BC7Ba9432138a14Fb895B9Af556",
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": true,
+    "raisedEth": 0.0124,
+    "clearingEth": 0.000013359831657703,
+    "soldCredits": 934.2553191489362,
+    "supplyCredits": 1000,
+    "startBlock": 12269071,
+    "endBlock": 12269092,
+    "sweepCurrencyBlock": 12269118,
+    "sweepUnsoldBlock": 12269119,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x0e43233f6aff13775abff79bb1720279dc0258dd",
+    "curve": [
+     {
+      "block": 12269073,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12269074,
+      "clearingEth": 0.00001
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -524,7 +667,33 @@
    "graduated": true,
    "clearingEth": 0.000018,
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": true,
+    "raisedEth": 0.01788,
+    "clearingEth": 0.000017999999999999,
+    "soldCredits": 995,
+    "supplyCredits": 1000,
+    "startBlock": 12269431,
+    "endBlock": 12269552,
+    "sweepCurrencyBlock": 12269566,
+    "sweepUnsoldBlock": 12269567,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0xdb3bec542d1a2efea7b9fcf7b2d145420d8f692c",
+    "curve": [
+     {
+      "block": 12269432,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12269433,
+      "clearingEth": 0.000012
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -702,7 +871,33 @@
    "graduated": true,
    "clearingEth": 0.000015,
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": true,
+    "raisedEth": 0.014920351758793969,
+    "clearingEth": 0.000014999999999999,
+    "soldCredits": 995,
+    "supplyCredits": 1000,
+    "startBlock": 12269709,
+    "endBlock": 12269830,
+    "sweepCurrencyBlock": 12269854,
+    "sweepUnsoldBlock": 12269855,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0xf47af8a889f48ed797ae5baf4992e32c81ae7288",
+    "curve": [
+     {
+      "block": 12269710,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12269711,
+      "clearingEth": 0.000014070351758794
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -798,7 +993,29 @@
    "graduated": false,
    "clearingEth": 0.000015,
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": false,
+    "raisedEth": 0.01485,
+    "clearingEth": 0.000014999999999999,
+    "soldCredits": 990,
+    "supplyCredits": 1000,
+    "startBlock": 12269938,
+    "endBlock": 12270059,
+    "sweepCurrencyBlock": 0,
+    "sweepUnsoldBlock": 12270080,
+    "requiredEth": 0.03,
+    "floorEth": 0.00001,
+    "credit": "0x45c0a150d6b1d5c3a26eb5c4903e64f1f52c5eee",
+    "curve": [
+     {
+      "block": 12269940,
+      "clearingEth": 0.00001
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.03,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -919,7 +1136,29 @@
    "graduated": true,
    "clearingEth": 0.000019195979899497,
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": true,
+    "raisedEth": 0.019099999999999995,
+    "clearingEth": 0.000019195979899497,
+    "soldCredits": 995,
+    "supplyCredits": 1000,
+    "startBlock": 12270584,
+    "endBlock": 12270705,
+    "sweepCurrencyBlock": 12270731,
+    "sweepUnsoldBlock": 12270733,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0xca945096d3217f8e2b54214dd42565a844ad6ec5",
+    "curve": [
+     {
+      "block": 12270585,
+      "clearingEth": 0.00001
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -1040,7 +1279,29 @@
    "graduated": true,
    "clearingEth": 0.000015,
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": true,
+    "raisedEth": 0.014925,
+    "clearingEth": 0.000014999999999999,
+    "soldCredits": 995,
+    "supplyCredits": 1000,
+    "startBlock": 12270802,
+    "endBlock": 12270923,
+    "sweepCurrencyBlock": 12270935,
+    "sweepUnsoldBlock": 12270936,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0xa0519b27de7aa359228e74994de0404fa848bd75",
+    "curve": [
+     {
+      "block": 12270803,
+      "clearingEth": 0.00001
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -1097,7 +1358,29 @@
    "graduated": false,
    "clearingEth": 0.00001,
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": false,
+    "raisedEth": 0.001949999999999998,
+    "clearingEth": 0.000009999999999999,
+    "soldCredits": 194.99999999999991,
+    "supplyCredits": 1000,
+    "startBlock": 12271572,
+    "endBlock": 12271693,
+    "sweepCurrencyBlock": 0,
+    "sweepUnsoldBlock": 0,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x76ede160bb4d0279b1d2b6b32f62b39720d8496c",
+    "curve": [
+     {
+      "block": 12271573,
+      "clearingEth": 0.00001
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -1230,7 +1513,29 @@
    "graduated": true,
    "clearingEth": 0.000021212121212121,
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": true,
+    "raisedEth": 0.020999999999999994,
+    "clearingEth": 0.000021212121212121,
+    "soldCredits": 990,
+    "supplyCredits": 1000,
+    "startBlock": 12271746,
+    "endBlock": 12271867,
+    "sweepCurrencyBlock": 12271876,
+    "sweepUnsoldBlock": 12271877,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x8c2273c41eb8794b56e4bd845053360dc70e79f4",
+    "curve": [
+     {
+      "block": 12271748,
+      "clearingEth": 0.00001
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -1380,7 +1685,29 @@
    "graduated": true,
    "clearingEth": 0.000019597989949749,
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": true,
+    "raisedEth": 0.019499999999999997,
+    "clearingEth": 0.000019597989949748,
+    "soldCredits": 995,
+    "supplyCredits": 1000,
+    "startBlock": 12272027,
+    "endBlock": 12272148,
+    "sweepCurrencyBlock": 12272471,
+    "sweepUnsoldBlock": 12272472,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x4c1aba27f2a592a5daf6d97e6d0f13cd4435ebab",
+    "curve": [
+     {
+      "block": 12272028,
+      "clearingEth": 0.00001
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.00001,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -1415,7 +1742,33 @@
    "firstSeen": 1796431696737,
    "lastSeen": 1796431719748,
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": true,
+    "raisedEth": 0.006655999999999999,
+    "clearingEth": 0.000010399999999999,
+    "soldCredits": 640,
+    "supplyCredits": 1000,
+    "startBlock": 12272805,
+    "endBlock": 12272826,
+    "sweepCurrencyBlock": 0,
+    "sweepUnsoldBlock": 12276249,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x8789c1d488646f03b8e4eb3f960364070a2184f9",
+    "curve": [
+     {
+      "block": 12272817,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12272818,
+      "clearingEth": 0.0000104
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.000009999999999999,
+     "supplyCredits": 1000
+    }
    }
   },
   {
@@ -1451,7 +1804,37 @@
    "lastSeen": 1796435835331,
    "auction": "0x1ED71D335Fb17366C7712cacd1324f58Feff56Eb",
    "chain": {
-    "partial": "HTTP request failed."
+    "graduated": true,
+    "raisedEth": 0.010492,
+    "clearingEth": 0.000010599999999999,
+    "soldCredits": 990,
+    "supplyCredits": 1000,
+    "startBlock": 12272834,
+    "endBlock": 12272955,
+    "sweepCurrencyBlock": 12276250,
+    "sweepUnsoldBlock": 12276251,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x4a2d86d401df5ddffa77d856c55c70f552f7f7dc",
+    "curve": [
+     {
+      "block": 12272836,
+      "clearingEth": 0.00001
+     },
+     {
+      "block": 12272837,
+      "clearingEth": 0.0000104
+     },
+     {
+      "block": 12272838,
+      "clearingEth": 0.0000104
+     }
+    ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.000009999999999999,
+     "supplyCredits": 1000
+    }
    }
   }
  ],
@@ -2536,21 +2919,57 @@
  ],
  "governance": {
   "account": "0xd79f78Dff53094293ad0c9D738E799A81E86073C",
-  "submitBidTargets": [],
+  "submitBidTargets": [
+   "0xC81d20b6407620B9258243ACcb34C2F1AB1E18f8",
+   "0xE0CEb4Db4d15ECDe38a232931C2f4fb17E691B21",
+   "0x1BF0bf55078a5f5d5FBedB3d9E209A76381518CC",
+   "0x49e0C35b2Cd9CEAa4b9359c67Bc946763D493618",
+   "0x661E6D97f0177f66F1bEf8A763CE15e69991B49B",
+   "0x68bEaD4239492d21ffb4E5682aF116D021f579Ba",
+   "0xF227238F3e25A96F4Ed3eE419c546362fb278075",
+   "0x92bFBDcC248Da4BF870682B3558392D18fD044C6",
+   "0xD8f79AAdffB79393CE43aD2BdF18586a26615e7f",
+   "0xf55A705F3AaCD5323178502998083f8620E17b16",
+   "0x681Bdad158d829Be36CF92f9B359886295bc25EA",
+   "0xbC7D3C5FE39F992b135CaCc5A4763E10A917087B",
+   "0x1ED71D335Fb17366C7712cacd1324f58Feff56Eb",
+   "0x1D1cACb4a0DDed59bBcB7D5C7BF03163f1253c37",
+   "0x62b26a8dBbD2C235A4195E9f746a51EE8EDA1E13",
+   "0x1A0ac8b30CA8A5a550781e474454980B3be9eE75"
+  ],
   "spendTargets": [
    "0x1fE608eb3C54114230de37ce9CD370E7c9dcb019",
    "0xeb2120ae2BF34ae49aF52452FAe8989f015627eb"
   ],
   "redeemer": "0xeb2120ae2BF34ae49aF52452FAe8989f015627eb",
   "root": "dayahead.eth",
+  "gateway": "https://dayahead-gateway.onrender.com",
+  "nextDay": "auto-20261205c.dayahead.eth",
   "publishedPolicy": {
    "account": "0xd79f78Dff53094293ad0c9D738E799A81E86073C",
-   "bid": [],
+   "bid": [
+    "0xC81d20b6407620B9258243ACcb34C2F1AB1E18f8",
+    "0xE0CEb4Db4d15ECDe38a232931C2f4fb17E691B21",
+    "0x1BF0bf55078a5f5d5FBedB3d9E209A76381518CC",
+    "0x49e0C35b2Cd9CEAa4b9359c67Bc946763D493618",
+    "0x661E6D97f0177f66F1bEf8A763CE15e69991B49B",
+    "0x68bEaD4239492d21ffb4E5682aF116D021f579Ba",
+    "0xF227238F3e25A96F4Ed3eE419c546362fb278075",
+    "0x92bFBDcC248Da4BF870682B3558392D18fD044C6",
+    "0xD8f79AAdffB79393CE43aD2BdF18586a26615e7f",
+    "0xf55A705F3AaCD5323178502998083f8620E17b16",
+    "0x681Bdad158d829Be36CF92f9B359886295bc25EA",
+    "0xbC7D3C5FE39F992b135CaCc5A4763E10A917087B",
+    "0x1ED71D335Fb17366C7712cacd1324f58Feff56Eb",
+    "0x1D1cACb4a0DDed59bBcB7D5C7BF03163f1253c37",
+    "0x62b26a8dBbD2C235A4195E9f746a51EE8EDA1E13",
+    "0x1A0ac8b30CA8A5a550781e474454980B3be9eE75"
+   ],
    "spend": [
     "0x1fE608eb3C54114230de37ce9CD370E7c9dcb019",
     "0xeb2120ae2BF34ae49aF52452FAe8989f015627eb"
    ],
-   "updated": ""
+   "updated": "2026-12-05T15:25:51.462Z"
   },
   "lastRejection": {
    "t": 1796392301003,

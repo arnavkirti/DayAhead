@@ -72,8 +72,17 @@ jobs:
 
       # Rebuild the console from the log the day just wrote. The snapshot is committed, so the page a judge opens
       # is always a record of a run that happened — never a live query that could be empty when they arrive.
+      # The public RPC throttles bursts, and a partial snapshot must never overwrite a good one (the snapshot script
+      # refuses on its own; this is the retry around that refusal).
       - name: rebuild the console snapshot
-        run: npm run web:snapshot
+        run: |
+          for attempt in 1 2 3; do
+            if npx tsx scripts/snapshot.ts; then exit 0; fi
+            echo "snapshot attempt $attempt failed; waiting before retrying"
+            sleep 30
+          done
+          echo "could not read every day from the chain; leaving the previous snapshot in place"
+          exit 1
 
       - name: commit the snapshot and the log
         run: |
