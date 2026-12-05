@@ -1,11 +1,20 @@
 # FEEDBACK
 
-Surprises found in `agents/log.jsonl` (13 lines, 2 auction days, 2 agents). Line numbers are 1-indexed.
-"Surprise" = something the log says or does that contradicts the code in `agents/`, the arithmetic in the log
-itself, or a fact another line reports. Re-derived amounts: `price = priceQ96 / 2^96`; per `agents/strategy.ts`
-`amountWei = credits × expectedClearingEth` (not `credits × maxPrice`).
+Eighteen things this project got wrong about Uniswap's Continuous Clearing Auction, ENSv2 and Bloxchain — written
+for the people building on the same primitives, not for a leaderboard.
 
-Nothing here was verified on-chain; the checks are log-vs-code and log-vs-log.
+Two kinds of finding, and it matters which is which:
+
+- **§1–§13 were read out of the agent log.** Something the log said contradicted the code, the log's own arithmetic,
+  or another line in it. They are reproduced here as written at the time, so a reader can see the reasoning; the
+  amounts were re-derived from `priceQ96 / 2^96` and `amountWei = credits × expectedClearingEth`.
+- **§14–§18 were mined on Sepolia** and carry the transaction, the revert selector, or the run they came from. These
+  are the ones worth reading first: an integration that fails in simulation fails in a document quietly, and an
+  integration that fails in a transaction fails loudly, once, with a receipt you can open.
+
+The pattern worth noticing: almost every one of them is a case where the documentation describes the mechanism and
+the mechanism has a condition the documentation leaves out — a sweep that is not graduation-gated, an exit that is
+only available after the auction, a setter that is not the owner.
 
 ---
 

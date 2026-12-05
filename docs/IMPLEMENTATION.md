@@ -485,258 +485,95 @@ One screen, one input: the provider's ENS name. The starter (`web/`, Vite + Reac
 
 **Design for the video.** Put the price chart at the top and large, with the agents in distinct colours. When the batch agent drops out, the chart should make it obvious: mark its maximum price as a dashed horizontal line. Keep the rejection card red, with the decoded error and an Etherscan link. Judges watch a 3-minute video, so every panel must read in two seconds.
 
-## Roadmap
+## Roadmap, and what actually happened
 
-The starter repo turns most of the first day into running and fixing code rather than writing it. Spend that time proving the auction on Sepolia first: it is the only gate that can change the project.
+The build plan below is kept because the order is the useful part, not because it is still a plan. Every phase was
+worked through; what it produced is in `docs/RUNS.md`.
 
-Boxes below: `[x]` verified on Sepolia, `[~]` scripted but not exercised end to end, `[ ]` not started. Evidence for every box is in `docs/RUNS.md`.
-
-&#91;embedded content: DayAhead build roadmap · 6 phases, 5 gates, 3 sleep blocks\]
-
-Hours count from when you start. Shift the plan so you submit at least two hours before the real deadline in your dashboard.
-
-### H0–8: spikes
-
-- [x] **H0–1.** Dashboard check (deadline, partner limit, video rules). Unzip, `git init`, fill `.env`, collect Sepolia ETH for every key, `npm install && npm run typecheck`.
-- [x] **H1–2.** `forge install`, `forge build`, `forge test -vv`. Fix anything red, then deploy and verify the Redeemer.
-- [x] **H2–2:30, ENS.** Register the name in the ENS App beta with the provider wallet, then `npm run provider:setup-ens`. It skips the treasury agent until its account exists. Confirm one record in the ENS Explorer.
-- [x] **H2:30–4, auction.** `FAST=1 DEMO_WINDOW=1 npm run provider:open-day -- test-1`. Confirm the factory address, that `onTokensReceived` succeeded, and the auction on Etherscan. Set `walletCapEth` to 0.002 in two profiles and run those two agents. About 4 minutes later they settle and claim. Write each surprise into `FEEDBACK.md`.
-- [x] **H4–6, Bloxchain.** `npm run gov:mint`, put `GOVERNED_ACCOUNT` in `.env`, fund it, `npm run gov:configure`, re-run `provider:setup-ens` to add treasury, then `gov:approve-day` and `gov:check`. Send one governed bid into the test auction and one with `FAKE_AUCTION` set; find the revert on Etherscan.
-- [x] **H6–7.** Run `discover()` from a fresh script and fix anything ENS-related. `npm run check-ens` now prints every record `discover()` reads.
-- [ ] **H7–8, G1.** Decide, and write the decision in the README. The README is written; the decision it records is that discovery, the auction, the redemption and the sweep are in, and the governed rejection plus the console panels are the remaining risk.
-
-### H8–16: provider side
-
-- [x] Gateway running with your model; `npm run gateway`, then a redemption from the CLI returns text
-- [ ] Normal-length day (`open-day` without `FAST`) with two agents using fixed bids, to prove timing. Every day so far ran `FAST=1`, so the longest auction was 21 blocks
-- [x] `npm run provider:sweep` works, and is safe to re-run. `test-3` was swept at 12,269,175/12,269,176 and `test-4` at 12,269,118/12,269,119; both auctions are at 1 wei and the provider holds 33.42 and 65.74 unsold credits
-- [~] Optional if ahead: deploy BidCapHook, set `BID_CAP_HOOK` and `AGENT_ADDRESSES`, re-run a FAST day. Hook deployed at `0x0b4490…5b71` (cap 0.03 ETH, four bidders registered) and live on `test-5`: the day subname publishes `dayahead.hook`, and its three bids passed validation
-
-### H23–35: agents
-
-- [~] Tune the system prompt until the four profiles produce sensible tiers; read 10 plans and fix bad ones with prompt changes, not code. The `test-4` plans are sensible; only `research` and `monitor` have ever run. The guardrails around them are now tested (`npm run test:guardrails`, 6 cases)
-- [~] Edge cases on purpose: a bid exactly at the final price, an outbid bid, a day that doesn't graduate. `test-5` exercised the first two — research's backfill bid sat exactly on the 1.8e-5 clearing and `exitPartiallyFilledBid` worked, batch was outbid at the same price. A non-graduating day with real bids and a logged refund is still missing (`test-2` refunded but logged nothing)
-- [x] Governed agent end to end through the account: bid, exit, claim, spend, completion. Proven on `test-5`: bid `2`, both exits, `claimTokensBatch`, then two governed spends, the second of which needed the coverage retry and passed it
-- [ ] Four agents in one live, normal-length auction with no manual steps
-
-### H42–53: console and rejection
-
-- [ ] Reasoning feed from `GET /v1/agent-log`; supply-sold bar; redemptions feed
-- [ ] Governance card: the approved auction, and the rejected transaction in red with the decoded error
-- [ ] ENS record list (discovery proof)
-- [ ] `LOOKALIKE=1` auction plus the `FAKE_AUCTION` run, captured live
-- [ ] Stretch, in order: delegated status records, dashed max-price lines on the chart
-
-### H53–61: deploy, document, rehearse
-
-- [ ] Gateway on an always-on host, `GATEWAY_PUBLIC_URL` updated in ENS; console deployed
-- [ ] README with the evidence table; `FEEDBACK.md`; architecture diagram; limitations
-- [ ] Two full rehearsals with the demo runbook below; keep the second as the backup day
-
-### H66–72: video and submission
-
-- [ ] Record the runbook live, with cuts but no speed-up
-- [ ] Uniswap and Bloxchain feedback forms
-- [ ] Submit on ETHGlobal with three partner prizes, by H70
-
-## Next steps: from test-4 to a winning submission
-
-The product works: a day was priced, sold, claimed, spent and swept on Sepolia. Three things stand between that and a win — evidence for the two legs that carry the partner prizes, a completion a judge would accept as work, and a console that shows the hard parts instead of the easy ones. Ordered by what a judge sees first.
-
-`[x]` done · `[~]` half done · `[ ]` not started.
-
-### P0 — the demo has to survive a judge (about 8 hours)
-
-**1. Sweep `test-3`. `[x]`** It had already been swept at blocks 12,269,175 (currency) and 12,269,176 (unsold tokens); the failing command was a duplicate. `sweepCurrency()` and `sweepUnsoldTokens()` revert with `CannotSweepCurrency` / `CannotSweepTokens` once they have run, so `sweep.ts` now reads `sweepCurrencyBlock()` and `sweepUnsoldTokensBlock()` before sending and reports what it finds. It takes an optional day label, because `dayahead.next` has moved past older days:
-
-```bash
-npm run provider:sweep -- test-3
-# test-3.dayahead.eth · auction 0xE0CE…1B21 · graduated=true · endBlock=12268719
-# currency      already swept at block 12269175
-# unsold tokens already swept at block 12269176
-```
-
-The lesson is in `FEEDBACK.md`: a sweep is not idempotent, so any integration that calls it blindly cannot tell "already done" from "broken". The auction's two public sweep blocks are the only honest check.
-
-**2. Run the two agents that have never logged. `[ ]`** No line in `agents/log.jsonl` is from `batch` or `treasury`, so half the agent story and the entire Bloxchain story have no on-chain evidence. This phase found the real reason: `governance/governed-agent.ts` never wrote to the log at all, only to stdout. It uses `agents/eventlog.ts` now, like every other agent.
-
-```bash
-npm run agent -- batch                     # the flexible workload, the one that should drop out first
-npm run gov:check                          # both flows open before any governed send
-npm run gov:agent -- treasury              # bid, exit, claim, spend, completion through the account
-# acceptance: "agent":"batch" and "agent":"treasury" in the log; the treasury bid's tx is from the
-# broadcaster, its bid owner is GOVERNED_ACCOUNT and not the agent key, and the spend burns a credit
-# the account holds
-```
-
-**3. Capture the rejection. `[ ]`** The `TargetNotWhitelisted` revert is a prize line and no capture exists.
-
-```bash
-LOOKALIKE=1 npm run provider:open-day -- fake-05
-FAKE_AUCTION=<that auction> npm run gov:agent -- treasury
-# acceptance: a failed tx on Etherscan, decoded TargetNotWhitelisted(target, selector), hash in the README
-```
-
-**3b. Recover a redemption without a new day, in whole credits or in dust. `[x]`** The agent loop refuses to start on an ended auction, so `test-5`'s failed treasury redemption had no way to be retried and its credits sat in the account. `npm run redeem -- <profile> [credits] [day]` posts the job, pays with a credit and stores the completion with no auction involved, and `GOVERNED=1` routes the spend through the BasicAccount. `all` reads the payer's exact base-unit balance, so an outbid bidder's dust is spendable: `test-5`'s batch spent its remaining 0.393634840871022613 credits and the credit supply fell to 996.606365159128977387, exact to the wei. This is also the demo's recovery path: a redemption that fails mid-recording can be re-run against the same day. Note that `--env-file` never overrides an existing shell variable — `shared/dotenv.ts` loads `.env` itself so a stale `REDEEMER` cannot win, which is what made the first fractional spend revert against the old Redeemer.
-
-**4. Make `credits` mean what it says. `[~]`** A CCA bid is a currency bid: tokens received = `amount / clearingPrice`. `strategy.ts` used to deposit `credits × expectedClearing`, so `test-4`'s monitor asked for 200 credits, deposited 0.004, and received 302.62 at 1.336e-5 — the plan's credit count was never a bound. Fixed: the deposit is now the plan's own worst case, `credits × maxPrice`, via `weiForCredits` / `creditsForWei` in `agents/strategy.ts`, so the count holds at any clearing price up to the bid's maximum. Guardrail 3 scales `credits` with the deposit instead of only the deposit, so the log cannot claim credits the budget does not buy. `expectedClearingEth` is still logged but no longer sizes anything.
-
-```bash
-npm run test:guardrails   # 6 cases: value cap, forecast independence, hoarding, priced out, scaling, unknown kind
-# acceptance: in the next day's log, credits is within rounding of the TokensClaimed amount, and
-# worst-case spend equals the cap instead of 85% of it. test-4's 0.026 against a 0.02 cap now scales:
-# about 230 daily-brief and 307 backfill credits
-```
-
-**5. Make the completion verifiable. `[~]`** The two `test-4` completions are the ones a judge reads: monitor returned three invented headlines (an Optimism–Apple partnership, zkSync Era 2.0), research refused a summary of news from its own future. Fixed in the gateway and the agents:
-
-- `POST /v1/jobs` accepts `source?: string`. With a source, the system prompt is `Summarize only the text you are given. Never add a fact, name or number that is not in it.` and the job body carries the text.
-- After the model returns, `uncovered()` in `shared/coverage.ts` takes the three longest distinctive words of every supplied line and requires two of them in the output. A fixed prefix fails honest output, because a summary re-inflects verbs (`ship` becomes `shipped`); the distinctive-word rule passes a paraphrase and still catches a dropped line, an empty answer or an invented one. One retry, then the raw text is served with `verified:false`.
-- Agents pass `source: sourceFor(kind)`, which reads `agents/sources/<kind>.md`. The two demo fixtures are in that folder and are labelled as not real news.
-- `GET /v1/jobs` carries `verified`, `attempts` and a `sourceLen`, so the console can show that a completion was checked.
-
-**Acceptance:** two redemptions in a row return non-empty output that covers all three supplied lines, with `verified:true` in the log.
-
-**6. Make the log the proof. `[~]`** All three gaps are closed in code. `agents/eventlog.ts` is the one writer, shared by the plain agents and the governed one, so a step that never reaches the chain still has a line. `settle()` now returns what happened — per-bid exit path, `tokensFilled` and `currencyRefunded` read from the `BidExited` receipt before the claim zeroes them, plus `TokensClaimed` and the final clearing — and `redeem()` returns the credit, amount, job id and the verified output.
-
-| Step | Fields |
-| --- | --- |
-| `decided` | `day`, `auction`, `rationale`, `bids[]` (with `credits`, `maxPriceQ96`, `amountWei`, `expectedClearingEth`), `dropped[]`, `guardrails[]` |
-| `bid-skipped` | `kind`, `credits`, `amountWei`, `reason`, and `tx` when the transaction was mined but reverted inside the account |
-| `bid` | `kind`, `bidId`, `credits`, `maxPriceQ96`, `amountWei`, `tx`, and `via`/`owner` for the governed agent |
-| `settled` | `day`, `auction`, `graduated`, `clearingQ96`, `exits[]` (path, `tokensFilled`, `currencyRefunded`, tx), `claims[]`, `spentWei`, `refundedWei` |
-| `redeemed` | `day`, `credit`, `amountWei`, `jobId`, `outputLen`, `output`, `verified`, `attempts`, `txHash` |
-
-**Acceptance:** one day's log alone answers "which interval did each bid buy, how many credits, how much spent, what came back", and a day that fails says why in its own line.
-
-### P1 — the judging surface (about 8 hours)
-
-**7. Console panels. `[ ]`** The starter draws the curve and the bid table, which is the part a judge can already infer. Add, in this order: the reasoning feed (`GET /v1/agent-log`, rationale plus dropped bids with reasons and Etherscan links), the supply-sold bar from `cumulativeMps`, the redemptions feed (`Spent` plus `GET /v1/jobs`, with the first lines of the output), the governance card (approved auction from `getFunctionWhitelistTargets(SUBMIT_BID)`, and the rejected tx in red with the decoded error), and a collapsible list of every ENS record `discover()` used. Stretch: a dashed horizontal line at each agent's maximum price, so the batch agent's dropout is visible at a glance.
-
-**Acceptance:** someone who has never seen the repo can narrate the demo from the screen alone in under three minutes.
-
-**8. A `BidCapHook` day. `[ ]`** The hook has eight contract tests and has never been deployed. It is the only proof of the anti-hoarding rule in the pitch.
-
-```bash
-forge create src/BidCapHook.sol:BidCapHook --rpc-url $SEPOLIA_RPC_URL --private-key $PROVIDER_PK \
-  --broadcast --constructor-args <provider address> 30000000000000000
-# then BID_CAP_HOOK and AGENT_ADDRESSES in .env, and a FAST day that publishes dayahead.hook
-# 0.03 ETH, not 0.02: the cap is cumulative per bidder per auction and research's two bids total 0.026
-# acceptance: OverBidderCap(owner, total, cap) on Etherscan, the hook address in ENS, the rejection card in
-# the console
-```
-
-The hook checks `isAgent[owner]`, and `owner` is whoever the bid credits are paid to. For the governed agent
-that is `GOVERNED_ACCOUNT`, not `AGENT_GOVERNED_PK`'s address. Register all four bidding addresses before the
-day opens; an unregistered owner reverts `NotRegisteredAgent(owner)` rather than being capped.
-
-**9. Always-on host and a deployed console. `[ ]`** The gateway sleeping during judging is the cheapest way to lose. Put it on a small VM, Railway or Fly, set `GATEWAY_PUBLIC_URL` **before** `npm run provider:setup-ens`, deploy `web/` to Vercel or Netlify, and open both from a phone on a second network the night before submission.
-
-**10. A normal-length day. `[ ]`** Every run so far was `FAST=1`: 21 blocks, about 4 minutes. Unset it, which is 121 blocks and about 24 minutes, and run all four agents. Two things this proves that no `FAST` day can: that the schedule survives `endBlock - startBlock` being checked against the step data, and that an LLM decision inside a real auction window is fast enough. `test-2`'s research decision took 226 seconds; inside a 21-block day that is a quarter of the auction.
-
-**Acceptance:** four agents bid inside the window, the auction graduates, every bid exits and claims, one redemption succeeds, and `provider:sweep` leaves 1 wei.
-
-### P2 — correctness and trust (about 6 hours)
-
-**11. Tests and CI. `[ ]`** `forge test` covers the Redeemer and the hook at eight cases; nothing covers `planExit`, the guardrails, or the fee-free paths that only exist in TypeScript. Add:
-
-- `planExit` differential: the five cases the guide already names (above the final price, exactly at it, outbid, outbid after a later rise, not graduated) against the two `test-4` auctions and the `test-2` non-graduated one.
-- Guardrails: value cap applied, `credits ≤ requests`, pro-rata scaling that also scales `credits`, and a bid that is priced out at the current clearing price.
-- Redeemer invariant: a spender can never burn more than it holds, and `jobUsed(spender, jobId)` never goes from true to false.
-- `.github/workflows/ci.yml`: `forge build && forge test` plus `npm run typecheck` on every push.
-
-**Acceptance:** CI green on the first commit, and every claim in this doc that says "tested" has a named test.
-
-**12. ABI from artifacts. `[ ]`** `shared/cca.ts` types the CCA by hand. `requiredCurrencyRaised()` already reverts, which is what a hand-typed struct eventually costs. Generate the ABI from the artifact (`forge inspect` against the deployed contract, or the interface file from the Uniswap repo) into `shared/abi/`, import the JSON, and delete the typed strings. Same for `BidCapHook` and `CapacityCredit` in `shared/abis.ts`.
-
-**Acceptance:** one script calls every auction function the agents use against `0xd22Cb3…` and gets a decoded answer or a clear revert — no silent empty results.
-
-**13. State the trust model. `[ ]`** Credits burn at spend, and then the gateway returns any string. That is the weakest link in "trustless compute market", and a judge will find it. Either say it plainly — delivery is off-chain and the provider is trusted, with the roadmap below — or add `Delivered(jobId, outputHash, providerSig)` to the Redeemer and have the console check it. Do not leave it unstated.
-
-**Acceptance:** one paragraph in the README and one row in the risks table naming exactly what the user trusts and what would replace it.
-
-### P3 — submission (about 4 hours)
-
-**14. Evidence table. `[x]`** `docs/RUNS.md` holds it and the README links to it. Keep it current: after each new day, add the auction, the clearing price, the credits sold, the exits, the claims, the spends and the sweep, then check one row on Etherscan before submitting.
-
-**15. Video. `[ ]`** The 3-minute script below is unchanged and still right, but record it after P0.2, P0.3 and P1.7 — the two prize moments and the panels are what the script promises.
-
-**16. Forms and backup day. `[ ]`** Submit the Uniswap, ENS and Bloxchain forms with `FEEDBACK.md` and `docs/RUNS.md`. Keep the last rehearsal day open and unswept as the backup: if Sepolia stalls in the live finalist demo, use its links.
-
-### Where a judge scores you
-
-| Criterion | Now | The one fix that moves it |
+| Phase | Planned | What it actually took |
 | --- | --- | --- |
-| Technicality | real CCA fees, Q96 tick maths, a differential-tested exit planner, Bloxchain meta-transactions | P2.11 — name the tests, then the claim is checkable |
-| Originality | a forward market for inference, discovery from ENS alone, a governed bidder | keep it; say it in one sentence at 0:00 |
-| Real-world applicability | credits buy completions, but delivery is trusted and one output was invented | P0.5 and P2.13 |
-| Did it work onchain | `test-4` graduated, claimed, spent and swept | P0.2 and P0.3 — the two legs with no evidence |
-| UX | a curve and a bid table | P1.7 — show the parts a judge cannot infer |
-| Documentation | stale as of `test-1`; now current in three places | keep `RUNS.md` current after every day |
+| H0–8 · spikes | Redeemer, ENS, one FAST auction, Bloxchain account | Worked, and produced findings 1–4 in `FEEDBACK.md`: day-1 decisions that never became bids, a settlement line with no auction in it, and two rationales that assumed graduation |
+| H8–16 · provider | Gateway, sweep, optional `BidCapHook` | The sweep turned out not to be idempotent and not to be graduation-gated (findings 7 and 15), and the hook went in as a real constraint on the second day it ran |
+| H23–35 · agents | Tune four personas, exercise the edge cases | The edge cases were the interesting part: a bid exactly on the clearing, an outbid bid, a non-graduating day with four refunds, agents that remember the last five days, and an outbid agent that raises its ceiling |
+| H42–53 · console | Feed, governance card, ENS list | The console became the submission: eight sections, a live band, a credit's life, and a transaction decoder so a judge can check any claim without trusting the page |
+| H53–61 · deploy | Host the gateway, deploy the console | Both are live; the gateway runs on a free instance that sleeps, which the page says rather than hides |
+| H66–72 · rehearse | Two rehearsals, then record | The rehearsal that mattered most was the one nobody was in: the first unattended GitHub Actions day |
+
+## What is genuinely left
+
+Written the same way the rest of this document is: a list of things that are not true yet.
+
+1. **Correctness, not coverage.** A completion is checked for coverage against its source — every promised line
+   present. That is a deterministic check, and it is not the same as "correct". Replacing it means a verifier that
+   can be wrong in the other direction, which is a different product.
+2. **One provider, one venue, one currency.** Sepolia, ETH, a single gateway. Nothing here proves a second provider
+   would join, and nothing here prices risk across days.
+3. **The gateway holds the delivery.** Text comes from a process the buyer has to trust. Anchoring a receipt — the
+   job id, the output hash, the model — in ENS or an event would make delivery auditable, and it is the single
+   biggest missing piece of the ticket.
+4. **Memory is five days of one log.** The agents anchor on the mean clearing and their own fill rate. That is a
+   stub for a real forecast, and it is honest about being one.
+5. **Unattended means one green run, not a week.** The daily workflow has run and committed its own snapshot once.
+   A week of it would be evidence; one run is a demonstration that the machinery works.
+6. **The console is a snapshot.** It rebuilds after a day, not continuously. That is a deliberate trade — a page
+   that cannot lie about a run — but it means a judge watching mid-day sees the live band and yesterday's history.
+
 
 ## Testing, demo runbook and submission
 
-Test in three layers, cheapest first, then rehearse the demo twice end to end.
+**Tests, cheapest first.** All three run in `.github/workflows/ci.yml` on every push, with no secrets.
 
-**Testing**
+| Layer | Command | Now |
+| --- | --- | --- |
+| types | `npm run typecheck` (server and web, no unused locals) | clean |
+| unit | `npm test` — no model, no network | 79 passing |
+| contracts | `cd contracts && forge test` | 8 passing |
+| build | `npm run web:build` | clean |
 
-- [ ] `forge test -vv`: all eight contract tests pass.
-- [ ] `npm test`: ten cases pass without a model or a network — six guardrail cases (value cap, forecast independence, hoarding, priced out, budget scaling, unknown kind) and four coverage cases (paraphrase passes, dropped line, empty output, invented output).
-- [ ] `npm run typecheck`: clean, including after any edits.
-- [ ] **Dry day on Sepolia:** open a day with `FAST=1`, a 21-block schedule (20 blocks at 300,000 mps plus 1 block at 4,000,000), run two agents with tiny budgets, settle, redeem. It catches every integration bug in about ten minutes.
-- [ ] **Edge cases on purpose:** one bid priced exactly at the final clearing price (exercises the partial exit with `outbid = 0`); one bid outbid mid-auction; one auction that doesn't graduate (raise `requiredCurrencyRaised`) to prove refunds work.
-- [ ] `npm run gov:check` reports both flows open before any governed send.
-- [ ] The console works from a fresh browser on a second device, using the deployed URLs.
+The unit tests are the interesting ones, because they encode claims the console makes: the panel's totals against a
+fixture log, the coverage checker against paraphrases and fabrications, the rate limiter under a burst (by advancing
+a clock, not sleeping), the gateway's routes over real HTTP with no chain, and the escalation planner's three
+refusals — in the money, over the value cap, window closing.
 
-**Demo runbook** (start about 40 minutes before you record)
+**Rehearsal.** Sixteen Sepolia runs, `docs/RUNS.md` has each one. The two that matter for a live demo: `test-7` (a
+day that does not graduate, four refunds, unsold supply swept) and `test-16` (an outbid agent raising its ceiling,
+the auction settling at exactly the raised price). Both can be shown from the console without waiting for anything.
 
-1. **T-40:** `npm run provider:open-day -- <day>`, then `LOOKALIKE=1 npm run provider:open-day -- fake-<day>`.
-2. **T-35:** `npm run gov:approve-day`, then `npm run gov:check`.
-3. **T-30:** start the gateway and the console, and open the console on the provider name.
-4. **T-28** (bidding opens about 25 blocks after creation): start all four agents.
-5. Record the auction live: the reasoning feed, bids landing, the price curve stepping up, batch dropping out.
-6. **Mid-auction:** `FAKE_AUCTION=<lookalike> npm run gov:agent -- treasury`, then open the revert on Etherscan.
-7. **After the end:** agents settle and redeem on their own; record a completion arriving.
-8. `npm run provider:sweep`. Save every transaction link into the README's evidence table.
+**Demo runbook** (start about 40 minutes before you record; `docs/VIDEO.md` has the shot list)
 
-Keep a second day's auction from your last rehearsal as a backup, with its links ready, in case Sepolia is slow during the live finalist demo.
-
-**3-minute video script**
-
-1. **0:00–0:20.** The problem: agents are becoming the main buyers of compute, and capacity goes to whoever asks first.
-2. **0:20–0:45.** Type the provider name. The console builds the day from ENS records, with no config.
-3. **0:45–1:40.** The live auction: agent reasoning, bids, the price rising, batch priced out.
-4. **1:40–2:05.** Graduation, claims, and a real completion paid for with a credit.
-5. **2:05–2:35.** The governed agent pointed at a lookalike auction: `TargetNotWhitelisted` on Etherscan.
-6. **2:35–3:00.** Architecture in one picture, and the close: "compute priced the day before, by the agents who use it."
+1. **T-40:** `DEMO_WINDOW=1 npm run provider:open-day -- demo`, then `npm run gov:approve-day` and `npm run gov:check`.
+2. **T-35:** warm the gateway (`curl -s https://dayahead-gateway.onrender.com/healthz`) and open the console.
+3. **T-30:** start the four agents in the background. They wait for the window themselves.
+4. **T-5:** confirm the live band shows a clearing price and at least one bid. If it says the auction opens soon,
+   wait — a frozen clock poisons the recording.
+5. Record per `docs/VIDEO.md`. It is the single source of truth for the video; this runbook is only the setup.
 
 **Submission checklist**
 
-- [ ] **README:** problem, diagram, live demo link, video link, a table of every transaction (credit deploy, factory create, `onTokensReceived`, bids, final checkpoint, exits, claims, spends, the rejected bid), ENS names, setup, limitations, roadmap.
-- [ ] **Uniswap:** `FEEDBACK.md` with the real friction you hit (CCA parameters on Sepolia, exit hints, tick hints); the Developer Feedback Form, linking it; README links to `open-day.ts` and `agents/bid.ts` lines.
-- [ ] **ENS:** names resolve on Sepolia; the live demo link works; the write-up explains that discovery and the treasurer's approval both depend on ENS.
-- [ ] **Bloxchain:** latest public packages and official addresses; account on Sepolia; allowed and rejected actions onchain, both linked; 2–4 minute video; Builder Feedback Form, noted in the write-up.
-- [ ] **ETHGlobal:** video meets the dashboard's rules; three partner prizes selected; submitted by H70.
+- [x] **README:** the problem, the evidence table, live links, setup, limitations, roadmap.
+- [x] **Uniswap:** `FEEDBACK.md`, 18 findings, the last five with a mined transaction or a revert selector.
+- [x] **ENS:** names resolve on Sepolia; discovery and the treasurer's approval both depend on them; the day's terms
+  and the guard policy are published as records.
+- [x] **Bloxchain:** allowed and rejected actions on chain, both linked, through one governed account.
+- [ ] **Video:** the script is written (`docs/VIDEO.md`), the recording is not made.
+- [ ] **ETHGlobal:** submission form, three partner prizes, the video link.
 
-## Risks and fallbacks
+## Risks and fallbacks, and what actually happened
 
-The biggest risk is the CCA on Sepolia, and it is front-loaded into the first eight hours on purpose. Everything after that is scope you can cut.
+This table was written before the build, as a contingency list. It is kept with a third column because the outcomes
+are more useful than the predictions: which ones bit, and what they cost.
 
-| Risk | How you'll notice | What you do |
+| Risk | How you'd notice | What happened |
 | --- | --- | --- |
-| CCA creation or bids revert | The spike's `create`, `onTokensReceived` or `submitBid` fails | Decode the error against `IContinuousClearingAuction.sol` (tick boundary, `BidMustBeAboveClearingPrice`, `TokensNotReceived`). Not fixed by H8: switch to AegisFlow Desk |
-| Factory address differs from the docs | `getAddress` reverts, or there's no code at the address | Use the address on Uniswap's current deployments page, then update `CCA_FACTORY` |
-| Auction doesn't graduate | `isGraduated()` is false at the end | Lower `requiredCurrencyRaised`; raise the agents' caps |
-| Exit reverts with a hint error | `InvalidLastFullyFilledCheckpointHint` or `InvalidOutbidBlockCheckpointHint` | You missed `CheckpointUpdated` events: widen `fromBlock` and make sure `checkpoint()` ran after the end |
-| Bloxchain mint costs too much gas | Mint fails or drains the owner key | Fund early; the mint runs once, and nothing else is that expensive |
-| Bloxchain role wiring fails | `gov:check` shows missing rows, or `NoPermission` | Fix what `flowReadiness` names; after two hours, fall back to the owner signing bids |
-| ENS writes revert | `EACUnauthorizedAccountRoles` | The wallet lacks resolver roles: register with the provider wallet, or grant it roles from the owner |
-| ENS reads return nothing | `discover()` throws "missing records" | Check viem's ENSv2 readiness; confirm the records in the ENS Explorer |
-| LLM returns junk | zod parse errors in the log | The agent retries three times; switch to a stronger model |
-| Sepolia congestion on demo day | Bids land late, blocks are slow | Use the backup day's links; start the run earlier |
-| Gateway asleep during judging | The live link times out | Host on a VM or an always-on plan; test it the night before submission |
-
-**Fallback ladder, if time runs short:** drop BidCapHook, then the delegated status records, then the human-tier polish in the console. **Never drop** the live auction, one real redemption, ENS discovery or the onchain rejection, because those carry the three prizes and the demo.
+| CCA creation or a bid reverts | `create`, `onTokensReceived` or `submitBid` fails | Bit twice: `BidMustBeAboveClearingPrice` when another bid moved the clearing under ours (now a re-read before every send, plus one bounded retry) and `TickPreviousPriceInvalid` from a stale tick hint |
+| Factory address differs from the docs | `getAddress` reverts, no code at the address | Fine: v1.1.0 at `0xCCccCcCA…` on Sepolia |
+| The auction doesn't graduate | `isGraduated()` false at the end | Turned into a feature: `REQUIRED_RAISE` opens a non-graduating day on purpose (`test-7`), which is how the four refunds were captured |
+| An exit reverts with a hint error | `InvalidLastFullyFilledCheckpointHint` or similar | Did not happen. A different exit problem did: `exitBid` reverts `AuctionIsNotOver()` while the window is open, which is `FEEDBACK.md` §18 and changed the escalation design |
+| The gate says a flow is open when it is not | `flowReadiness` disagrees with the account | Bit once: a stale redeemer in the whitelist cost a reverted spend, so the account is now read directly instead of inferred |
+| ENS writes revert | `EACUnauthorizedAccountRoles`, or a bare `multicall` revert | Bit: the name's owner is not the resolver's setter, and the revert carried no signature (`FEEDBACK.md` §17) |
+| ENS reads return nothing | `discover()` throws "missing records" | Only at boot on a hosted instance: resolution now retries every 60 s and the endpoints answer 503 until it lands |
+| The model returns junk | zod parse errors, or output that invents facts | Bit on `test-3` (empty) and `test-4` (three invented headlines), which is why `shared/coverage.ts` exists and why a completion is checked against its source before it is served |
+| Unattended running fails somewhere new | A red run at 06:17 UTC | Bit twice, both only visible in a real run: `--env-file` with no `.env`, and an env var scoped to one step. See `docs/RUNS.md` |
 
 ## Sources
 
