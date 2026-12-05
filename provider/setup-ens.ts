@@ -17,6 +17,9 @@ const candidates: Record<string, string | undefined> = {
 const agents = Object.fromEntries(Object.entries(candidates).filter(([, a]) => !!a)) as Record<string, Address>;
 const recs: Rec[] = [
   { name: ROOT, key: KEYS.description, value: 'DayAhead: a day-ahead market for AI inference capacity' },
+  // `url` is a standard ENS key (ENSIP-5) and the ENS app renders it as the name's site, so the name is a way into
+  // the market rather than only a way to find one.
+  { name: ROOT, key: KEYS.url, value: 'https://dayahead.vercel.app' },
   { name: ROOT, key: KEYS.gateway, value: env('GATEWAY_PUBLIC_URL') },
   { name: ROOT, key: KEYS.redeemer, value: addr('REDEEMER') },
   { name: ROOT, key: KEYS.agents, value: Object.keys(agents).join(',') },

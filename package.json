@@ -30,7 +30,8 @@
     "gov:publish-rules": "tsx --env-file-if-exists=.env scripts/publish-day-rules.ts",
     "prove:escalation": "tsx --env-file-if-exists=.env scripts/prove-escalation.ts",
     "verify": "tsx --env-file-if-exists=.env scripts/verify.ts",
-    "demo": "tsx scripts/demo.ts"
+    "demo": "tsx scripts/demo.ts",
+    "ens:next": "tsx --env-file-if-exists=.env scripts/set-next.ts"
   },
   "dependencies": {
     "@bloxchain/contracts": "2.0.0",

@@ -34,6 +34,8 @@ export const KEYS = {
   reserve: 'dayahead.reserve',
   floor: 'dayahead.floor',
   supply: 'dayahead.supply',
+  /** Standard ENSIP-5 keys we also set, so the ENS app has something to render for the name itself. */
+  url: 'url',
 } as const;
 
 export type Rec = { name: string; key: string; value: string } | { name: string; addr: Address };
@@ -57,6 +59,9 @@ export type Day = {
   reserveEth?: number; floorEth?: number; supplyCredits?: number;
 };
 
+/** Environment that may not exist: shared/ens.ts is typechecked for the browser too, where `process` is absent. */
+const envOf = () => (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+
 /** Everything an agent or the console needs, starting from nothing but the provider's name.
  *  `dayLabel` reads a day other than `dayahead.next`, which is what sweeping an older day needs. */
 export async function discover(client: PublicClient, root: string, dayLabel?: string) {
@@ -64,12 +69,13 @@ export async function discover(client: PublicClient, root: string, dayLabel?: st
   // service the fork cannot reach. `DEMO_DAY` carries the same facts the records would (written by open-day to
   // `.day-<label>.json`), so the demo exercises every other part of the system honestly. It is a documented stub, and
   // the one line it logs says so.
-  if (process.env.DEMO_DAY && (!dayLabel || dayLabel === JSON.parse(process.env.DEMO_DAY).label)) {
-    const d = JSON.parse(process.env.DEMO_DAY) as Day & { gateway?: string };
+  const demoDay = envOf().DEMO_DAY;
+  if (demoDay && (!dayLabel || dayLabel === JSON.parse(demoDay).label)) {
+    const d = JSON.parse(demoDay) as Day & { gateway?: string };
     console.log(`· discovery stubbed for the offline demo: ${d.name} (a fork has no ENS gateway)`);
     return {
       gateway: d.gateway ?? '',
-      redeemer: (process.env.REDEEMER ?? '') as Address,
+      redeemer: (envOf().REDEEMER ?? '') as Address,
       day: {
         label: d.label, name: d.name, auction: d.auction, credit: d.credit,
         window: [BigInt(d.window[0]), BigInt(d.window[1])] as [bigint, bigint],

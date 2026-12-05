@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Run, Snapshot } from './useSnapshot';
-import { jsonOrThrow, useLiveDay } from './useSnapshot';
+import { jsonOrThrow, useLiveDay, useSnapshot } from './useSnapshot';
 
 const eth = (n?: number, d = 6) => (n === undefined ? '—' : n.toFixed(d));
 const exp = (n?: number) => (n === undefined ? '—' : n.toExponential(2));
@@ -120,7 +120,37 @@ export function Mechanism() {
           <p>Graduated: claim credits, spend one at the gateway. Not graduated: exit for a full refund. Both are logged.</p>
         </div>
       </div>
+      <EnsRecords />
     </section>
+  );
+}
+
+/** The discovery step, shown rather than described: the records `discover()` reads, as text. */
+function EnsRecords() {
+  const { snap } = useSnapshot();
+  const recs = snap?.ens?.rootRecords ?? [];
+  if (!recs.length) return null;
+  const root = snap?.ens?.root ?? 'dayahead.eth';
+  return (
+    <div className="card" style={{ marginTop: 18 }}>
+      <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.08em' }}>WHAT THE NAME CARRIES · {root}</div>
+      <table style={{ marginTop: 10 }}>
+        <thead><tr><th>key</th><th>value</th></tr></thead>
+        <tbody>
+          {recs.map((r) => (
+            <tr key={r.key}>
+              <td className="mono dim">{r.key}</td>
+              <td className="mono" style={{ overflowWrap: 'anywhere' }}>{r.value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="dimmer" style={{ fontSize: 11.5, marginTop: 10 }}>
+        Read with <code className="mono">npm run check-ens</code>. Nothing here comes from an environment variable: the
+        gateway URL, the Redeemer and the next day are all records, and a day's own record carries its auction, credit,
+        window and rule.
+      </p>
+    </div>
   );
 }
 

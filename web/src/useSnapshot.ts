@@ -22,6 +22,8 @@ export type Run = {
 };
 export type Snapshot = {
   generatedAt: number; chainId: number; root: string; logLines: number;
+  /** The records a stranger reads from the name: what discovery actually sees. */
+  ens?: { root: string; rootRecords: { name: string; key: string; value: string | null }[] };
   totals: { days: number; bids: number; creditsBid: number; committedEth: number; raisedEth: number; refundedEth: number;
     graduatedDays: number; creditsClaimed: number; completions: number; verifiedCompletions: number; rejections: number; skipped: number };
   days: Run[];

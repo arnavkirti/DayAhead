@@ -35,6 +35,13 @@ const STEPS = DEMO_BLOCKS > 1
 const REQUIRED = parseEther(process.env.REQUIRED_RAISE ?? '0.005');
 const LEAD_BLOCKS = 25n;                            // ~5 min on Sepolia to finish setup before bidding opens
 
+// The offline demo runs this script against a fork. If a child process resolved the real .env instead of the demo's
+// environment, the write would land on Sepolia and publish a day that exists nowhere — which is how `dayahead.next`
+// came to point at "demo". Cheap, loud, and only when the demo asked for it.
+if (process.env.DEMO === '1' && !/^https?:\/\/(127\.0\.0\.1|localhost)/.test(env('SEPOLIA_RPC_URL'))) {
+  throw new Error(`DEMO=1 but the RPC is ${new URL(env('SEPOLIA_RPC_URL')).host} — refusing to publish a fork day to the real chain`);
+}
+
 const provider = walletFor('PROVIDER_PK');
 const me = provider.account.address;
 const redeemer = addr('REDEEMER');

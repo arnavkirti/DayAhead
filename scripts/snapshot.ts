@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { decodeAbiParameters, parseAbiParameters, type Address, type Hex } from 'viem';
 import { publicClient, env, addr } from '../shared/config';
-import { discover } from '../shared/ens';
+import { discover, KEYS } from '../shared/ens';
 import { auctionAbi, CCA_FACTORY, factoryAbi, Q96, q96ToEth } from '../shared/cca';
 import { accountAbi } from '../shared/abis';
 import { inChunks } from '../shared/logs';
@@ -20,7 +20,10 @@ const OUT = 'web/public/snapshot.json';
 const log: LogEntry[] = existsSync(LOG)
   ? readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l))
   : [];
-const rs = runs(log);
+// `npm run demo` writes to the same log, on a fork that is not Sepolia. Those days are excluded here rather than
+// rendered: the console's whole claim is that every row is a real auction, and a fork row would quietly break it.
+// (They stay in the log because the log is a record of what ran, not of what counts.)
+const rs = runs(log).filter((r) => !/^demo-/.test(r.label));
 
 const read = <T>(address: Address, functionName: string, args?: any[]) =>
   publicClient.readContract({ address, abi: auctionAbi, functionName, args } as any) as Promise<T>;
@@ -118,6 +121,17 @@ const gov = {
   publishedPolicy: await readPublishedPolicy().catch(() => undefined),
 };
 
+// Exactly the records a stranger would read, so the console can show the discovery step instead of describing it.
+const ensText = async (name: string, key: string) => publicClient.getEnsText({ name, key }).catch(() => null);
+const ensRecords = async (name: string, keys: string[]) => {
+  const values = await Promise.all(keys.map((k) => ensText(name, k)));
+  return keys.map((k, i) => ({ name, key: k, value: values[i] })).filter((r) => r.value !== null);
+};
+const ens = {
+  root: ROOT,
+  rootRecords: await ensRecords(ROOT, [KEYS.description, KEYS.url, KEYS.gateway, KEYS.redeemer, KEYS.next, KEYS.agents]),
+};
+
 const rejection = lastRejection(log);
 const snap = {
   generatedAt: Math.floor(Date.now() / 1000),
@@ -130,6 +144,7 @@ const snap = {
   governance: { ...gov, lastRejection: rejection, minedRejections: rejections(log).length,
     attempts: log.filter((e) => e.step === 'rejection-demo').length },
   logLines: log.length,
+  ens,
 };
 
 // A snapshot built while the RPC was throttling is worse than no snapshot: it looks authoritative and is wrong.
