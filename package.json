@@ -32,7 +32,8 @@
     "verify": "tsx --env-file-if-exists=.env scripts/verify.ts",
     "demo": "tsx scripts/demo.ts",
     "ens:next": "tsx --env-file-if-exists=.env scripts/set-next.ts",
-    "prove:policy": "tsx --env-file-if-exists=.env scripts/prove-policy.ts"
+    "prove:policy": "tsx --env-file-if-exists=.env scripts/prove-policy.ts",
+    "resell": "tsx --env-file-if-exists=.env scripts/resell.ts"
   },
   "dependencies": {
     "@bloxchain/contracts": "2.0.0",

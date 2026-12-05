@@ -1,5 +1,5 @@
 {
- "generatedAt": 1796501024,
+ "generatedAt": 1796501370,
  "chainId": 11155111,
  "root": "dayahead.eth",
  "totals": {
@@ -1955,7 +1955,7 @@
    "refundedEth": 0.0096,
    "spentEth": 0.019499999999999997,
    "firstSeen": 1796420893081,
-   "lastSeen": 1796422914246,
+   "lastSeen": 1796501284126,
    "auction": "0xf55A705F3AaCD5323178502998083f8620E17b16",
    "forecastEth": 0.000014200000000000001,
    "graduated": true,
@@ -3048,6 +3048,13 @@
  ],
  "feed": [
   {
+   "t": 1796501284126,
+   "agent": "research",
+   "step": "resold",
+   "line": "resold 100 credits of test-12 to monitor at 1.50e-5 ETH (clearing 1.96e-5)",
+   "tx": "https://sepolia.etherscan.io/tx/0x49e3b67ecca670a8f38f74a6949057a53cb8bc4c63d6da2814ccc574db8730ce"
+  },
+  {
    "t": 1796500659277,
    "agent": "treasury",
    "step": "policy-probe",
@@ -3295,12 +3302,6 @@
    "agent": "research",
    "step": "bid-skipped",
    "line": "skipped backfill — 0x5f0ae8b5 [0x5f0ae8b5] · The contract function \"submitBid\" reverted with the following signature:"
-  },
-  {
-   "t": 1796496393490,
-   "agent": "research",
-   "step": "bid-skipped",
-   "line": "skipped daily-brief — The request took too long to respond."
   }
  ],
  "governance": {
@@ -3611,7 +3612,7 @@
   "minedRejections": 1,
   "attempts": 7
  },
- "logLines": 381,
+ "logLines": 382,
  "ens": {
   "root": "dayahead.eth",
   "rootRecords": [

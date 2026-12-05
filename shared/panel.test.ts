@@ -151,3 +151,10 @@ test('guardDecisions: the two shapes of refusal are both refusals, and the trail
   assert.equal(d[1].target, '0xaa');
   assert.match(d[1].note!, /reverted/);
 });
+
+test('describe: a resale reads as a trade, with the discount visible', () => {
+  const line = describe({ t: 1, agent: 'research', step: 'resold', day: 'test-12.dayahead.eth', credits: 100,
+    buyer: 'monitor', priceEth: 1.5e-5, clearingEth: 1.96e-5 } as any);
+  assert.match(line, /resold 100 credits of test-12 to monitor at 1\.50e-5/);
+  assert.match(line, /clearing 1\.96e-5/);
+});

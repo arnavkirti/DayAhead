@@ -159,6 +159,11 @@ export function describe(e: LogEntry): string {
     case 'redeem-failed': return `redeem failed — ${e.reason ?? ''}`;
     case 'redeem-skipped': return `redeem skipped — ${e.reason ?? ''}`;
     case 'guardrail': return `guardrail — ${e.note ?? ''}`;
+    // Capacity changing hands after the auction: the part that makes this a market rather than a purchase.
+    case 'resold': {
+      const r = e as LogEntry & { buyer?: string; to?: string; priceEth?: number; clearingEth?: number };
+      return `resold ${r.credits} credits of ${String(r.day ?? '').replace('.dayahead.eth', '')} to ${r.buyer ?? short(r.to ?? '?')} at ${Number(r.priceEth ?? 0).toExponential(2)} ETH (clearing ${Number(r.clearingEth ?? 0).toExponential(2)})`;
+    }
     default: return e.reason ?? e.note ?? e.step;
   }
 }
