@@ -16,7 +16,7 @@ Open the console. Under the title, the **live band** is the current delivery day
 Then scroll to **03 · The market** and click the day chips. Each day is a real auction on Sepolia: clearing price,
 what sold, what was raised against the graduation threshold, who bid what, and every refund.
 
-> Why it matters: the day-ahead market is the product. It has run twelve times; the numbers are read back from the
+> Why it matters: the day-ahead market is the product. It has run fifteen times; the numbers are read back from the
 > auction contract, not typed into a table.
 
 ## 2. Refunds are real transactions — 15 s
@@ -70,9 +70,14 @@ them graduating, 0.1678 ETH raised and 0.0886 ETH refunded in total; four agents
 a Bloxchain account; a mined rejection; a non-graduating day with four refunds; fractional credits spent at wei
 precision; completions coverage-verified against their source text; the gateway hosted and serving completions.
 
-**Autonomy:** `npm run day` runs a whole delivery day — open, approve, four agents, sweep — and
-`.github/workflows/daily.yml` schedules it, so the history table can grow without anyone at the keyboard.
-It needs hot Sepolia keys as CI secrets; the trade-off is named in the README rather than hidden.
+**Autonomy, and it is no longer a claim.** On 2026-12-05 a GitHub Actions run with nobody at the keyboard opened
+`auto-20261205.dayahead.eth`, had the treasurer approve exactly that auction, put four agents into it, settled and
+swept — 995 of 1,000 credits for 0.021 ETH at 2.11e-5, and two credits turned into coverage-verified completions
+through the hosted gateway
+([run 47528040232](https://github.com/arnavkirti/DayAhead/actions/runs/47528040232)).
+`.github/workflows/daily.yml` runs `npm run day` on a 06:17 UTC schedule and then rebuilds and commits the console's
+snapshot, so the history table grows on its own. It needs hot Sepolia keys as repository secrets; the trade-off is
+named in the README rather than hidden.
 
 **Not done, in the same voice:** one provider only, Sepolia only, ETH only. The gateway is a free instance, so it
 sleeps, and it has **no rate limit or token budget** — the public endpoints spend a real Groq key, which is the next
@@ -81,9 +86,8 @@ second model, so "verified" does not mean "correct" (14 of 15 verified; the fift
 hidden). The escalation loop is proven once, by a scripted scenario rather than a lucky day: on test-16 the clearing reached
 a bid's ceiling and the agent added a higher bid
 ([`0x283b5749…`](https://sepolia.etherscan.io/tx/0x283b574945056e6d9b63eb7eb0e912b926f60483749eac9d3f3dd29cc390ecfb)).
-It fires rarely in ordinary days — four small bidders rarely push the clearing past anyone's ceiling. The daily workflow exists, but nobody has run it unattended
-— it needs hot Sepolia keys as repository secrets, and until someone accepts that custody trade-off it is a
-capability, not evidence.
+It fires rarely in ordinary days — four small bidders rarely push the clearing past anyone's ceiling. The unattended run is proven, but only by a workflow that now holds the keys: that custody is the trade-off, and
+the keys are test-only and rotated by deleting the secrets, not by wishing it otherwise.
 
 ## If you want to run it
 

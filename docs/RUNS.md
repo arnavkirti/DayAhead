@@ -47,6 +47,30 @@ Bidders: research `0x1f9A7E57A2EE739cE3cD27Ed579005EA705bE8fB` (630.64 credits l
 4. **Bids buy more credits than the plan asks for.** CCA bids are currency bids: monitor asked for 200 credits, deposited 0.004 ETH, and received 302.62 credits at the 1.336e-5 clearing price. `agents/strategy.ts` sizes the deposit as `credits × expectedClearing`, so the `credits` field in the log is a request, not a bound.
 5. **test-4 completed the loop but the completions are unusable.** monitor returned three invented headlines (an Optimism–Apple partnership, a zkSync "Era 2.0" launch); research refused to summarise news from its own future. The product works; the demo output does not.
 
+## Run 47528040232: the first day nobody ran
+
+GitHub Actions, `daily.yml`, 2026-12-05. No human in the loop: the workflow opened `auto-20261205.dayahead.eth`,
+had the treasurer approve exactly that auction, started four agents, waited for them to settle, swept, and then
+tried to rebuild the console.
+
+**The day succeeded.** Graduated, **995 of 1,000 credits for 0.021 ETH at 2.11e-5**. Research and monitor claimed and
+redeemed coverage-verified completions through the *hosted* gateway (358 and 560 characters); batch and treasury
+were priced out and logged `no credits after the auction` rather than pretending otherwise. Research also hit the
+race-retry guardrail — the clearing moved under its bid and the retry was still too low — which is the guardrail
+reporting honestly instead of the agent retrying forever.
+
+**Two bugs that only a real run could find**, both fixed:
+
+1. `node --env-file=.env` fails hard when the file is absent, and the repository ignores `.env`, so every npm script
+   in the workflow would have died on its first line. `--env-file-if-exists` keeps the local behaviour (a stale
+   `.env` still wins over an ambient export) and lets the workflow supply the environment.
+2. The snapshot step imports `governance/blox.ts`, which requires `OWNER_PK`, but the env was scoped to the day step
+   alone. The day succeeded and the follow-up failed on `missing env OWNER_PK`. The environment now belongs to the
+   job, and `day-cycle` refuses to send agents into an auction that has already settled — which is what the obvious
+   retry would have done.
+
+Log: the run's `agents/log.jsonl` artifact was merged into the repository, so the console's fifteen days include it.
+
 ## Test-16: the escalation path, made to happen
 
 `agents/escalate.ts` had unit tests and no transaction. Ordinary days never push the clearing past anyone's

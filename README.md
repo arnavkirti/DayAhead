@@ -104,11 +104,16 @@ commits it, so the console redeploys itself and the history table grows without 
 turns this from a sequence of demos into a market that exists while nobody is watching — once someone accepts the
 custody trade-off below and adds the keys.
 
+**It ran unattended on 2026-12-05** — [run 47528040232](https://github.com/arnavkirti/DayAhead/actions/runs/47528040232)
+opened `auto-20261205.dayahead.eth`, approved it, put four agents in, settled, swept, and turned two credits into
+verified completions. 995 of 1,000 credits for 0.021 ETH at 2.11e-5; the treasury and the batch agent were priced
+out and said so in the log.
+
 **Custody, stated plainly:** that workflow needs hot Sepolia keys as repository secrets
-(`PROVIDER_PK`, `OWNER_PK`, `BROADCASTER_PK`, `AGENT_*_PK`, plus the RPC and model keys). The wallets hold test
-ETH and the keys are worthless, but a provider key in CI spending unattended is the shape of a real deployment —
-read it as a demo choice, not a recommendation. Without those secrets the workflow simply fails; nothing else
-depends on it.
+(`PROVIDER_PK`, `OWNER_PK`, `BROADCASTER_PK`, `AGENT_*_PK`, plus the RPC and model keys), and those secrets are now
+set. The wallets hold test ETH and the keys are worthless, but a provider key in CI spending unattended is the shape
+of a real deployment — read it as a demo choice, not a recommendation. To revoke, delete the secrets
+(`gh secret delete <NAME> --repo arnavkirti/DayAhead`); nothing else depends on them.
 
 ## Run order
 
