@@ -80,8 +80,8 @@ for continuity no judge can perceive across a shot boundary.
 
 **Screen:** **03**, click `test-16` → `test-12` → `test-7`.
 
-> "Fourteen auctions on Sepolia. This one graduated — 990 of a thousand credits at 1.06e-5, and the seller swept the
-> proceeds. This one missed its reserve, so every bidder exited for a full refund."
+> "Seventeen delivery days on Sepolia. This one graduated — 990 of a thousand credits at 1.06e-5, and the seller swept
+> the proceeds. This one missed its reserve, so every bidder exited for a full refund."
 
 **Click a refund tx.** Etherscan: value in, value out, `tokensFilled: 0`.
 
@@ -92,7 +92,8 @@ for continuity no judge can perceive across a shot boundary.
 **Screen:** **02**, the ENS step, then **05** and the `policy (ENS)` row. Terminal: `npm run check-ens`.
 
 > "There is no config file. Each day is text records under its own name — auction, credit, window, agents, gateway —
-> plus the terms it was opened under and the treasurer's whitelist. An agent starts from a name and finds the market."
+> plus the terms it was opened under. This card is those records, printed by the page itself. An agent starts from a
+> name and finds the market."
 
 *Lower third:* `dayahead.eth · 13 auctions authorised · 2 redeemers`
 
@@ -116,8 +117,9 @@ for continuity no judge can perceive across a shot boundary.
 
 *Point at each line in turn.*
 
-> "approved — mined, successful. Never approved — mined, and **failed**. The rejection is a transaction, so you can
-> audit the policy instead of taking the happy path on trust."
+> "approved — mined, successful. Never approved — mined, and **failed**. And when the treasurer whitelists that one
+> auction, the identical call is mined and allowed. The policy changed its mind, and the page shows every decision it
+> made: allowed, refused, policy change."
 
 ### Shot 6 · 1:34–1:52 · The AI, driven by you
 
@@ -147,11 +149,12 @@ for continuity no judge can perceive across a shot boundary.
 
 **Screen:** the GitHub Actions `daily` run, green, then **08**.
 
-> "This runs itself on a schedule: open a day, approve it, four agents, sweep — and the console rebuilds from the log
-> afterwards. One provider, Sepolia only, ETH only, and completions are checked by coverage rather than correctness.
-> It is a working market, not a finished product."
+> "This ran itself: open a day, approve it, four agents, sweep — and the console rebuilt itself from the log
+> afterwards, with nobody at the keyboard. One provider, Sepolia only, ETH only, and completions are checked by
+> coverage rather than correctness. It is a working market, not a finished product."
 
-**End card, 3 s:** `dayahead.vercel.app` · `github.com/arnavkirti/DayAhead` · `JUDGES.md`
+**End card, 3 s:** use `docs/end-card.svg` — it already carries the links and the four numbers. Export it at 1920×1080
+or drop it onto the timeline as an image; do not retype the numbers, they are the ones the page will show.
 
 ---
 

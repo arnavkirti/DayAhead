@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="1920" height="1080" fill="#0b0d10"/>
+  <text x="160" y="380" fill="#e6edf3" font-size="104">DayAhead</text>
+  <text x="160" y="452" fill="#8b949e" font-size="34">a day-ahead market for AI inference capacity</text>
+  <text x="160" y="512" fill="#5b6472" font-size="26">Sepolia · Uniswap CCA · ENSv2 · Bloxchain-governed bidder</text>
+
+  <line x1="160" y1="576" x2="1760" y2="576" stroke="#1d232b" stroke-width="2"/>
+
+  <text x="160" y="648" fill="#4ade80" font-size="34">dayahead.vercel.app</text>
+  <text x="160" y="700" fill="#8b949e" font-size="26">github.com/arnavkirti/DayAhead</text>
+  <text x="160" y="752" fill="#8b949e" font-size="26">JUDGES.md — five clicks, five transactions</text>
+
+  <text x="160" y="900" fill="#5b6472" font-size="24">17 delivery days · 13 graduating · 0.2318 ETH raised · 22 completions, 21 verified</text>
+</svg>
