@@ -16,7 +16,7 @@ Open the console. Under the title, the **live band** is the current delivery day
 Then scroll to **03 · The market** and click the day chips. Each day is a real auction on Sepolia: clearing price,
 what sold, what was raised against the graduation threshold, who bid what, and every refund.
 
-> Why it matters: the day-ahead market is the product. It has run fifteen times; the numbers are read back from the
+> Why it matters: the day-ahead market is the product. It has run 17 times; the numbers are read back from the
 > auction contract, not typed into a table.
 
 ## 2. Refunds are real transactions — 15 s
@@ -65,16 +65,20 @@ this page's claims without trusting the page.
 
 ## What is actually proven, and what is not
 
-**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): fourteen delivery days, ten of
-them graduating, 0.1678 ETH raised and 0.0886 ETH refunded in total; four agents bidding in one day; both CCA exit paths; a governed bid, exit, claim and spend through
+**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 17 delivery days, 13 of
+them graduating, 0.2318 ETH raised and 0.1024 ETH refunded in total; four agents bidding in one day; both CCA exit paths; a governed bid, exit, claim and spend through
 a Bloxchain account; a mined rejection; a non-graduating day with four refunds; fractional credits spent at wei
 precision; completions coverage-verified against their source text; the gateway hosted and serving completions.
 
-**Autonomy, and it is no longer a claim.** On 2026-12-05 a GitHub Actions run with nobody at the keyboard opened
-`auto-20261205.dayahead.eth`, had the treasurer approve exactly that auction, put four agents into it, settled and
-swept — 995 of 1,000 credits for 0.021 ETH at 2.11e-5, and two credits turned into coverage-verified completions
-through the hosted gateway
-([run 47528040232](https://github.com/arnavkirti/DayAhead/actions/runs/47528040232)).
+**Autonomy, and it is no longer a claim.** Three GitHub Actions runs on 2026-12-05 with nobody at the keyboard
+opened `auto-20261205`, `auto-20261205b` and `auto-20261205c` under their own ENS names, had the treasurer approve
+each auction, put four agents in, settled, swept and turned credits into coverage-verified completions through the
+hosted gateway
+([47528040232](https://github.com/arnavkirti/DayAhead/actions/runs/47528040232),
+[47531898053](https://github.com/arnavkirti/DayAhead/actions/runs/47531898053),
+[47535961175](https://github.com/arnavkirti/DayAhead/actions/runs/47535961175)). The loop closes on
+[47540494102](https://github.com/arnavkirti/DayAhead/actions/runs/47540494102), which rebuilds the console and
+**commits it** — the page updated itself.
 `.github/workflows/daily.yml` runs `npm run day` on a 06:17 UTC schedule and then rebuilds and commits the console's
 snapshot, so the history table grows on its own. It needs hot Sepolia keys as repository secrets; the trade-off is
 named in the README rather than hidden.
@@ -82,7 +86,7 @@ named in the README rather than hidden.
 **Not done, in the same voice:** one provider only, Sepolia only, ETH only. The gateway is a free instance, so it
 sleeps, and it has **no rate limit or token budget** — the public endpoints spend a real Groq key, which is the next
 thing to fix. Completions are verified by *coverage* against the source — every promised line present — not by a
-second model, so "verified" does not mean "correct" (14 of 15 verified; the fifteenth is shown as unverified, not
+second model, so "verified" does not mean "correct" (21 of 22 verified; the odd one out is shown as unverified, not
 hidden). The escalation loop is proven once, by a scripted scenario rather than a lucky day: on test-16 the clearing reached
 a bid's ceiling and the agent added a higher bid
 ([`0x283b5749…`](https://sepolia.etherscan.io/tx/0x283b574945056e6d9b63eb7eb0e912b926f60483749eac9d3f3dd29cc390ecfb)).

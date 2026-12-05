@@ -24,10 +24,10 @@ Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)*
 
 | Leg | State |
 | --- | --- |
-| CCA auction created, funded, graduated | working: 10 of 14 days graduated, 0.1678 ETH raised and 0.0886 ETH refunded in total |
+| CCA auction created, funded, graduated | working: 13 of 17 days graduated, 0.2318 ETH raised and 0.1024 ETH refunded in total |
 | Agents discover the day from ENS, no hardcoded addresses | working |
 | LLM picks tiers, guardrails enforce the value cap and budget | working; deposit sizing fixed after test-4; 79 tests over strategies, guardrails, rate limits, the panel, the gateway views and the gateway's own HTTP routes |
-| Exit, claim, spend a credit, receive a completion | working: 15 completions, 14 coverage-verified, the odd one out reported as unverified |
+| Exit, claim, spend a credit, receive a completion | working: 22 completions, 21 coverage-verified, the odd one out reported as unverified |
 | A completion checked against its source, with a retry and an extractive fallback | working; caught an empty output and a clean retry (test-5) |
 | Sweep currency and unsold credits | working and idempotent (test-3, test-4, test-5 graduated; test-7 unsold tokens, which is not graduation-gated) |
 | `BidCapHook` anti-hoarding | live on test-5: published as `dayahead.hook`, three bids validated |
@@ -43,7 +43,7 @@ Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)*
 
 | Track | What we built with it | Where to check it |
 | --- | --- | --- |
-| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: fourteen days created, funded and settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 18 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
+| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: 17 days created, funded and settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 18 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
 | **ENS** | Discovery is the mechanism, not decoration: each day is published as text records under `test-N.dayahead.eth` on an ENSv2 permissioned resolver (auction, credit, window, agents, gateway, redeemer). Agents and the console start from a name and nothing else; the treasurer's daily approval is read from that record, `dayahead.policy.*` on the same name publishes the guard's whitelists, and `dayahead.reserve`/`floor`/`supply` on each day publish the terms it was opened under, so both are auditable from the name alone | `shared/ens.ts`, `provider/open-day.ts`, `governance/approve-day.ts` |
 | **Bloxchain — Governed agent** | A treasury agent with no funds of its own: it signs a meta-request, a broadcaster pays gas, and a `BasicAccount` with `GuardController` + `RuntimeRBAC` decides whether the call is allowed. Both verdicts are mined — an allowed bid and a rejected bid into an unapproved auction | `governance/`, `04` and `05` in the console |
 
@@ -106,10 +106,11 @@ commits it, so the console redeploys itself and the history table grows without 
 turns this from a sequence of demos into a market that exists while nobody is watching — once someone accepts the
 custody trade-off below and adds the keys.
 
-**It ran unattended on 2026-12-05** — [run 47528040232](https://github.com/arnavkirti/DayAhead/actions/runs/47528040232)
-opened `auto-20261205.dayahead.eth`, approved it, put four agents in, settled, swept, and turned two credits into
-verified completions. 995 of 1,000 credits for 0.021 ETH at 2.11e-5; the treasury and the batch agent were priced
-out and said so in the log.
+**It ran unattended on 2026-12-05, three times** — `auto-20261205`, `auto-20261205b` and `auto-20261205c`, each
+opened, approved, bid on by four agents, settled, swept and turned into verified completions with nobody at the
+keyboard ([first run](https://github.com/arnavkirti/DayAhead/actions/runs/47528040232)). The loop now closes on its
+own: the workflow rebuilds the console's snapshot and commits it, so the page a judge opens includes the day that
+just ran ([the commit](https://github.com/arnavkirti/DayAhead/actions/runs/47540494102)).
 
 **Custody, stated plainly:** that workflow needs hot Sepolia keys as repository secrets
 (`PROVIDER_PK`, `OWNER_PK`, `BROADCASTER_PK`, `AGENT_*_PK`, plus the RPC and model keys), and those secrets are now
