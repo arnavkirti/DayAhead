@@ -7,6 +7,8 @@ Sepolia auctions and the agents' own log. **Gateway: [dayahead-gateway.onrender.
 (`dayahead.gateway` in ENS) — it turned two of test-8's credits into completions.
 
 **[Judge this in 90 seconds → JUDGES.md](JUDGES.md)** — five clicks, each one a transaction on Sepolia.
+**Demo video:** the shot list, timings and production notes are in [`docs/VIDEO.md`](docs/VIDEO.md); the
+recording is the one deliverable that is still outstanding.
 
 A day-ahead market for AI compute. A provider auctions tomorrow's inference capacity in a Uniswap
 Continuous Clearing Auction (CCA) on Sepolia, publishes the day under its ENS name, and AI agents bid a

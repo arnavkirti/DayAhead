@@ -22,6 +22,11 @@ concurrency:
   group: daily
   cancel-in-progress: false
 
+# Pushing the rebuilt snapshot needs write access: the default token is read-only, and the first two unattended
+# runs failed here after the day itself had succeeded ("Permission to ... denied to github-actions[bot]").
+permissions:
+  contents: write
+
 jobs:
   cycle:
     runs-on: ubuntu-latest
