@@ -65,6 +65,23 @@ The retry was priced at **exactly** the ceiling that had just failed — a trans
 the clamp is unit-tested in both directions. A guardrail that repeats a losing number is worse than no guardrail,
 because it looks like a second attempt.
 
+## auto-20261206: the ladder's first day, and the best day so far
+
+Opened after the ENS pass, with the ladder switched on for the `batch` agent (`"ladder": true` in its profile). One
+auction, and three things happened that had never happened together:
+
+- **The ladder placed two rungs.** batch asked for 800 credits of `archive-summaries` and the strategy split them into
+  **400 at 1.20e-5 and 400 at 1.22e-5** — two bids, two ticks apart, both filled at the clearing rather than at their
+  ceilings. This is the CCA's own shape and it had never been exercised on chain before.
+- **An escalation was attempted and refused.** After the clearing moved past batch's lower rung it tried to raise, and
+  the raise hit `BidMustBeAboveClearingPrice` — logged as a `bid-update` failure with the selector, not a crash. The
+  guardrail that a retry must be strictly above the failed price earned its keep that day.
+- **Four of four agents redeemed verified completions** — the first time every agent got work, through the hosted
+  gateway.
+
+Outcome: **graduated, 995 credits for 0.02325 ETH at 2.35e-5**, sweeps at 12278696/12278697. The snapshot after this
+day reads 19 days, 15 graduating, 0.2761 ETH raised, 26 completions of which 25 verified.
+
 ## Run 47528040232: the first day nobody ran
 
 GitHub Actions, `daily.yml`, 2026-12-05. No human in the loop: the workflow opened `auto-20261205.dayahead.eth`,

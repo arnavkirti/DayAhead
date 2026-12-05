@@ -34,10 +34,10 @@ The market over MCP (three read-only tools): `POST /mcp` on the gateway, adverti
 
 | Leg | State |
 | --- | --- |
-| CCA auction created, funded, graduated | working: 14 of 18 days graduated, 0.2528 ETH raised and 0.1248 ETH refunded in total |
+| CCA auction created, funded, graduated | working: 15 of 19 days graduated, 0.2761 ETH raised and 0.1378 ETH refunded in total |
 | Agents discover the day from ENS, no hardcoded addresses | working |
 | LLM picks tiers, guardrails enforce the value cap and budget | working; deposit sizing fixed after test-4; 85 tests over strategies, guardrails, rate limits, the panel, the gateway views and the gateway's own HTTP routes |
-| Exit, claim, spend a credit, receive a completion | working: 22 completions, 21 coverage-verified, the odd one out reported as unverified |
+| Exit, claim, spend a credit, receive a completion | working: 26 completions, 25 coverage-verified, the odd one out reported as unverified |
 | A completion checked against its source, with a retry and an extractive fallback | working; caught an empty output and a clean retry (test-5) |
 | Sweep currency and unsold credits | working and idempotent (test-3, test-4, test-5 graduated; test-7 unsold tokens, which is not graduation-gated) |
 | `BidCapHook` anti-hoarding | live on test-5: published as `dayahead.hook`, three bids validated |
@@ -73,6 +73,8 @@ browser, no live polling, and every figure on it is traceable to a transaction t
 - **06 history** — every day so far side by side, read back from the auctions
 - **memory** — before deciding, each agent is given the last five days' clearing and how often its own bids
   filled (`shared/history.ts`), and the day panel prints **forecast vs actual** side by side
+- **ladder** — the `batch` agent splits each bid across ticks (`ladderBids`, profile flag), first exercised on
+  `auto-20261206`: 400 credits at 1.20e-5 and 400 at 1.22e-5, both filled at the clearing
 - **escalation** — a plain agent watches its own standing bids and, if the clearing passes one, raises its ceiling
   by placing a second bid at clearing + two ticks (`agents/escalate.ts`). It cannot withdraw the first one: a CCA
   bid is only exitable once the auction is over (`exitBid` reverts `AuctionIsNotOver()`), so a raise is funded on

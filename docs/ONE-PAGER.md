@@ -19,7 +19,7 @@ before, where the price can be discovered instead of suffered.
 
 | Claim | Evidence |
 | --- | --- |
-| 18 delivery days run on Sepolia, 14 graduating | 0.2528 ETH raised, 0.1248 ETH refunded, 48 bids — `docs/RUNS.md` |
+| 19 delivery days run on Sepolia, 15 graduating | 0.2761 ETH raised, 0.1378 ETH refunded — `docs/RUNS.md` |
 | A day that does not graduate refunds every bidder | `test-7`: four refund transactions, 0.012 ETH in and out, `tokensFilled: 0` |
 | A governed agent bids through a Bloxchain account | `test-5`, `test-9`, `test-12`: bid, exit, claim, spend, completion |
 | The guard's refusal is a mined transaction | `0xd5cda163…` — status `0x0`, `TargetNotWhitelisted` |

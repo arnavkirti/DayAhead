@@ -28,7 +28,7 @@ Open the console. Under the title, the **live band** is the current delivery day
 Then scroll to **03 · The market** and click the day chips. Each day is a real auction on Sepolia: clearing price,
 what sold, what was raised against the graduation threshold, who bid what, and every refund.
 
-> Why it matters: the day-ahead market is the product. It has run 18 times; the numbers are read back from the
+> Why it matters: the day-ahead market is the product. It has run 19 times; the numbers are read back from the
 > auction contract, not typed into a table.
 
 ## 2. Refunds are real transactions — 15 s
@@ -77,8 +77,8 @@ this page's claims without trusting the page.
 
 ## What is actually proven, and what is not
 
-**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 18 delivery days, 14 of
-them graduating, 0.2528 ETH raised and 0.1248 ETH refunded in total; four agents bidding in one day; both CCA exit paths; a governed bid, exit, claim and spend through
+**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 19 delivery days, 15 of
+them graduating, 0.2761 ETH raised and 0.1378 ETH refunded in total; four agents bidding in one day; both CCA exit paths; a governed bid, exit, claim and spend through
 a Bloxchain account; a mined rejection; a non-graduating day with four refunds; fractional credits spent at wei
 precision; completions coverage-verified against their source text; the gateway hosted and serving completions.
 
@@ -98,7 +98,7 @@ named in the README rather than hidden.
 **Not done, in the same voice:** one provider only, Sepolia only, ETH only. The gateway is a free instance, so it
 sleeps, and it has **no rate limit or token budget** — the public endpoints spend a real Groq key, which is the next
 thing to fix. Completions are verified by *coverage* against the source — every promised line present — not by a
-second model, so "verified" does not mean "correct" (21 of 22 verified; the odd one out is shown as unverified, not
+second model, so "verified" does not mean "correct" (25 of 26 verified; the odd one out is shown as unverified, not
 hidden). The escalation loop is proven once, by a scripted scenario rather than a lucky day: on test-16 the clearing reached
 a bid's ceiling and the agent added a higher bid
 ([`0x283b5749…`](https://sepolia.etherscan.io/tx/0x283b574945056e6d9b63eb7eb0e912b926f60483749eac9d3f3dd29cc390ecfb)).

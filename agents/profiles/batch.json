@@ -1,3 +1,14 @@
-{ "label": "batch", "persona": "Batch summarizer for an archive; nothing is urgent",
-  "workload": [ { "kind": "archive-summaries", "requests": 800, "deadline": "flexible", "valueEthPerRequest": 0.000015 } ],
-  "walletCapEth": 0.012 }
+{
+ "label": "batch",
+ "persona": "Batch summarizer for an archive; nothing is urgent",
+ "workload": [
+  {
+   "kind": "archive-summaries",
+   "requests": 800,
+   "deadline": "flexible",
+   "valueEthPerRequest": 1.5e-05
+  }
+ ],
+ "walletCapEth": 0.012,
+ "ladder": true
+}
