@@ -60,13 +60,13 @@ console.log(`day ${label} · ${alreadyOpen ? `already published${closed ? ' and 
 if (!alreadyOpen) {
   await step('open the day', () => npm('provider:open-day', [label], { DEMO_WINDOW: '1' }));
 }
-await step('treasurer approves the auction', () => npm('gov:approve-day'));
-
 // The four agents run in parallel, as they do for a human: they wait for startBlock themselves, bid, wait for
 // endBlock, exit or claim, and redeem a completion through the gateway named in ENS.
 if (closed) {
+  console.log('· approval skipped: this day has already settled, so there is nothing to authorise');
   console.log('· agents skipped: this day has already settled, so there is nothing left to bid for');
 } else {
+  await step('treasurer approves the auction', () => npm('gov:approve-day'));
   await step('four agents', async () => {
     await Promise.all([
       npm('agent', ['research']),
