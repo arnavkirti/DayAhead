@@ -11,6 +11,7 @@ import { accountAbi } from '../shared/abis';
 import { inChunks } from '../shared/logs';
 import { agentView, feed, lastRejection, q96ToEthNum, rejections, runs, totals, type LogEntry } from '../shared/panel';
 import { guardDecisions } from '../shared/guardlog';
+import { scoreAgents } from '../shared/fleet';
 import { gc, owner, account, SUBMIT_BID, SPEND } from '../governance/blox';
 import { readPublishedPolicy } from '../governance/policy';
 
@@ -136,6 +137,30 @@ const ens = {
   rootRecords: await ensRecords(ROOT, [KEYS.description, KEYS.url, KEYS.gateway, KEYS.redeemer, KEYS.next, KEYS.agents]),
 };
 
+// The fleet: the root's list is the authority for who is in it, the agents' own records say why, and the ranking is
+// computed from the same log as everything else. A spawned agent that has not bid yet appears with zero evidence,
+// which is the honest thing to show for a name that exists but has not traded.
+const fleetList = (await ensText(ROOT, KEYS.agents)) ?? '';
+const fleetLive = fleetList.split(',').map((s) => s.trim()).filter(Boolean);
+const fleet = {
+  root: ROOT,
+  members: await Promise.all(
+    fleetLive.map(async (label) => ({
+      label,
+      name: `${label}.${ROOT}`,
+      status: (await ensText(`${label}.${ROOT}`, KEYS.agentStatus)) ?? 'unknown',
+      generation: Number((await ensText(`${label}.${ROOT}`, KEYS.agentGeneration)) ?? '1'),
+      address: await publicClient.getEnsAddress({ name: `${label}.${ROOT}` }).catch(() => null),
+    })),
+  ),
+  ranking: scoreAgents(log as never),
+  episodes: log
+    .filter((e) => e.step === 'fleet-spawn' || e.step === 'fleet-prune' || e.step === 'fleet-repair')
+    .map((e) => ({ t: Number(e.t ?? 0), agent: e.agent, step: e.step as 'fleet-spawn' | 'fleet-prune' | 'fleet-repair', note: e.note as string | undefined,
+      role: String(e.role ?? ''), why: e.why as string | undefined, fundedEth: e.fundedEth as number | undefined,
+      txHash: e.txHash as string | undefined })),
+};
+
 const rejection = lastRejection(log);
 const snap = {
   generatedAt: Math.floor(Date.now() / 1000),
@@ -144,6 +169,7 @@ const snap = {
   totals: { ...totals(rs, log), rejections: log.filter((e) => e.step === 'rejection-demo').length },
   days,
   agents: agentView(rs, log),
+  fleet,
   feed: feed(log, 40),
   governance: { ...gov, decisions: guardDecisions(log), lastRejection: rejection, minedRejections: rejections(log).length,
     attempts: log.filter((e) => e.step === 'rejection-demo').length },

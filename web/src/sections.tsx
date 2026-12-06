@@ -799,3 +799,69 @@ export function Learnings() {
     </section>
   );
 }
+/* 04b — the fleet: a subtree you can grow and cut, judged on what it earned */
+export function Fleet({ fleet }: { fleet: Snapshot['fleet'] }) {
+  if (!fleet) return null;
+  const byLabel = new Map(fleet.ranking.map((r) => [r.label, r]));
+  const episodes = [...fleet.episodes].sort((a, b) => b.t - a.t);
+  return (
+    <section id="fleet">
+      <Head
+        num="04·b"
+        title="A fleet that is pruned, not described"
+        sub={`The agents are a subtree of ${fleet.root}: each one is a name with an address, a generation and a status. The ranking is computed from the agents' own log — verified completions per ETH spent — and the loop retires the weakest and grows a fresh generation of the same role in its place.`}
+      />
+      <div className="tbl-wrap">
+        <table className="tbl-title">
+          <thead>
+            <tr><th>agent</th><th>status</th><th>gen</th><th>days</th><th>verified</th><th>spent</th><th>score</th></tr>
+          </thead>
+          <tbody>
+            {fleet.members.map((m) => {
+              const r = byLabel.get(m.label);
+              return (
+                <tr key={m.label}>
+                  <td className="mono">{m.label}</td>
+                  <td><span className={m.status === 'live' ? 'pill ok' : 'pill'}>{m.status}</span></td>
+                  <td className="dim">{m.generation}</td>
+                  <td className="dim">{r?.days ?? 0}</td>
+                  <td className="dim">{r?.verified ?? 0}</td>
+                  <td className="dim mono">{r ? r.spentEth.toFixed(5) : '—'}</td>
+                  <td className="mono">{r ? r.score.toFixed(1) : '—'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {episodes.length > 0 && (
+        <div className="card" style={{ marginTop: 14 }}>
+          <h3>Spawned and retired</h3>
+          <div style={{ marginTop: 8 }}>
+            {episodes.map((e, i) => (
+              <div className="feed-row" key={`${e.agent}-${e.step}-${i}`}>
+                <span className="mono dim">{e.step === 'fleet-spawn' ? 'spawn' : e.step === 'fleet-prune' ? 'prune' : 'repair'}</span>
+                <span className="mono">{e.agent}</span>
+                <span className="dim" style={{ flex: 1 }}>
+                  {e.step === 'fleet-spawn'
+                    ? `new generation for the ${e.role} role, funded ${e.fundedEth ?? 0} ETH, published as a subname`
+                    : e.step === 'fleet-prune'
+                      ? e.why ?? 'retired'
+                      : e.note ?? 'chain state corrected'}
+                </span>
+                {e.txHash && (
+                  <a className="mono dim" href={`https://sepolia.etherscan.io/tx/${e.txHash}`} target="_blank" rel="noreferrer">tx</a>
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="dimmer" style={{ fontSize: 12, marginTop: 10 }}>
+            Pruning keeps the name and its history so anyone can audit what the agent did; it removes the agent from
+            the root&apos;s fleet list and marks its own record <code className="mono">agent-status: pruned</code>. The
+            replacement is a separate account with its own credentials, funded from the provider, bidding the next day.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}

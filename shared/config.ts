@@ -32,6 +32,10 @@ export const publicClient = new Proxy({} as ReturnType<typeof buildClient>, {
 export const walletFor = (pkEnv: string) =>
   createWalletClient({ account: privateKeyToAccount(env(pkEnv) as Hex), chain: sepolia, transport: http(env('SEPOLIA_RPC_URL')) });
 
+/** The same client, from a key handed over directly — spawned agents keep theirs outside .env. */
+export const walletWith = (pk: Hex) =>
+  createWalletClient({ account: privateKeyToAccount(pk), chain: sepolia, transport: http(env('SEPOLIA_RPC_URL')) });
+
 /**
  * A receipt, or an honest error. Sepolia's public RPC drops the wait often enough that a timeout was being reported as
  * a failed settlement while the transaction had in fact been mined (test-16 logged two `settle-failed` lines for

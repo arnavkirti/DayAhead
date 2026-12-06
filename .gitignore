@@ -27,3 +27,4 @@ dist-web/
 .day-*.json
 # the gateway's job table: runtime state, not source
 .gateway-jobs.json
+.fleet-keys.json

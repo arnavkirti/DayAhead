@@ -36,7 +36,11 @@
     "prove:policy": "tsx --env-file-if-exists=.env scripts/prove-policy.ts",
     "resell": "tsx --env-file-if-exists=.env scripts/resell.ts",
     "doctor": "tsx --env-file-if-exists=.env scripts/doctor.ts",
-    "ens:endpoints": "tsx --env-file-if-exists=.env scripts/publish-agent-endpoints.ts"
+    "ens:endpoints": "tsx --env-file-if-exists=.env scripts/publish-agent-endpoints.ts",
+    "fleet:spawn": "tsx --env-file-if-exists=.env scripts/fleet-spawn.ts",
+    "fleet:prune": "tsx --env-file-if-exists=.env scripts/fleet-prune.ts",
+    "fleet:cycle": "tsx --env-file-if-exists=.env scripts/fleet-cycle.ts",
+    "fleet:repair": "tsx --env-file-if-exists=.env scripts/fleet-repair.ts"
   },
   "dependencies": {
     "@bloxchain/contracts": "2.0.0",

@@ -24,6 +24,11 @@ export const KEYS = {
   window: 'dayahead.window', // "<unix start>-<unix end>"
   hook: 'dayahead.hook',
   status: (label: string) => `dayahead.status.${label}`,
+  /** On an agent's own name: `live` or `pruned`. The root's `agents` list is the authority; this says why. */
+  agentStatus: 'agent-status',
+  /** Which generation of its role this agent is, and the name it was spawned under. */
+  agentGeneration: 'agent-generation',
+  agentParent: 'agent-parent',
   // A readable copy of the treasurer's guard policy; the account's own whitelist is the authority.
   policyAccount: 'dayahead.policy.account',
   policyBid: 'dayahead.policy.bid',

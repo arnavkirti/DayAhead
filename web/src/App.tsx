@@ -2,7 +2,7 @@
 import './styles.css';
 import { useSnapshot } from './useSnapshot';
 import { Footer, Stack } from './footer';
-import { Agents, Feed, Governance, History, Learnings, LiveBand, Market, Mechanism, Problem } from './sections';
+import { Agents, Feed, Fleet, Governance, History, Learnings, LiveBand, Market, Mechanism, Problem } from './sections';
 
 export default function App() {
   const { snap, error } = useSnapshot();
@@ -61,6 +61,7 @@ export default function App() {
             <Mechanism />
             <Market snaps={snap.days} />
             <Agents agents={snap.agents} url={snap.governance.gateway} />
+            {snap.fleet && <Fleet fleet={snap.fleet} />}
             <Governance gov={snap.governance} days={snap.days} />
             <History days={snap.days} />
             <Feed feed={snap.feed} url={snap.governance.gateway} />

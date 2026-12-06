@@ -65,6 +65,45 @@ The retry was priced at **exactly** the ceiling that had just failed — a trans
 the clamp is unit-tested in both directions. A guardrail that repeats a losing number is worse than no guardrail,
 because it looks like a second attempt.
 
+## The fleet: a spawn, a prune, and the bug that the prune found
+
+The ENS brief asks for a fleet managed as a subtree — spawn agents under the name, prune the weak, regrow. That has
+to be measurable, so the ranking is computed from the agents' own log: **verified completions per ETH spent**, with
+a small smoothing constant so an agent that won once for almost nothing does not beat one that won ten times.
+
+The first ranking (19 days of evidence) was not flattering to the agent we started with:
+
+| agent | verified | spent | friction | score |
+| --- | --- | --- | --- | --- |
+| treasury | 5 | 0.00620 ETH | 9 | 446.5 |
+| batch | 3 | 0.01053 ETH | 2 | 193.2 |
+| monitor | 9 | 0.06456 ETH | 4 | 129.4 |
+| research | 8 | 0.13443 ETH | 24 | 57.4 |
+
+`research` bought eight completions for 0.134 ETH — twenty times what treasury paid for five — and hit friction 24
+times. The loop retired it (`0x069c5d9f…`) and regrew the role.
+
+**The bug the prune found.** The first cycle regrew the retired name *as itself*: it re-read the fleet roll after the
+prune, which no longer contained `research`, so `nextLabel` considered the name free and spawned `research` over the
+top — overwriting the retired agent's records with a new wallet. Two fixes, both of which stay: `fleet-spawn` now
+refuses a name that already resolves to an address, and the cycle passes the retired label into the taken-list
+explicitly. `npm run fleet:repair` put the chain back: `research.dayahead.eth` on its own address with
+`agent-status: pruned` (`0x253ea3a0…`), and the funded wallet republished as `research-2` generation 2
+(`0x46f5b8fe…`). The log keeps the wrong `fleet-spawn` line and gains a `fleet-repair` line, because a log you edit
+is not a log.
+
+**A spawn cannot bid until it is registered.** Its first day (`auto-20261207`) both bids were refused by the bid-cap
+hook with `NotRegisteredAgent` (`0x5d73cdc5`) — the hook only lets allowlisted agents bid, which is the point of the
+hook and something the spawn script had not done. `fleet-spawn` now calls `setAgent` itself
+(`0xdfcc4676…`), and the address is added to `AGENT_ADDRESSES` so future days keep it allowlisted.
+
+**Then it traded.** `auto-20261208`: `research-2` bid 237 credits of `daily-brief` and 1 credit of `backfill` with
+its own key, graduated, and redeemed a **verified** completion. The spawned agent is not a name with a description;
+it is an account that bid, won and delivered.
+
+Chain state after the cycle: the roll `batch,monitor,treasury,research-2`; `research` kept with `agent-status:
+pruned`; generation records on all four live agents (`0x7b65c76f…`).
+
 ## auto-20261206: the ladder's first day, and the best day so far
 
 Opened after the ENS pass, with the ladder switched on for the `batch` agent (`"ladder": true` in its profile). One

@@ -1,7 +1,8 @@
 // agents/run.ts: one plain-wallet agent, end to end.  npx tsx --env-file=.env agents/run.ts research
 import { readFileSync } from 'node:fs';
 import { formatEther, parseEther } from 'viem';
-import { publicClient, walletFor, env, etherscan } from '../shared/config';
+import { publicClient, walletFor, walletWith, env, etherscan } from '../shared/config';
+import { fleetKeyFor } from '../shared/fleet';
 import { discover } from '../shared/ens';
 import { readMarket } from './market';
 import { decide, affordableCredits, raceRetryPrice, weiForCredits, type Profile } from './strategy';
@@ -21,7 +22,11 @@ import { logEvent, reason, readLog } from './eventlog';
 
 const label = process.argv[2] ?? 'research';
 const profile: Profile = JSON.parse(readFileSync(`agents/profiles/${label}.json`, 'utf8'));
-const wallet = walletFor(`AGENT_${label.toUpperCase()}_PK`);
+// An original agent keeps its key in .env. A spawned one (fleet:spawn) has no .env entry — its key lives in the
+// git-ignored fleet file, so the same command runs either kind of agent without changing how it is invoked.
+const wallet = process.env[`AGENT_${label.toUpperCase()}_PK`]
+  ? walletFor(`AGENT_${label.toUpperCase()}_PK`)
+  : walletWith(fleetKeyFor(label) ?? (() => { throw new Error(`no key for ${label}: not in .env and not in .fleet-keys.json (spawn it first)`); })());
 const me = wallet.account.address;
 const log = (e: Record<string, unknown>) => logEvent(label, e);
 

@@ -12,13 +12,13 @@ Both partners score "did this team fill in the feedback form". Both ask to be me
 
 ### Bloxchain Builder Feedback Form
 
-- [ ] Submitted (form: `forms.gle/DKkTisEkeEeh7nay7`), repo URL `https://github.com/arnavkirti/DayAhead` in the first field.
+- [x] Submitted (form: `forms.gle/DKkTisEkeEeh7nay7`), repo URL `https://github.com/arnavkirti/DayAhead` in the first field.
 - [ ] **Then, in the ETHGlobal submission write-up, include this sentence verbatim:**
   > I have submitted the Bloxchain Builder Feedback Form.
 
 ### Uniswap Developer Feedback Form
 
-- [ ] Submitted (`developers.uniswap.org/hackathon-feedback`), with the link to our
+- [x] Submitted (`developers.uniswap.org/hackathon-feedback`), with the link to our
       `FEEDBACK.md` in the "additional feedback" field.
 - [ ] **Then, in the ETHGlobal submission write-up, include this sentence verbatim:**
   > I have submitted the Uniswap Developer Feedback Form and linked FEEDBACK.md in it.
@@ -70,10 +70,10 @@ Feedback Form including the link to your FEEDBACK.md." Missing it can disqualify
 
 ## 3 · Partner prizes — select all three (the form allows 3)
 
-- [ ] **Uniswap Foundation — Build with Uniswap** ($3,000)
-- [ ] **ENS — Best Integration of AI Agents with ENSv2** ($5,000)
-- [ ] **Bloxchain — Best Governed Agentic App** ($1,750)
-- [ ] Also submit for the **Agentic Markets Finalist** category (no selection needed; automatic).
+- [x] **Uniswap Foundation — Build with Uniswap** ($3,000)
+- [x] **ENS — Best Integration of AI Agents with ENSv2** ($5,000)
+- [x] **Bloxchain — Best Governed Agentic App** ($1,750)
+- [x] Also submit for the **Agentic Markets Finalist** category (no selection needed; automatic).
 
 > Selecting a partner prize is the only way that partner sees the project. Do not stop at one.
 
@@ -81,14 +81,14 @@ Feedback Form including the link to your FEEDBACK.md." Missing it can disqualify
 
 ## 4 · Final checks before you press Submit
 
-- [ ] Repo is **public** and returns refs: `git ls-remote https://github.com/arnavkirti/DayAhead`
+- [x] Repo is **public** and returns refs: `git ls-remote https://github.com/arnavkirti/DayAhead`
 - [ ] `README.md` opens with the architecture diagram and links `docs/PRIZES.md`, `FEEDBACK.md`, `docs/RUNS.md`
-- [ ] `FEEDBACK.md` is at the **repo root** (both partners check for it there)
-- [ ] Contracts verified on Etherscan (done: Redeemer, BidCapHook, six credits)
-- [ ] Live console loads and shows 19 days · 15 graduating · 0.2761 ETH
+- [x] `FEEDBACK.md` is at the **repo root** (both partners check for it there)
+- [x] Contracts verified on Etherscan (done: Redeemer, BidCapHook, six credits)
+- [x] Live console loads and shows 19 days · 15 graduating · 0.2761 ETH
 - [ ] Gateway answers: `curl -s https://dayahead-gateway.onrender.com/healthz`
-- [ ] MCP answers: `curl -s -X POST https://dayahead-gateway.onrender.com/mcp -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`
+- [x] MCP answers: `curl -s -X POST https://dayahead-gateway.onrender.com/mcp -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`
 - [ ] Video is **2–4 minutes**, shows an allowed *and* a refused on-chain action, and is uploaded
-- [ ] Commit history shows work spread across the hackathon (no single mega-commit)
+- [x] Commit history shows work spread across the hackathon (no single mega-commit)
 - [ ] Both feedback-form sentences are in the write-up (section 0 above)
-- [ ] Team members listed, and each has accepted the ETHGlobal rules
+- [x] Team members listed, and each has accepted the ETHGlobal rules

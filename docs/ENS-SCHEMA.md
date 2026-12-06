@@ -39,6 +39,33 @@ on demand.
 `agent-context` is the interesting one: it is the emerging convention for "an agent a human or another agent can
 discover", and it is exactly the label this project needs — these agents are addresses whose purpose is a record.
 
+## The fleet: a subtree that changes
+
+The agents are not a fixed list. Each one is a subname with a **status** and a **generation**, and the root publishes
+the roll of the fleet. That is what makes the set of agents readable from the chain rather than from a file:
+
+| record | on | value |
+| --- | --- | --- |
+| `dayahead.agents` | the root | the roll: `batch,monitor,treasury,research-2` — the authority for "who is in the fleet" |
+| `agent-status` | the agent's own name | `live` or `pruned` |
+| `agent-generation` | the agent's own name | which generation of its role this is (`1`, `2`, …) |
+| `agent-parent` | the agent's own name | the name it was spawned under |
+| `agent-endpoint[mcp]` | the agent's own name | ENSIP-26: where to reach the market it buys from |
+
+**Spawning** (`npm run fleet:spawn -- research`) creates a new generation of a role: a fresh wallet, funded from the
+provider, registered with the bid-cap hook (an unregistered address cannot bid at all — the hook enforces it), a
+profile derived from the role's, and a subname carrying the records above. The new label is the next free generation,
+so a spawn never reuses a retired name.
+
+**Pruning** (`npm run fleet:prune`) retires the weakest agent on evidence: verified completions per ETH spent,
+computed from the agents' own log. The name keeps its address and its history — anyone can audit what it did — and
+gains `agent-status: pruned` plus a context record naming the reason and the successor. It is removed from the root's
+`dayahead.agents` roll, which is what "no longer in the fleet" means.
+
+**The loop** (`npm run fleet:cycle`) does both in one turn: rank, retire the weakest if one is clearly weakest,
+regrow its role as a new generation. It refuses to act when no agent is below the fleet median, and refuses to prune
+an agent with less than two days of evidence — an evolutionary loop that cannot find a loser should do nothing.
+
 ## Delivery-day subnames
 
 `test-16.dayahead.eth`, `auto-20261205.dayahead.eth`, …

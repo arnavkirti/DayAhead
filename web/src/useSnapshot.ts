@@ -27,6 +27,11 @@ export type Snapshot = {
   totals: { days: number; bids: number; creditsBid: number; committedEth: number; raisedEth: number; refundedEth: number;
     graduatedDays: number; creditsClaimed: number; completions: number; verifiedCompletions: number; rejections: number; skipped: number };
   days: Run[];
+  /** The fleet as the root name publishes it, plus the ranking computed from the log. */
+  fleet?: { root: string;
+    members: { label: string; name: string; status: string; generation: number; address: string | null }[];
+    ranking: { label: string; days: number; wins: number; verified: number; spentEth: number; score: number; frictions: number }[];
+    episodes: { t: number; agent: string; step: 'fleet-spawn' | 'fleet-prune' | 'fleet-repair'; role: string; why?: string; note?: string; fundedEth?: number; txHash?: string }[] };
   agents: { agent: string; decisions: number; lastRationale: string; viaGovernance: boolean;
     bids: (Bid & { day: string })[]; redeems: (Run['redeems'][number] & { day: string })[];
     skips: { agent: string; kind: string; credits?: number; reason: string; day: string }[] }[];
