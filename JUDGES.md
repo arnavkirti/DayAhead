@@ -110,6 +110,28 @@ a bid's ceiling and the agent added a higher bid
 It fires rarely in ordinary days — four small bidders rarely push the clearing past anyone's ceiling. The unattended run is proven, but only by a workflow that now holds the keys: that custody is the trade-off, and
 the keys are test-only and rotated by deleting the secrets, not by wishing it otherwise.
 
+## Which partner requirement this satisfies
+
+The three tracks, and the one place each qualification line is answered. Everything listed is on Sepolia, so each row is
+checkable without running anything.
+
+| Track | Requirement | Where |
+| --- | --- | --- |
+| **Uniswap** | Build on the CCA, not a wrapper | 22 days created through the factory, funded with an ERC-20 we mint, settled with the auction's own exit paths and sweeps — `provider/open-day.ts`, `agents/settle.ts`, `docs/RUNS.md` |
+| | Tick-exact bidding, escalation, both exits | `shared/cca.ts:86` (tick hint), `agents/escalate.ts` (a raise is a second bid, because `exitBid` reverts mid-window) |
+| | A hook that changes the market | `contracts/src/BidCapHook.sol` — registered agents only, 0.03 ETH cap per bidder |
+| | `FEEDBACK.md` with the form link | `FEEDBACK.md` — 20 findings, seven with a transaction or a selector |
+| **ENS** | Identity and discovery, not decoration | Agents start from `dayahead.eth` and read auction, credit, window, floor, reserve, gateway and policy from records — `shared/ens.ts`, `docs/ENS-SCHEMA.md` |
+| | Fleet as a subtree: spawn, prune, regrow | `shared/fleet.ts`, `scripts/fleet-cycle.ts` — `research` retired on verified-per-ETH, `research-2` traded the next day |
+| | Enhanced Access Control delegation | `scripts/ens-delegate.ts` — and `FEEDBACK.md` §20, on the grant being record-wide rather than per name |
+| | MCP or A2A publication | `agent-endpoint[mcp]` on the root and every agent → `provider/mcp.ts` (`POST /mcp`, three read-only tools) |
+| | Onchain agent registry (ENSIP-25) | `contracts/src/AgentRegistry.sol` at `0xBDd6…B12E`; each agent registered itself; `agent-registration[<ERC-7930>][<id>] = "1"` on every name |
+| | Owned accounts with consent (ENSIP-28) · payment preference (ENSIP-31) | `scripts/ens-accounts.ts`, `shared/ensip.ts` — `accounts[11155111]` with three EIP-712 consents that verify; `payment-preference` = ETH on Sepolia |
+| **Bloxchain** | A governed Account on a supported network | `0xd79f78Dff53094293ad0c9D738E799A81E86073C`, SDK 2.0.2 — `governance/` |
+| | Both verdicts enforced on chain | the same call refused (`0x3f61c936…`) then allowed after one auction was whitelisted (`0x107fb53b…`) — 36 decisions in the console's guard trail |
+| | Root `FEEDBACK.md`, plus the form note | `FEEDBACK.md` §13–§15 on refusal shapes and `flowReadiness` |
+| | Multi-actor | one governed account, with authority and gas split across separate keys (`GOVERNED_ACCOUNT` vs `BROADCASTER_PK`) |
+
 ## If you want to run it
 
 ```bash

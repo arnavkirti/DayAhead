@@ -7,8 +7,8 @@ Sepolia auctions and the agents' own log. **Gateway: [dayahead-gateway.onrender.
 (`dayahead.gateway` in ENS) — it turned two of test-8's credits into completions.
 
 **[Judge this in 90 seconds → JUDGES.md](JUDGES.md)** — five clicks, each one a transaction on Sepolia.
-**Demo video:** the shot list, timings and production notes are in [`docs/VIDEO.md`](docs/VIDEO.md); the
-recording is the one deliverable that is still outstanding.
+**Demo video:** in production. The recording is the one deliverable still outstanding; the shot list and timings
+are kept as working notes outside this repository.
 
 ![DayAhead](docs/brand/cover-16x9.png)
 
@@ -23,12 +23,12 @@ approved.
 **Run the whole market locally in one command** — `npm run demo` forks Sepolia, opens a day, has the treasurer
 approve it, runs four agents, settles and sweeps. No funded wallet, no keys, about six minutes.
 
-What ran and what it proved: **[docs/RUNS.md](docs/RUNS.md)** · the demo script: **[docs/VIDEO.md](docs/VIDEO.md)**.
+What ran and what it proved: **[docs/RUNS.md](docs/RUNS.md)** · the ENS layout: **[docs/ENS-SCHEMA.md](docs/ENS-SCHEMA.md)**.
 Every address, hash and number from the Sepolia runs: **[docs/RUNS.md](docs/RUNS.md)**.
 Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)**; the practical version, for
 anyone else writing a CCA bidder: **[docs/CCA-GUIDE.md](docs/CCA-GUIDE.md)**.
 What the name carries, key by key: **[docs/ENS-SCHEMA.md](docs/ENS-SCHEMA.md)**.
-Each prize brief, requirement by requirement: **[docs/PRIZES.md](docs/PRIZES.md)**. Scored against the ETHGlobal rubric as a judge would: **[docs/JUDGE-REPORT.md](docs/JUDGE-REPORT.md)**.
+Which partner requirement is met by which file or transaction: **[JUDGES.md](JUDGES.md)**.
 The market over MCP (three read-only tools): `POST /mcp` on the gateway, advertised as `agent-endpoint[mcp]`.
 
 ## Status
@@ -178,7 +178,7 @@ agents/      llm.ts, market.ts, strategy.ts, bid.ts, escalate.ts, settle.ts, red
 governance/  blox.ts, mint-account.ts, configure.ts, check.ts, approve-day.ts, policy.ts, governed-agent.ts
 scripts/     day-cycle.ts (a whole day unattended), snapshot.ts, fleet-cycle.ts, registry.ts, external-bid.ts
 web/         Vite + React console, built from web/public/snapshot.json
-docs/        RUNS.md (Sepolia evidence), ENS-SCHEMA.md, PRIZES.md, JUDGE-REPORT.md, VIDEO.md (demo script)
+docs/        RUNS.md (Sepolia evidence), ENS-SCHEMA.md, CCA-GUIDE.md, architecture + brand assets
 ```
 
 ## Licence

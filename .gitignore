@@ -29,3 +29,9 @@ dist-web/
 .gateway-jobs.json
 .fleet-keys.json
 .external-keys.json
+
+# Personal working notes: kept on this machine, deliberately not in the repository.
+/docs/PRIZES.md
+/docs/VIDEO.md
+/docs/SUBMIT.md
+/docs/JUDGE-REPORT.md
