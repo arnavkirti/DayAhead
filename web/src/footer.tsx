@@ -63,6 +63,12 @@ export function Footer({ totals, generatedAt, logLines }: { totals: Snapshot['to
             <li>{totals.rejections} governed rejection(s) attempted · {totals.skipped} bid(s) refused by a guardrail before sending</li>
           </ul>
           <p style={{ marginTop: 12 }}>Snapshot built {when} from {logLines} log lines plus a chain read of every auction.</p>
+          <p style={{ marginTop: 10 }}>
+            <a href="https://youtu.be/MZB5nXUdt0Q" target="_blank" rel="noreferrer">
+              Watch the demo video →
+            </a>{' '}
+            <span style={{ color: 'var(--dim)' }}>the same numbers, shown end to end.</span>
+          </p>
         </div>
         <div>
           <h4>Honesty notes</h4>

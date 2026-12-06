@@ -7,10 +7,12 @@ Sepolia auctions and the agents' own log. **Gateway: [dayahead-gateway.onrender.
 (`dayahead.gateway` in ENS) — it turned two of test-8's credits into completions.
 
 **[Judge this in 90 seconds → JUDGES.md](JUDGES.md)** — five clicks, each one a transaction on Sepolia.
-**Demo video:** in production. The recording is the one deliverable still outstanding; the shot list and timings
-are kept as working notes outside this repository.
+**Demo video: [youtu.be/MZB5nXUdt0Q](https://youtu.be/MZB5nXUdt0Q)** — the console, the auctions, the leash and the
+one buyer we do not run, recorded against the live deployment.
 
 ![DayAhead](docs/brand/cover-16x9.png)
+
+[![Watch the demo](docs/brand/video-thumb.jpg)](https://youtu.be/MZB5nXUdt0Q)
 
 ![architecture](docs/architecture.svg)
 
@@ -53,6 +55,7 @@ The market over MCP (three read-only tools): `POST /mcp` on the gateway, adverti
 | An outside buyer in the same market | **working**: a wallet that is not in the fleet bid 100 credits into `auto-20261209` after registering with the same hook |
 | Escalating an outbid standing bid | **proven on test-16**: the clearing reached a bid's ceiling, the agent added a higher one, and the raise is a mined transaction |
 | A day that does not graduate, with real bids and logged refunds | **done on test-7**: 0.01485 ETH raised against 0.03, four bids, four refund txs, 0.02395 ETH returned, unsold supply swept back |
+| Demo video | **published**: [youtu.be/MZB5nXUdt0Q](https://youtu.be/MZB5nXUdt0Q) — the live console, the auctions, the treasury's leash and the outside buyer, recorded against the deployment above |
 
 ## What this is aimed at, and the evidence for each
 

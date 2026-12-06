@@ -5,6 +5,7 @@ wallet, an account, or a local checkout.
 
 Live console: **<https://dayahead.vercel.app>** · Hosted gateway: **<https://dayahead-gateway.onrender.com>**
 (free instance, so the first request may take ~50 s — the page says so instead of hanging silently)
+Video: **<https://youtu.be/MZB5nXUdt0Q>** — the same claims below, shown end to end against the live deployment.
 
 ---
 
