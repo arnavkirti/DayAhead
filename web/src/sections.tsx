@@ -1,6 +1,6 @@
 // web/src/sections.tsx: every panel on the page. All numbers come from the snapshot, which comes from the log
 // and the chain; nothing here is typed in by hand.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Run, Snapshot } from './useSnapshot';
 import { jsonOrThrow, useLiveDay, useSnapshot } from './useSnapshot';
@@ -668,28 +668,58 @@ function LiveGateway({ url }: { url?: string }) {
   const [health, setHealth] = useState<string>();
   const [job, setJob] = useState<string>();
   const [busy, setBusy] = useState(false);
+
+  // A free instance sleeps, and the first request to a sleeping one is often answered with a connection reset, which
+  // the browser reports as `TypeError: Failed to fetch` within a few milliseconds, long before any timeout fires. That
+  // is not the gateway being down, and nobody should have to click twice to find out. So the page wakes it quietly on
+  // load: by the time a button is pressed the instance is up and the number on screen is true.
+  useEffect(() => {
+    if (!url) return;
+    fetch(`${url}/healthz`, { mode: 'cors', cache: 'no-store' }).catch(() => {});
+  }, [url]);
+
   if (!url) return null;
+
+  /**
+   * Fetch with the retries a cold start actually needs. Attempt one may die in 10 ms; attempt two usually lands once
+   * the instance has finished booting. The message names the attempt, so the wait reads as deliberate, not broken.
+   */
+  const warm = async <T,>(path: string, init?: RequestInit, tries = 3) => {
+    const started = performance.now();
+    let last = '';
+    for (let i = 1; i <= tries; i++) {
+      try {
+        const r = await fetch(`${url}${path}`, { cache: 'no-store', ...init });
+        const text = await r.text();
+        let body: T;
+        try { body = JSON.parse(text) as T; } catch { throw new Error(`answered ${r.status} with non-JSON`); }
+        return { ok: true as const, value: body, status: r.status, ms: Math.round(performance.now() - started), attempt: i };
+      } catch (e) {
+        last = String(e).includes('Failed to fetch') ? 'connection reset (the instance was asleep)' : String(e).slice(0, 90);
+        if (i < tries) {
+          setHealth(`waking the gateway - attempt ${i + 1} of ${tries}...`);
+          await new Promise((res) => setTimeout(res, 1200 * i));
+        }
+      }
+    }
+    return { ok: false as const, error: last, ms: Math.round(performance.now() - started) };
+  };
 
   // A 402 is the gateway working, not the gateway failing: it is the price being quoted. The previous version ran the
   // response through jsonOrThrow, which throws on any non-2xx, so a correct answer was displayed as "unreachable".
   const ask = async () => {
     setBusy(true);
     setJob('asking…');
-    const started = performance.now();
-    try {
-      const r = await fetch(`${url}/v1/jobs`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ agent: '0xbE73855F65DaD63F4306aAA824bA25bd7E2B0417', prompt: 'a 0.25-credit probe', credits: '0.25' }),
-      });
-      const body = await r.json().catch(() => ({}));
-      const ms = Math.round(performance.now() - started);
-      setJob(r.status === 402
-        ? `402 payment required · ${body?.pay?.amount} base units of ${short(body?.pay?.credit)} to ${short(body?.pay?.redeemer)} · ${ms} ms ✓`
-        : `${r.status} · ${JSON.stringify(body).slice(0, 140)} · ${ms} ms`);
-    } catch (e) {
-      const ms = Math.round(performance.now() - started);
-      setJob(`no answer after ${ms} ms · ${String(e).slice(0, 90)} — a free instance sleeps; press again`);
+    const body = { agent: '0xbE73855F65DaD63F4306aAA824bA25bd7E2B0417', prompt: 'a 0.25-credit probe', credits: '0.25' };
+    const r = await warm<{ pay?: { amount: string; credit: string; redeemer: string } }>('/v1/jobs', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (!r.ok) setJob(`no answer after ${r.ms} ms \u00b7 ${r.error} \u2014 pressing again usually lands`);
+    else if (r.value?.pay) {
+      const pay = r.value.pay;
+      setJob(`402 payment required \u00b7 ${pay.amount} base units of ${short(pay.credit)} to ${short(pay.redeemer)} \u00b7 ${r.ms} ms${r.attempt > 1 ? ' \u00b7 after a wake-up' : ''} \u2713`);
+    } else {
+      setJob(`answered \u00b7 ${r.ms} ms \u00b7 ${JSON.stringify(r.value).slice(0, 140)}`);
     }
     setBusy(false);
   };
@@ -709,19 +739,10 @@ function LiveGateway({ url }: { url?: string }) {
           className="day-btn"
           onClick={async () => {
             setHealth('checking…');
-            const started = performance.now();
-            try {
-              const j = await jsonOrThrow(await fetch(`${url}/healthz`));
-              setHealth(`200 · ${Math.round(performance.now() - started)} ms · ${JSON.stringify(j)}`);
-            } catch (e) {
-              // One retry, because the first request to a sleeping free instance is often the one that dies.
-              try {
-                const j = await jsonOrThrow(await fetch(`${url}/healthz`, { cache: 'no-store' }));
-                setHealth(`200 · ${Math.round(performance.now() - started)} ms (after retry) · ${JSON.stringify(j)}`);
-              } catch {
-                setHealth(`no answer after ${Math.round(performance.now() - started)} ms · ${String(e).slice(0, 80)}`);
-              }
-            }
+            const r = await warm<Record<string, unknown>>('/healthz');
+            setHealth(r.ok
+              ? `200 · ${r.ms} ms${r.attempt > 1 ? ` · landed on attempt ${r.attempt} after a wake-up` : ''} · ${JSON.stringify(r.value)}`
+              : `no answer after ${r.ms} ms · ${r.error} — if this persists the instance is restarting; try again in 30 s`);
           }}
         >GET /healthz</button>
         <button className="day-btn" onClick={ask} disabled={busy}>POST /v1/jobs</button>
