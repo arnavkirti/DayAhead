@@ -1,5 +1,5 @@
 {
- "generatedAt": 1796519185,
+ "generatedAt": 1796519529,
  "chainId": 11155111,
  "root": "dayahead.eth",
  "totals": {
@@ -159,7 +159,12 @@
     "requiredEth": 0.005,
     "floorEth": 0.00001,
     "credit": "0x6800529db307815d78005ca19577cbeb01ecc95c",
-    "curve": [],
+    "curve": [
+     {
+      "block": 12276365,
+      "clearingEth": 0.00001
+     }
+    ],
     "rule": {
      "reserveEth": 0.005,
      "floorEth": 0.000009999999999999,
@@ -326,7 +331,12 @@
     "requiredEth": 0.005,
     "floorEth": 0.00001,
     "credit": "0x8cce354150493ab22e23247a7762941075318777",
-    "curve": [],
+    "curve": [
+     {
+      "block": 12276543,
+      "clearingEth": 0.00001
+     }
+    ],
     "rule": {
      "reserveEth": 0.005,
      "floorEth": 0.000009999999999999,
