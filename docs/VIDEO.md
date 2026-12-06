@@ -217,7 +217,7 @@ Three cards total, each 1.2 s, on `#08090a`, one line of mono, mint `#7ef0b0` fo
 
 | When | Text |
 | --- | --- |
-| 0:06 | `21 auctions · 18 graduated · 0.3174 ETH` |
+| 0:06 | `22 days · 18 graduated · 0.3174 ETH · 28/29 verified` |
 | 1:12 | `the same call, twice: refused, then allowed` |
 | 2:26 | `nobody at the keyboard` |
 
@@ -255,3 +255,134 @@ and the word "Bloxchain" will be mangled. Paste the link into the ETHGlobal form
 If you want one extra beat that no other team will have: park on `05-fleet.png`, say *"our cheapest-per-completion agent
 was retired by the loop and its replacement traded the next day"*, and cut. Four seconds, and it is the most
 differentiated sentence in the whole submission.
+
+---
+
+## Recording: OBS, step by step
+
+Fifteen minutes of setup, done once. OBS is free, records locally at 60 fps, and does not watermark.
+
+### 1. Install and first run (5 min)
+
+1. Download **OBS Studio** from `obsproject.com` (the macOS `.dmg`, not the App Store), install, open it.
+2. Skip the auto-configuration wizard if it appears — the settings below are the ones that matter.
+3. On macOS, grant two permissions when asked: **Screen Recording** and — only if you narrate live — **Microphone**.
+   (System Settings → Privacy & Security. If you decline screen recording, OBS shows a black screen forever.)
+
+### 2. Settings (8 min)
+
+**Settings → Output**, switch *Output Mode* to **Advanced**, tab **Recording**:
+
+| Setting | Value |
+| --- | --- |
+| Encoder | `Apple VT H.264 Hardware Encoder` (or `x264` if the option is missing) |
+| Rate Control | `CRF` / `CQP` |
+| Quality / CRF | `18` (visually lossless for UI; `23` halves the file if you are short on disk) |
+| Keyframe Interval | `2` |
+| Profile | `high` |
+| Recording Format | `mkv` — **then remux to mp4** (File → Remux Recordings). MKV survives a crash; MP4 does not. |
+
+**Settings → Video**:
+
+| Setting | Value |
+| --- | --- |
+| Base (Canvas) Resolution | `1920x1080` |
+| Output (Scaled) Resolution | `1920x1080` |
+| Common FPS Values | `60` |
+
+**Settings → Audio** (only if narrating live): Sample Rate `48 kHz`, and set the mic to the **same device** you will check
+with a 20-second test.
+
+### 3. One scene, one source (2 min)
+
+1. Right-click **Scenes** → *Add* → name it `dayahead`.
+2. In **Sources**, click `+` → **Window Capture** → pick your browser window (not *Display Capture* — a window capture
+   cannot accidentally show a notification or your Desktop).
+3. Drag the source so it fills the canvas. If the browser window is not 16:9, **right-click the source → Transform →
+   Fit to Screen**, and keep the browser window itself at 1920×1080-ish so text is not resampled twice.
+4. Add a second scene `terminal` with a **Window Capture** of your terminal, for the two command shots.
+
+### 4. Rehearse the switches (2 min)
+
+- Bind **Settings → Hotkeys → Switch to scene `dayahead`** to `⌘1` and `terminal` to `⌘2`. Switching scene is a hotkey,
+  never a mouse click in the middle of a take.
+- Do a **20-second test recording** of the console, stop it, and play it back. Check three things: the text is readable at
+  100% playback, the mint colour is mint (not olive — that is True Tone, turn it off in Displays), and the recording is
+  actually 60 fps (right-click the file → Get Info; OBS's status bar shows the dropped-frame count live — it must stay 0).
+
+### 5. While recording
+
+- **Do not touch** the window size, zoom or scroll position mid-sentence; scroll between sentences.
+- One take per shot. Stop, breathe, restart the shot. Do not try to edit around a mistake.
+- Leave **2 seconds of stillness** at the start and end of every take — that is what makes the cut feel intentional.
+- If a page needs a live day, open it *before* you press record, and check the live band is counting blocks.
+- Warm the gateway first: `curl -s https://dayahead-gateway.onrender.com/healthz`. A cold start is 30–50 s of spinner on
+  camera.
+
+### 6. After recording
+
+File → **Remux Recordings** → `.mp4`, then keep the `.mkv` until the video is uploaded. Nine takes, ~10 minutes of raw
+footage, named `01-cold-open.mp4 … 09-what-runs.mp4` so the edit is assembling, not searching.
+
+---
+
+## Editing in Canva, step by step
+
+Canva's video editor is enough for this, and it exports 1080p without a watermark on the free plan.
+
+### 1. Start from the right canvas
+
+1. **Create a design → Video (1920 × 1080)**. Do not start from a "Video" template — templates impose their own fonts.
+2. Rename it `dayahead-demo`. Set **Duration** to ~2:45 later; Canva grows the timeline as you add clips.
+
+### 2. Lay the spine
+
+1. Upload all nine `.mp4` files plus the six screenshots from `docs/brand/screens/`, `docs/brand/cover-16x9.png` and
+   `docs/end-card.svg` (Canva accepts SVG uploads).
+2. Drag them onto the timeline in shot order. **Trim by dragging clip edges** — Canva's trim handles are the vertical
+   bars either side of a selected clip. Aim for the nine marks: 0:12 / 0:34 / 0:52 / 1:12 / 1:34 / 1:52 / 2:10 / 2:26 /
+   2:45. There is a `Split` scissors icon at the playhead; use it, not cuts and re-drags.
+3. Delete every pause where you are finding a window. Canva's timeline makes this fast: select, split, delete.
+
+### 3. Make the stills move (the part that separates a demo from a slideshow)
+
+Canva cannot keyframe, so fake it with **"Ken Burns" presets**: click a screenshot clip → **Animate** (top right) or
+right-click → **Effects → Pan & Zoom** if your account has it. Pick a slow zoom-in (`Zoom In`, intensity ~1/3 on the
+slider). If your account has no such effect: duplicate the screenshot, scale the second one to 106% in **Position → Size**,
+and put a **Dissolve** transition of 1.5 s between them — a slow cross-dissolve between 100% and 106% reads the same at
+this length.
+
+### 4. Transitions and text
+
+- **Hard cuts everywhere** except the two stills above. In Canva: click the gap between clips → set **Transition** to
+  `None`. Apply `Dissolve` **only** to the stills.
+- Three text cards, 1.2 s each, on the site's own colours: background `#08090a`, text `#e9ecef`, the emphasised value in
+  `#7ef0b0`, font **Space Mono** or *Roboto Mono*, size 44–52. Content: see "Text on screen" above.
+- Lower thirds: **Text → Add a text box**, bottom-left at 120 px from each edge, 28 pt mono, on a `#08090a` box at 85%
+  opacity, no animation. Duplicate the box and only change the hash — that keeps every one identical.
+
+### 5. Audio
+
+1. **Uploads → Audio** → pick a track tagged *ambient* or *minimal* (Canva's free music is cleared for this).
+2. Click the audio clip → **Volume** → set to about **20%** (−28 dB-ish), then use **Volume keyframes** in the timeline
+   to dip it 10% under each speaking section.
+3. Record the voice **after** the picture is locked: Canva has a **Record yourself** option, or record in QuickTime and
+   upload the audio file. One take per shot, reading to the cut.
+
+### 6. End card and export
+
+1. Last clip: `docs/end-card.svg` (or `cover-16x9.png`), held 3 s, no animation.
+2. **Share → Download**:
+   - File type **MP4 Video**
+   - Resolution **1080p**
+   - **Frame rate: 60 fps** (Canva defaults to 30 — change it, this is the single most common mistake)
+   - Quality: the highest offered; toggle **Compress** off if it appears
+3. Check the exported file: `Get Info` should say 1920×1080, ~60 fps, under ~250 MB. If Canva has added a "Made with
+   Canva" frame, it does that only when you export a *template-based* design with certain elements — starting from the
+   blank 1920×1080 canvas, as above, avoids it.
+
+### 7. If Canva fights you
+
+Two fallbacks, both free: **CapCut** (same flow, better keyframes) and **DaVinci Resolve** (proper keyframes and
+transitions if you want the 106% push-ins to be exact). Whichever you use, the assembly order above is the same — the
+editor is the least important decision in this video.
