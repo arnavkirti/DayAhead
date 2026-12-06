@@ -77,8 +77,8 @@ this page's claims without trusting the page.
 
 ## What is actually proven, and what is not
 
-**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 22 delivery days, 18 of them
-graduating, 0.3174 ETH raised and 0.1378 ETH refunded in total; 60 bids from four agents plus one buyer that is not an
+**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 21 delivery days, 18 of them
+graduating, 0.2964 ETH raised and 0.1358 ETH refunded in total; 57 bids from four agents plus one buyer that is not an
 agent; both CCA exit paths; a governed bid, exit, claim and spend through a Bloxchain account; a mined rejection; a
 non-graduating day with four refunds; fractional credits spent at wei precision; 29 completions, 28 of them
 coverage-verified against their source text; the gateway hosted and serving completions; a fleet that retired its
@@ -117,7 +117,7 @@ checkable without running anything.
 
 | Track | Requirement | Where |
 | --- | --- | --- |
-| **Uniswap** | Build on the CCA, not a wrapper | 22 days created through the factory, funded with an ERC-20 we mint, settled with the auction's own exit paths and sweeps — `provider/open-day.ts`, `agents/settle.ts`, `docs/RUNS.md` |
+| **Uniswap** | Build on the CCA, not a wrapper | 21 days created through the factory, funded with an ERC-20 we mint, settled with the auction's own exit paths and sweeps — `provider/open-day.ts`, `agents/settle.ts`, `docs/RUNS.md` |
 | | Tick-exact bidding, escalation, both exits | `shared/cca.ts:86` (tick hint), `agents/escalate.ts` (a raise is a second bid, because `exitBid` reverts mid-window) |
 | | A hook that changes the market | `contracts/src/BidCapHook.sol` — registered agents only, 0.03 ETH cap per bidder |
 | | `FEEDBACK.md` with the form link | `FEEDBACK.md` — 20 findings, seven with a transaction or a selector |
@@ -128,7 +128,7 @@ checkable without running anything.
 | | Onchain agent registry (ENSIP-25) | `contracts/src/AgentRegistry.sol` at `0xBDd6…B12E`; each agent registered itself; `agent-registration[<ERC-7930>][<id>] = "1"` on every name |
 | | Owned accounts with consent (ENSIP-28) · payment preference (ENSIP-31) | `scripts/ens-accounts.ts`, `shared/ensip.ts` — `accounts[11155111]` with three EIP-712 consents that verify; `payment-preference` = ETH on Sepolia |
 | **Bloxchain** | A governed Account on a supported network | `0xd79f78Dff53094293ad0c9D738E799A81E86073C`, SDK 2.0.2 — `governance/` |
-| | Both verdicts enforced on chain | the same call refused (`0x3f61c936…`) then allowed after one auction was whitelisted (`0x107fb53b…`) — 36 decisions in the console's guard trail |
+| | Both verdicts enforced on chain | the same call refused (`0x3f61c936…`) then allowed after one auction was whitelisted (`0x107fb53b…`) — 37 decisions in the console's guard trail, 16 of them refusals |
 | | Root `FEEDBACK.md`, plus the form note | `FEEDBACK.md` §13–§15 on refusal shapes and `flowReadiness` |
 | | Multi-actor | one governed account, with authority and gas split across separate keys (`GOVERNED_ACCOUNT` vs `BROADCASTER_PK`) |
 

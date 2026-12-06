@@ -25,7 +25,9 @@ const log: LogEntry[] = existsSync(LOG)
 // `npm run demo` writes to the same log, on a fork that is not Sepolia. Those days are excluded here rather than
 // rendered: the console's whole claim is that every row is a real auction, and a fork row would quietly break it.
 // (They stay in the log because the log is a record of what ran, not of what counts.)
-const rs = runs(log).filter((r) => !/^demo-/.test(r.label));
+// Fork runs are labelled `demo` or `demo-<stamp>`; both must go, or a mock day appears in a table whose whole claim is
+// that every row is a real auction. (One such row reached the page and inflated the totals by a day.)
+const rs = runs(log).filter((r) => !/^demo/.test(r.label));
 
 const read = <T>(address: Address, functionName: string, args?: any[]) =>
   publicClient.readContract({ address, abi: auctionAbi, functionName, args } as any) as Promise<T>;
@@ -182,7 +184,19 @@ const fleet = {
     chainId: 11155111,
     members: await Promise.all(fleetLive.map(async (label) => {
       const id = await readRegistryId(label);
-      const attested = interop && id ? !!(await ensText(`${label}.${ROOT}`, KEYS.agentRegistration(interop, id))) : false;
+      // A throttled read must not be published as "not attested": that is an accusation against our own chain state.
+      // Retry, and if the answer still will not come, say so rather than invent a false.
+      let attested: boolean | null = false;
+      if (interop && id) {
+        attested = null;
+        for (let i = 0; i < 3 && attested === null; i++) {
+          try {
+            attested = !!(await publicClient.getEnsText({ name: `${label}.${ROOT}`, key: KEYS.agentRegistration(interop, id) }));
+          } catch {
+            await new Promise((r) => setTimeout(r, 900 * (i + 1)));
+          }
+        }
+      }
       return { label, agentId: id ?? null, attested };
     })),
   },
