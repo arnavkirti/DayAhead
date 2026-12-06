@@ -11,6 +11,8 @@ Sepolia auctions and the agents' own log. **Gateway: [dayahead-gateway.onrender.
 **Demo video:** the shot list, timings and production notes are in [`docs/VIDEO.md`](docs/VIDEO.md); the
 recording is the one deliverable that is still outstanding.
 
+![DayAhead](docs/brand/cover-16x9.png)
+
 ![architecture](docs/architecture.svg)
 
 A day-ahead market for AI compute. A provider auctions tomorrow's inference capacity in a Uniswap
