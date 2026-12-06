@@ -3,7 +3,8 @@
 What we learned building a bidder against CCA v1.1.0 on Sepolia, written so the next team starts an hour ahead. Every
 claim here has a corresponding entry in [`FEEDBACK.md`](../FEEDBACK.md) with the call that produced it.
 
-Probe any auction with `npx tsx scripts/cca-probe.ts <auction>` — it prints the same reads below, with units.
+To read a live auction yourself, `agents/market.ts` shows exactly which getters this build calls and how the
+clearing price is taken from a `checkpoint()` simulation rather than from `clearingPrice()`, which lags.
 
 ## The shape of the thing
 

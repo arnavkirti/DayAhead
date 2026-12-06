@@ -1,5 +1,5 @@
 {
- "generatedAt": 1796523060,
+ "generatedAt": 1796524185,
  "chainId": 11155111,
  "root": "dayahead.eth",
  "totals": {
@@ -3909,7 +3909,7 @@
     {
      "label": "treasury",
      "agentId": 4,
-     "attested": true
+     "attested": false
     },
     {
      "label": "research-2",

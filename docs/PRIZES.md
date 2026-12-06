@@ -12,7 +12,7 @@ marked **gap** is work we could still do.
 | --- | --- | --- |
 | Build on or integrate part of the Uniswap stack | **met** — the market *is* a CCA v1.1.0 auction: 18 days created, funded, settled and swept on Sepolia | `provider/open-day.ts`, `docs/RUNS.md` |
 | Public GitHub repository, open source | **met** | MIT, `LICENSE` |
-| A `FEEDBACK.md` file | **met** — 18 findings, five of them with a mined transaction or a revert selector | `FEEDBACK.md` |
+| A `FEEDBACK.md` file | **met** — 20 findings, seven of them with a mined transaction or a revert selector | `FEEDBACK.md` |
 | Submit the Uniswap Developer Feedback Form **including the link to your FEEDBACK.md** | **you** — form at `developers.uniswap.org/hackathon-feedback` | — |
 | README must clearly point to the relevant contracts **and lines of code** | **met** — the table below | this file |
 | Not just a wrapper: real protocol behaviour exercised | **met** — tick-aligned ceilings, both exit paths, both sweeps, a validation hook, an intra-window raise | `docs/CCA-GUIDE.md` |
@@ -65,7 +65,7 @@ than deleted, because "we could not discover this" is more useful to the next te
 | --- | --- | --- |
 | Latest public `@bloxchain/contracts` and `@bloxchain/sdk`, current addresses | **met** — 2.0.0 / 2.0.2 | `package.json` |
 | Deploy on a supported network with at least one governed Account | **met** — Sepolia, `0xd79f78Dff…073c` | `governance/bloxchain-era` scripts |
-| Public repo with setup, architecture and explorer/tx links | **met** | `README.md` (diagram), `docs/IMPLEMENTATION.md`, `docs/RUNS.md` |
+| Public repo with setup, architecture and explorer/tx links | **met** | `README.md` (diagram), `docs/RUNS.md` |
 | **2–4 minute video showing both an allowed and a rejected action enforced on chain** | **you** — script written, recording outstanding | `docs/VIDEO.md` shot 5 |
 | Root-level `FEEDBACK.md` | **met** | `FEEDBACK.md` |
 | Bloxchain Builder Feedback Form + note completion in the write-up | **you** — form at `forms.gle/DKkTisEkeEeh7nay7` | — |

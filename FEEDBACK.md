@@ -1,14 +1,15 @@
 # FEEDBACK
 
-Eighteen things this project got wrong about Uniswap's Continuous Clearing Auction, ENSv2 and Bloxchain — written
-for the people building on the same primitives, not for a leaderboard.
+Twenty things this project got wrong about Uniswap's Continuous Clearing Auction, ENSv2 and Bloxchain — written for
+the people building on the same primitives, not for a leaderboard.
 
 Two kinds of finding, and it matters which is which:
 
 - **§1–§13 were read out of the agent log.** Something the log said contradicted the code, the log's own arithmetic,
   or another line in it. They are reproduced here as written at the time, so a reader can see the reasoning; the
   amounts were re-derived from `priceQ96 / 2^96` and `amountWei = credits × expectedClearingEth`.
-- **§14–§18 were mined on Sepolia** and carry the transaction, the revert selector, or the run they came from. These
+- **§14–§20 were mined or forced on Sepolia** and carry the transaction, the revert selector, or the run they came
+  from (§19 and §20 are the two we hit while adding ENSIP-25/28/31 and per-record delegation). These
   are the ones worth reading first: an integration that fails in simulation fails in a document quietly, and an
   integration that fails in a transaction fails loudly, once, with a receipt you can open.
 

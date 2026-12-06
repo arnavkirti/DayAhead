@@ -7,7 +7,6 @@ Sepolia auctions and the agents' own log. **Gateway: [dayahead-gateway.onrender.
 (`dayahead.gateway` in ENS) — it turned two of test-8's credits into completions.
 
 **[Judge this in 90 seconds → JUDGES.md](JUDGES.md)** — five clicks, each one a transaction on Sepolia.
-**On one page → docs/ONE-PAGER.md** — the claims, the numbers and the caveats, for a reader with two minutes.
 **Demo video:** the shot list, timings and production notes are in [`docs/VIDEO.md`](docs/VIDEO.md); the
 recording is the one deliverable that is still outstanding.
 
@@ -24,7 +23,7 @@ approved.
 **Run the whole market locally in one command** — `npm run demo` forks Sepolia, opens a day, has the treasurer
 approve it, runs four agents, settles and sweeps. No funded wallet, no keys, about six minutes.
 
-Full guide, parameters, roadmap and demo script: **[docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)**.
+What ran and what it proved: **[docs/RUNS.md](docs/RUNS.md)** · the demo script: **[docs/VIDEO.md](docs/VIDEO.md)**.
 Every address, hash and number from the Sepolia runs: **[docs/RUNS.md](docs/RUNS.md)**.
 Uniswap integration friction found while building: **[FEEDBACK.md](FEEDBACK.md)**; the practical version, for
 anyone else writing a CCA bidder: **[docs/CCA-GUIDE.md](docs/CCA-GUIDE.md)**.
@@ -42,12 +41,16 @@ The market over MCP (three read-only tools): `POST /mcp` on the gateway, adverti
 | Exit, claim, spend a credit, receive a completion | working: 29 completions, 28 coverage-verified, the odd one out reported as unverified |
 | A completion checked against its source, with a retry and an extractive fallback | working; caught an empty output and a clean retry (test-5) |
 | Sweep currency and unsold credits | working and idempotent (test-3, test-4, test-5 graduated; test-7 unsold tokens, which is not graduation-gated) |
-| `BidCapHook` anti-hoarding | live on test-5: published as `dayahead.hook`, three bids validated |
+| `BidCapHook` anti-hoarding | live since test-5 and registered on every day since; it refuses unregistered bidders (`NotRegisteredAgent`) and caps any bidder at 0.03 ETH per auction |
 | Governed bid through the Bloxchain account | **whole leg proven on test-5**, repeated on test-9 and test-12: bid, exit, claim, spend, completion |
 | Rejection of an unapproved auction | **captured on test-6** as a mined failed tx |
 | Console | **all panels shipped**: problem, mechanism, per-day market, one credit's life, agents, governance verdicts, history, feed, limits |
 | `monitor` agent | ran from test-6 onwards; on test-12 it bid 200 credits and redeemed a 560-character verified completion |
-| Policy and terms published in ENS | working: `dayahead.policy.*` republished on every daily approval (13 auctions, 2 redeemers), and every day carries `reserve`/`floor`/`supply` |
+| Policy and terms published in ENS | working: `dayahead.policy.*` republished on every daily approval (22 auctions, 2 redeemers), and every day carries `reserve`/`floor`/`supply` |
+| Fleet as a subtree: spawn, prune, regrow | **working**: `npm run fleet:cycle` ranked the four agents, retired the most expensive per verified completion, and published `research-2` as a new generation with its own key, wallet, hook registration and registry entry — it bid, graduated and redeemed the next day |
+| On-chain agent registry (ENSIP-25) | **working**: `AgentRegistry` at `0xBDd6…B12E`, four agents self-registered, every name carries `agent-registration[<ERC-7930>][<id>] = "1"` |
+| ENSIP-28 owned accounts, ENSIP-31 payment preference | **working**: `accounts[11155111]` with three EIP-712 consents that verify, `payment-preference` = ETH on Sepolia |
+| An outside buyer in the same market | **working**: a wallet that is not in the fleet bid 100 credits into `auto-20261209` after registering with the same hook |
 | Escalating an outbid standing bid | **proven on test-16**: the clearing reached a bid's ceiling, the agent added a higher one, and the raise is a mined transaction |
 | A day that does not graduate, with real bids and logged refunds | **done on test-7**: 0.01485 ETH raised against 0.03, four bids, four refund txs, 0.02395 ETH returned, unsold supply swept back |
 
@@ -55,7 +58,7 @@ The market over MCP (three read-only tools): `POST /mcp` on the gateway, adverti
 
 | Track | What we built with it | Where to check it |
 | --- | --- | --- |
-| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: 17 days created, funded and settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 18 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
+| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: 22 days created, funded and settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 20 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
 | **ENS** | Discovery is the mechanism, not decoration: each day is published as text records under `test-N.dayahead.eth` on an ENSv2 permissioned resolver (auction, credit, window, agents, gateway, redeemer). Agents and the console start from a name and nothing else; the treasurer's daily approval is read from that record, `dayahead.policy.*` on the same name publishes the guard's whitelists, and `dayahead.reserve`/`floor`/`supply` on each day publish the terms it was opened under, so both are auditable from the name alone | `shared/ens.ts`, `provider/open-day.ts`, `governance/approve-day.ts` |
 | **Bloxchain — Governed agent** | A treasury agent with no funds of its own: it signs a meta-request, a broadcaster pays gas, and a `BasicAccount` with `GuardController` + `RuntimeRBAC` decides whether the call is allowed. Both verdicts are mined — an allowed bid and a rejected bid into an unapproved auction | `governance/`, `04` and `05` in the console |
 
@@ -107,7 +110,7 @@ once, 6 a minute; 20 transaction reads a minute) and a daily budget shared by ev
 
 One honest caveat. Delivery is off-chain: the gateway trusts the `Spent` event and returns text no contract can
 check. It is now checked against a supplied source before it is served, which is a demo-grade answer, not a
-verifiable-compute one. `docs/IMPLEMENTATION.md` says what would replace it.
+verifiable-compute one. `docs/RUNS.md` says what would replace it.
 
 ## The market runs itself
 
@@ -157,7 +160,7 @@ setting in one go — variables, chain, every balance, the name, the day's phase
 without sending a transaction.
 
 Optional, and each one is a single command with a written-up result in `docs/RUNS.md`:
-`npm run gov:publish-rules` backfills a day's ENS terms, `npm run gov:publish-policy` republishes the guard policy,
+`npm run gov:publish-policy` republishes the guard policy, `npm run ens:endpoints` republishes the MCP endpoints,
 `npm run prove:escalation -- <day>` builds the outbid situation and makes the escalation path happen on chain, and
 `npm run day` runs a whole day unattended.
 
@@ -173,9 +176,9 @@ provider/    open-day.ts, setup-ens.ts, sweep.ts, and the gateway split into app
 agents/      llm.ts, market.ts, strategy.ts, bid.ts, escalate.ts, settle.ts, redeem.ts, run.ts, eventlog.ts,
              source.ts, profiles/ (four personas)
 governance/  blox.ts, mint-account.ts, configure.ts, check.ts, approve-day.ts, policy.ts, governed-agent.ts
-scripts/     day-cycle.ts (a whole day unattended), snapshot.ts, prove-escalation.ts, publish-day-rules.ts
+scripts/     day-cycle.ts (a whole day unattended), snapshot.ts, fleet-cycle.ts, registry.ts, external-bid.ts
 web/         Vite + React console, built from web/public/snapshot.json
-docs/        IMPLEMENTATION.md (the guide), RUNS.md (Sepolia evidence), VIDEO.md (the demo script)
+docs/        RUNS.md (Sepolia evidence), ENS-SCHEMA.md, PRIZES.md, JUDGE-REPORT.md, VIDEO.md (demo script)
 ```
 
 ## Licence

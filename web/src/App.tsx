@@ -17,6 +17,7 @@ export default function App() {
             <a href="#mechanism">mechanism</a>
             <a href="#market">market</a>
             <a href="#agents">agents</a>
+            <a href="#fleet">fleet</a>
             <a href="#governance">governance</a>
             <a href="#history">history</a>
           </nav>
@@ -28,6 +29,25 @@ export default function App() {
         <section className="hero" style={{ borderTop: 0 }}>
           <div className="eyebrow">ETHGlobal · Uniswap Continuous Clearing Auction × ENS × Bloxchain</div>
           <h1>Inference capacity, bought <em>a day ahead</em>.</h1>
+
+          {/* The on-ramp: one sentence, three numbers, two doors. Everything below it is for someone who already
+              decided this is interesting. */}
+          <div className="ramp">
+            <p className="ramp-line">
+              A provider auctions <b>tomorrow's inference capacity today</b> in a Uniswap auction published on an ENS
+              name, agents bid what they are willing to pay per credit, and the winner's credits buy model completions
+              on a named delivery day.
+            </p>
+            <div className="ramp-nums">
+              <div><b>{snap?.totals.days ?? '—'}</b><i>days auctioned</i></div>
+              <div><b>{snap ? `${snap.totals.raisedEth.toFixed(4)}` : '—'}</b><i>ETH raised</i></div>
+              <div><b>{snap ? `${snap.totals.verifiedCompletions}/${snap.totals.completions}` : '—'}</b><i>completions verified</i></div>
+            </div>
+            <div className="ramp-cta">
+              <a className="btn" href="#market">see a day settle ↓</a>
+              <a className="btn ghost" href="https://github.com/arnavkirti/DayAhead/blob/master/FEEDBACK.md" target="_blank" rel="noreferrer">read the 20 findings ↗</a>
+            </div>
+          </div>
           <p className="lede">
             Agents buy inference the way you buy a coffee: at the moment of use, at the spot price, and if they lose the
             race they get nothing. DayAhead puts capacity on a schedule instead.{' '}
@@ -48,7 +68,15 @@ export default function App() {
           <div className="links">
             <a href="#market">see the market ↓</a>
             <a href="https://github.com/arnavkirti/DayAhead" target="_blank" rel="noreferrer">source</a>
-            <a href="https://sepolia.etherscan.io/address/0x661E6D97f0177f66F1bEf8A763CE15e69991B49B" target="_blank" rel="noreferrer">latest auction ↗</a>
+            {snap?.days?.length ? (
+              <a
+                href={`https://sepolia.etherscan.io/address/${snap.days[snap.days.length - 1].auction}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                latest auction ({snap.days[snap.days.length - 1].label}) ↗
+              </a>
+            ) : null}
           </div>
         </section>
 

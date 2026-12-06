@@ -27,7 +27,6 @@
     "build": "vite build web --outDir ../dist-web",
     "day": "tsx --env-file-if-exists=.env scripts/day-cycle.ts",
     "gov:publish-policy": "tsx --env-file-if-exists=.env governance/publish-policy.ts",
-    "gov:publish-rules": "tsx --env-file-if-exists=.env scripts/publish-day-rules.ts",
     "prove:escalation": "tsx --env-file-if-exists=.env scripts/prove-escalation.ts",
     "verify": "tsx --env-file-if-exists=.env scripts/verify.ts",
     "demo": "tsx scripts/demo.ts",
@@ -40,7 +39,6 @@
     "fleet:spawn": "tsx --env-file-if-exists=.env scripts/fleet-spawn.ts",
     "fleet:prune": "tsx --env-file-if-exists=.env scripts/fleet-prune.ts",
     "fleet:cycle": "tsx --env-file-if-exists=.env scripts/fleet-cycle.ts",
-    "fleet:repair": "tsx --env-file-if-exists=.env scripts/fleet-repair.ts",
     "registry": "tsx --env-file-if-exists=.env scripts/registry.ts",
     "ens:accounts": "tsx --env-file-if-exists=.env scripts/ens-accounts.ts",
     "external:bid": "tsx --env-file-if-exists=.env scripts/external-bid.ts"

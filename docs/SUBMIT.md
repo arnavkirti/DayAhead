@@ -52,15 +52,18 @@ Feedback Form including the link to your FEEDBACK.md." Missing it can disqualify
 > treasury agent bids through a Bloxchain-governed account, so each bid passes a policy before it reaches the chain.
 > Winners burn credits against a hosted gateway that will not answer until it sees a matching `Spent` event.
 >
-> 19 days have run on Sepolia: 15 graduated, 0.2761 ETH raised, 52 bids, 26 completions of which 25 were
-> coverage-verified on chain. Everything on the console is read from the chain or the agents' own log.
+> 22 days have run on Sepolia: 18 graduated, 0.3174 ETH raised, 60 bids, 29 completions of which 28 were
+> coverage-verified on chain — plus one buyer that is not one of our agents. Everything on the console is read from the chain or the agents' own log.
 >
 > **Uniswap:** a real CCA v1.1.0 integration — creation, funding, tick-aligned bidding, additive escalation, both
 > exit paths, both sweeps, and a validation hook capping any bidder at 0.03 ETH. 19 findings in FEEDBACK.md, five
 > of them with mined transactions.
-> **ENS:** the day's terms, the gateway, the Redeemer and the guard policy are all records on
-> `dayahead.eth`; four agent subnames publish `agent-context` and `agent-endpoint[mcp]`, and the market itself is
-> served over MCP at `/mcp`.
+> **ENS:** the day's terms, the gateway, the Redeemer and the guard policy are all records on `dayahead.eth`. Four
+> agent subnames publish `agent-context` and `agent-endpoint[mcp]`, and the market is served over MCP at `/mcp`. The
+> fleet is a subtree with spawn/prune/regrow (one agent was retired on verified-completions-per-ETH and replaced),
+> each agent is registered in an on-chain `AgentRegistry` and attested from the name side (ENSIP-25), `accounts[11155111]`
+> lists three accounts each with its own EIP-712 consent (ENSIP-28), `payment-preference` declares ETH on Sepolia
+> (ENSIP-31), and one agent writes its own records under a delegation grant (EAC — scoped to the record, which in ENSv2 is the whole subtree; FEEDBACK §20).
 > **Bloxchain:** one governed Account with a published allowlist; the same call refused, the treasurer whitelists one
 > auction, the identical call mined and allowed — 36 guard decisions shown on the console.
 >
@@ -88,7 +91,7 @@ Feedback Form including the link to your FEEDBACK.md." Missing it can disqualify
 - [ ] `README.md` opens with the architecture diagram and links `docs/PRIZES.md`, `FEEDBACK.md`, `docs/RUNS.md`
 - [x] `FEEDBACK.md` is at the **repo root** (both partners check for it there)
 - [x] Contracts verified on Etherscan (done: Redeemer, BidCapHook, six credits)
-- [x] Live console loads and shows 19 days · 15 graduating · 0.2761 ETH
+- [ ] Live console loads and shows 22 days · 18 graduating · 0.3174 ETH
 - [ ] Gateway answers: `curl -s https://dayahead-gateway.onrender.com/healthz`
 - [x] MCP answers: `curl -s -X POST https://dayahead-gateway.onrender.com/mcp -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`
 - [ ] Video is **2–4 minutes**, shows an allowed *and* a refused on-chain action, and is uploaded

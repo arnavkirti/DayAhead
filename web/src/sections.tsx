@@ -841,10 +841,13 @@ export function Learnings() {
     ['A wallet cap is a preference, not a balance', 'An agent decided a 0.018 ETH bid holding 0.015. Every bid is now measured against the live balance and scaled to whole credits that fit.'],
     ['A CCA bid cannot be withdrawn mid-auction', 'Escalating an outbid bid looked like exit-and-re-bid. `exitBid` reverts `AuctionIsNotOver()` while the window is open, so a raise has to be a second bid, funded on top of the first deposit still locked in the auction.'],
     ['A stopped wait is not a failed transaction', 'Two settlements were logged as failures while the transactions had been mined: the RPC dropped the confirmation wait. A timeout now gets one receipt lookup before anything is called a failure.'],
+    ['A correct answer was reported as an outage', 'The gateway answers a job request with 402 and the price. Our page ran every non-2xx through a helper that throws, so "here is what it costs" was printed as "unreachable". The demo was wrong about the service it was demonstrating.'],
+    ['Delegating a record delegates the subtree', 'Granting an agent the right to set its own `agent-context` also let it write that key on its neighbour\'s name, because ENSv2 scopes the role to the record that serves the whole tree. Anyone wiring agent fleets through a shared resolver should know that before they trust it.'],
+    ['Data records are writable and unreadable', 'ENSIP-28 and ENSIP-31 need `setData`, which the resolver has; it has no `data()` getter, so a client discovers those records by indexing `DataUpdated`. We only found the write path by reading the verified implementation rather than guessing signatures.'],
   ];
   return (
     <section id="learnings">
-      <Head num="08" title="What building this taught us" sub="Every finding in the repo's FEEDBACK.md came from a run that disagreed with the documentation. These are the six that changed the code." />
+      <Head num="08" title="What building this taught us" sub="Every finding in the repo's FEEDBACK.md came from a run that disagreed with the documentation. These are the nine that changed the code." />
       <div className="grid2">
         {items.map(([t, b]) => (
           <div className="card" key={t}><h3>{t}</h3><p>{b}</p></div>
@@ -856,13 +859,23 @@ export function Learnings() {
           <p>
             The gateway that turns a credit into a completion is hosted (<code className="mono">dayahead.gateway</code>
             in ENS) on a free instance that sleeps, so the first request of the day is slow. It is rate limited — three
-            decisions at once per caller, 120 a day shared by everyone — and its job table lives in memory, so a
-            restart forgets a pending 402.
+            decisions at once per caller, 120 a day shared by everyone — and its job table is a file on the host, so it
+            survives a restart but not a redeploy onto a fresh disk.
           </p>
           <p>
             One provider, Sepolia only, and one auction currency (ETH). Completions are verified by coverage against the
             source text — a deterministic check, not a second model — so “verified” means “every promised line is
             present”, not “correct”.
+          </p>
+          <p>
+            The registry is ours (a minimal registry with the shape ENSIP-25 expects, not the canonical ERC-8004
+            deployment) and every agent registered itself, so the entry belongs to the agent. The treasury&apos;s governed
+            account is not in the ENSIP-28 list: it is a contract, it would need ERC-1271, and a listing without a proof
+            is exactly what the ENSIP forbids.
+          </p>
+          <p>
+            One buyer on this page is not one of our agents, and it is one: an outside wallet we generated. The market
+            has not yet seen a stranger who found it without being told.
           </p>
         </div>
       </div>

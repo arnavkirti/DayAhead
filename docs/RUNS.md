@@ -87,7 +87,7 @@ times. The loop retired it (`0x069c5d9f…`) and regrew the role.
 prune, which no longer contained `research`, so `nextLabel` considered the name free and spawned `research` over the
 top — overwriting the retired agent's records with a new wallet. Two fixes, both of which stay: `fleet-spawn` now
 refuses a name that already resolves to an address, and the cycle passes the retired label into the taken-list
-explicitly. `npm run fleet:repair` put the chain back: `research.dayahead.eth` on its own address with
+explicitly. A one-off repair script (since removed) put the chain back: `research.dayahead.eth` on its own address with
 `agent-status: pruned` (`0x253ea3a0…`), and the funded wallet republished as `research-2` generation 2
 (`0x46f5b8fe…`). The log keeps the wrong `fleet-spawn` line and gains a `fleet-repair` line, because a log you edit
 is not a log.

@@ -77,15 +77,19 @@ this page's claims without trusting the page.
 
 ## What is actually proven, and what is not
 
-**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 19 delivery days, 15 of
-them graduating, 0.2761 ETH raised and 0.1378 ETH refunded in total; four agents bidding in one day; both CCA exit paths; a governed bid, exit, claim and spend through
-a Bloxchain account; a mined rejection; a non-graduating day with four refunds; fractional credits spent at wei
-precision; completions coverage-verified against their source text; the gateway hosted and serving completions.
+**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 22 delivery days, 18 of them
+graduating, 0.3174 ETH raised and 0.1378 ETH refunded in total; 60 bids from four agents plus one buyer that is not an
+agent; both CCA exit paths; a governed bid, exit, claim and spend through a Bloxchain account; a mined rejection; a
+non-graduating day with four refunds; fractional credits spent at wei precision; 29 completions, 28 of them
+coverage-verified against their source text; the gateway hosted and serving completions; a fleet that retired its
+weakest agent on measured performance and regrew the role, the replacement trading the next day; five contracts
+verified on Etherscan; and four agents registered in an on-chain registry and attested from their names (ENSIP-25),
+with owned accounts carrying their own EIP-712 consents (ENSIP-28) and a payment preference (ENSIP-31).
 
-**Autonomy, and it is no longer a claim.** Three GitHub Actions runs on 2026-12-05 with nobody at the keyboard
-opened `auto-20261205`, `auto-20261205b` and `auto-20261205c` under their own ENS names, had the treasurer approve
-each auction, put four agents in, settled, swept and turned credits into coverage-verified completions through the
-hosted gateway
+**Autonomy, and it is no longer a claim.** Four GitHub Actions runs with nobody at the keyboard opened
+`auto-20261205`, `auto-20261205b` and `auto-20261205c` under their own ENS names, had the treasurer approve each
+auction, put four agents in, settled, swept and turned credits into coverage-verified completions through the hosted
+gateway
 ([47528040232](https://github.com/arnavkirti/DayAhead/actions/runs/47528040232),
 [47531898053](https://github.com/arnavkirti/DayAhead/actions/runs/47531898053),
 [47535961175](https://github.com/arnavkirti/DayAhead/actions/runs/47535961175)). The loop closes on
@@ -96,8 +100,9 @@ snapshot, so the history table grows on its own. It needs hot Sepolia keys as re
 named in the README rather than hidden.
 
 **Not done, in the same voice:** one provider only, Sepolia only, ETH only. The gateway is a free instance, so it
-sleeps, and it has **no rate limit or token budget** — the public endpoints spend a real Groq key, which is the next
-thing to fix. Completions are verified by *coverage* against the source — every promised line present — not by a
+sleeps. It is rate limited per caller and per day (`provider/app.ts` → `DEFAULT_LIMITS`), which protects the model key
+behind it, but a determined caller with rotating addresses could still spend it: the limits are a speed bump, not a
+budget. Completions are verified by *coverage* against the source — every promised line present — not by a
 second model, so "verified" does not mean "correct" (25 of 26 verified; the odd one out is shown as unverified, not
 hidden). The escalation loop is proven once, by a scripted scenario rather than a lucky day: on test-16 the clearing reached
 a bid's ceiling and the agent added a higher bid
@@ -120,12 +125,12 @@ With an `.env` of your own, `npm run doctor` says whether this machine can actua
 chain, every balance, the name, the day's phase, the gateway and the model — and `npm run check-ens` prints every
 record `discover()` reads.
 
-Bidding, opening a day and the governance calls need funded Sepolia wallets; `docs/IMPLEMENTATION.md` lists every
+Bidding, opening a day and the governance calls need funded Sepolia wallets; `docs/RUNS.md` lists every
 command and the order to run them in.
 
 ## Where the interesting engineering is
 
-- [`FEEDBACK.md`](FEEDBACK.md) — 18 findings from building on Uniswap's CCA, ENSv2 and Bloxchain, each with the
+- [`FEEDBACK.md`](FEEDBACK.md) — 20 findings from building on Uniswap's CCA, ENSv2 and Bloxchain, each with the
   call that disagreed with the documentation. This is the part other teams will reuse.
 - [`docs/RUNS.md`](docs/RUNS.md) — every run, with addresses, blocks and hashes, including the runs that failed.
 - [`docs/CCA-GUIDE.md`](docs/CCA-GUIDE.md) — how to bid against a Continuous Clearing Auction, written for the
