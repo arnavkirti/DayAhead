@@ -78,8 +78,8 @@ this page's claims without trusting the page.
 
 ## What is actually proven, and what is not
 
-**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 21 delivery days, 17 of them
-graduating, 0.2964 ETH raised and 0.1358 ETH refunded in total; 57 bids from four agents plus one buyer that is not an
+**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 22 delivery days, 17 of them
+graduating, 0.2964 ETH raised and 0.1358 ETH refunded in total; 59 bids from four agents plus one buyer that is not an
 agent; both CCA exit paths; a governed bid, exit, claim and spend through a Bloxchain account; a mined rejection; a
 non-graduating day with four refunds; fractional credits spent at wei precision; 29 completions, 28 of them
 coverage-verified against their source text; the gateway hosted and serving completions; a fleet that retired its
@@ -118,7 +118,7 @@ checkable without running anything.
 
 | Track | Requirement | Where |
 | --- | --- | --- |
-| **Uniswap** | Build on the CCA, not a wrapper | 21 days created through the factory, funded with an ERC-20 we mint, settled with the auction's own exit paths and sweeps — `provider/open-day.ts`, `agents/settle.ts`, `docs/RUNS.md` |
+| **Uniswap** | Build on the CCA, not a wrapper | 22 days created through the factory, funded with an ERC-20 we mint, settled with the auction's own exit paths and sweeps — `provider/open-day.ts`, `agents/settle.ts`, `docs/RUNS.md` |
 | | Tick-exact bidding, escalation, both exits | `shared/cca.ts:86` (tick hint), `agents/escalate.ts` (a raise is a second bid, because `exitBid` reverts mid-window) |
 | | A hook that changes the market | `contracts/src/BidCapHook.sol` — registered agents only, 0.03 ETH cap per bidder |
 | | `FEEDBACK.md` with the form link | `FEEDBACK.md` — 20 findings, seven with a transaction or a selector |

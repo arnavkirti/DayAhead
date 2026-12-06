@@ -37,7 +37,7 @@ The market over MCP (three read-only tools): `POST /mcp` on the gateway, adverti
 
 | Leg | State |
 | --- | --- |
-| CCA auction created, funded, graduated | working: 17 of 21 days graduated, 0.2964 ETH raised and 0.1358 ETH refunded in total |
+| CCA auction created, funded, graduated | working: 17 of 22 days graduated, 0.2964 ETH raised and 0.1358 ETH refunded in total (day 22 open at the time of writing) |
 | Agents discover the day from ENS, no hardcoded addresses | working |
 | LLM picks tiers, guardrails enforce the value cap and budget | working; deposit sizing fixed after test-4; 85 tests over strategies, guardrails, rate limits, the panel, the gateway views and the gateway's own HTTP routes |
 | Exit, claim, spend a credit, receive a completion | working: 29 completions, 28 coverage-verified, the odd one out reported as unverified |
@@ -61,7 +61,7 @@ The market over MCP (three read-only tools): `POST /mcp` on the gateway, adverti
 
 | Track | What we built with it | Where to check it |
 | --- | --- | --- |
-| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: 22 days created, funded and settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 20 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
+| **Uniswap — Continuous Clearing Auction** | The market *is* a CCA v1.1.0 auction: 22 days created and funded, 21 of them already settled; tick-exact max prices; both exit paths (`exitBid`, `exitPartiallyFilledBid`); currency and unsold-supply sweeps. `FEEDBACK.md` is the integration report: 20 findings, each with the call that disagreed with the docs | `docs/RUNS.md`, `shared/cca.ts`, `FEEDBACK.md` |
 | **ENS** | Discovery is the mechanism, not decoration: each day is published as text records under `test-N.dayahead.eth` on an ENSv2 permissioned resolver (auction, credit, window, agents, gateway, redeemer). Agents and the console start from a name and nothing else; the treasurer's daily approval is read from that record, `dayahead.policy.*` on the same name publishes the guard's whitelists, and `dayahead.reserve`/`floor`/`supply` on each day publish the terms it was opened under, so both are auditable from the name alone | `shared/ens.ts`, `provider/open-day.ts`, `governance/approve-day.ts` |
 | **Bloxchain — Governed agent** | A treasury agent with no funds of its own: it signs a meta-request, a broadcaster pays gas, and a `BasicAccount` with `GuardController` + `RuntimeRBAC` decides whether the call is allowed. Both verdicts are mined — an allowed bid and a rejected bid into an unapproved auction | `governance/`, `04` and `05` in the console |
 

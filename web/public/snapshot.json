@@ -1,13 +1,13 @@
 {
- "generatedAt": 1796565783,
+ "generatedAt": 1796572667,
  "chainId": 11155111,
  "root": "dayahead.eth",
  "totals": {
-  "days": 21,
-  "bids": 57,
-  "creditsBid": 20725,
-  "committedEth": 0.407995,
-  "raisedEth": 0.29636998141984133,
+  "days": 22,
+  "bids": 59,
+  "creditsBid": 21525,
+  "committedEth": 0.41927500000000006,
+  "raisedEth": 0.29640008894672304,
   "refundedEth": 0.13579603059714812,
   "graduatedDays": 17,
   "creditsClaimed": 12865.190046888332,
@@ -1073,6 +1073,60 @@
       "clearingEth": 0.000011481197555164
      }
     ],
+    "rule": {
+     "reserveEth": 0.005,
+     "floorEth": 0.000009999999999999,
+     "supplyCredits": 1000
+    }
+   }
+  },
+  {
+   "label": "auto-20261210",
+   "name": "auto-20261210.dayahead.eth",
+   "bids": [
+    {
+     "agent": "batch",
+     "kind": "archive-summaries",
+     "credits": 400,
+     "maxPriceEth": 0.000014,
+     "amountEth": 0.005599999999999999,
+     "bidId": "0",
+     "tx": "https://sepolia.etherscan.io/tx/0xe125015927443a3ad7dae3630884275025c42ea541795b80c7760cdae3308b5a"
+    },
+    {
+     "agent": "batch",
+     "kind": "archive-summaries",
+     "credits": 400,
+     "maxPriceEth": 0.0000142,
+     "amountEth": 0.005679999999999999,
+     "bidId": "1",
+     "tx": "https://sepolia.etherscan.io/tx/0xde4a700e7abf3c4b3b540431dd5c5311515f2ffcd347b152f0c251e636b49975"
+    }
+   ],
+   "skips": [],
+   "refunds": [],
+   "claims": [],
+   "redeems": [],
+   "refundedEth": 0,
+   "spentEth": 0,
+   "firstSeen": 1796572075942,
+   "lastSeen": 1796572094147,
+   "auction": "0xb08Dc84511b40eD30d26991cDAF33c309AbD7627",
+   "forecastEth": 0.000014,
+   "chain": {
+    "graduated": false,
+    "raisedEth": 0.00003010752688172,
+    "clearingEth": 0.000009999999999999,
+    "soldCredits": 3.010752688172042,
+    "supplyCredits": 1000,
+    "startBlock": 12283147,
+    "endBlock": 12283268,
+    "sweepCurrencyBlock": 0,
+    "sweepUnsoldBlock": 0,
+    "requiredEth": 0.005,
+    "floorEth": 0.00001,
+    "credit": "0x00dd0b4231bf3b3631fc4771278fc06ed5c251d9",
+    "curve": [],
     "rule": {
      "reserveEth": 0.005,
      "floorEth": 0.000009999999999999,
@@ -2920,6 +2974,26 @@
     {
      "agent": "batch",
      "kind": "archive-summaries",
+     "credits": 400,
+     "maxPriceEth": 0.000014,
+     "amountEth": 0.005599999999999999,
+     "bidId": "0",
+     "tx": "https://sepolia.etherscan.io/tx/0xe125015927443a3ad7dae3630884275025c42ea541795b80c7760cdae3308b5a",
+     "day": "auto-20261210"
+    },
+    {
+     "agent": "batch",
+     "kind": "archive-summaries",
+     "credits": 400,
+     "maxPriceEth": 0.0000142,
+     "amountEth": 0.005679999999999999,
+     "bidId": "1",
+     "tx": "https://sepolia.etherscan.io/tx/0xde4a700e7abf3c4b3b540431dd5c5311515f2ffcd347b152f0c251e636b49975",
+     "day": "auto-20261210"
+    },
+    {
+     "agent": "batch",
+     "kind": "archive-summaries",
      "credits": 800,
      "maxPriceEth": 0.000012,
      "amountEth": 0.0096,
@@ -3059,8 +3133,8 @@
     }
    ],
    "skips": [],
-   "decisions": 17,
-   "lastRationale": "The workload is flexible, so we keep the max price at or below its value (0.000015 ETH/request). History shows the recent average clearing price was 1.64e‑5 ETH with a downward trend, and the current market clearing is already at 1e‑5 ETH. We therefore forecast a modest clearing around 1.2e‑5 ETH and set maxPriceEth to 0.000012 ETH to stay safely under the value while still likely to be filled. 800 credits cover the 800 requests; the deposit (800 × 0.000012 = 0.0096 ETH) fits within the 0.012 ETH wallet cap. No other workload types are present, so only one bid is needed.",
+   "decisions": 18,
+   "lastRationale": "The workload is flexible, so we can tolerate a lower max price. Its value is 0.000015 ETH/request, so we must not exceed that. History shows the recent clearing price averaged 1.64e-5 ETH/credit and is trending down, suggesting the price may fall to around 1.4e-5 ETH. We set maxPriceEth to 0.000014 ETH (just below the value but above the anticipated lower clearing price) and request the full 800 credits needed. The deposit (800 × 0.000014 = 0.0112 ETH) fits within the 0.012 ETH wallet cap.",
    "viaGovernance": false
   },
   {
@@ -3443,7 +3517,7 @@
    },
    {
     "label": "batch",
-    "days": 17,
+    "days": 18,
     "wins": 14,
     "filledCredits": 2642.8640461277814,
     "spentEth": 0.03403455569646552,
@@ -3541,6 +3615,32 @@
   "totalEth": 0.001199999999999999
  },
  "feed": [
+  {
+   "t": 1796572094147,
+   "agent": "batch",
+   "step": "bid",
+   "line": "bid 1 · archive-summaries 400 credits at 1.42e-5 · 0.005679999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0xde4a700e7abf3c4b3b540431dd5c5311515f2ffcd347b152f0c251e636b49975"
+  },
+  {
+   "t": 1796572083938,
+   "agent": "batch",
+   "step": "bid",
+   "line": "bid 0 · archive-summaries 400 credits at 1.40e-5 · 0.005599999999999999 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0xe125015927443a3ad7dae3630884275025c42ea541795b80c7760cdae3308b5a"
+  },
+  {
+   "t": 1796572078655,
+   "agent": "batch",
+   "step": "decided",
+   "line": "decided "
+  },
+  {
+   "t": 1796572075942,
+   "agent": "batch",
+   "step": "discovered",
+   "line": "resolved auto-20261210.dayahead.eth from ENS · auction 0xb08Dc845…7627"
+  },
   {
    "t": 1796551878492,
    "agent": "research",
@@ -3775,34 +3875,6 @@
    "agent": "batch",
    "step": "discovered",
    "line": "resolved auto-20261209.dayahead.eth from ENS · auction 0x3B507393…2D7E"
-  },
-  {
-   "t": 1796520807910,
-   "agent": "research-2",
-   "step": "ens-delegate",
-   "line": "ens-delegate",
-   "tx": "0xc6b88b2de0b242e75e2eb64479941d900cc4bedfd4fb60f36bbc9f0ff9321391"
-  },
-  {
-   "t": 1796520746132,
-   "agent": "research-2",
-   "step": "ens-delegate",
-   "line": "ens-delegate",
-   "tx": "0x98fdd3a08c92b8b7a54bebeef43c734110bece7002b422313c8e5960018164e1"
-  },
-  {
-   "t": 1796520613304,
-   "agent": "dayahead",
-   "step": "ensip-accounts",
-   "line": "ensip-accounts",
-   "tx": "0x06757ea5f266d1a04a38ea2800b42d8b25509f9cbc1eec216833e1e96c16655c"
-  },
-  {
-   "t": 1796518542203,
-   "agent": "research-2",
-   "step": "registry-attest",
-   "line": "registry-attest",
-   "tx": "0x53faf87ef051a8770a1c804b981b77560732074b90946344453efd29212a993d"
   }
  ],
  "governance": {
@@ -3830,7 +3902,8 @@
    "0xaDa30D2f7301a0C633A66FfEFaB4E9907b12E379",
    "0xD730aB710c93CF0BE5dcB030c0dF845eDb7D78c3",
    "0x10ec16d1639841518CEf73e366976afd3bB151E6",
-   "0xf33a0A5d141dFDE4583781e00097e6dAAc49DF52"
+   "0xf33a0A5d141dFDE4583781e00097e6dAAc49DF52",
+   "0xb08Dc84511b40eD30d26991cDAF33c309AbD7627"
   ],
   "spendTargets": [
    "0x1fE608eb3C54114230de37ce9CD370E7c9dcb019",
@@ -3839,7 +3912,7 @@
   "redeemer": "0xeb2120ae2BF34ae49aF52452FAe8989f015627eb",
   "root": "dayahead.eth",
   "gateway": "https://dayahead-gateway.onrender.com",
-  "nextDay": "demo.dayahead.eth",
+  "nextDay": "auto-20261210.dayahead.eth",
   "publishedPolicy": {
    "account": "0xd79f78Dff53094293ad0c9D738E799A81E86073C",
    "bid": [
@@ -3865,13 +3938,14 @@
     "0xaDa30D2f7301a0C633A66FfEFaB4E9907b12E379",
     "0xD730aB710c93CF0BE5dcB030c0dF845eDb7D78c3",
     "0x10ec16d1639841518CEf73e366976afd3bB151E6",
-    "0xf33a0A5d141dFDE4583781e00097e6dAAc49DF52"
+    "0xf33a0A5d141dFDE4583781e00097e6dAAc49DF52",
+    "0xb08Dc84511b40eD30d26991cDAF33c309AbD7627"
    ],
    "spend": [
     "0x1fE608eb3C54114230de37ce9CD370E7c9dcb019",
     "0xeb2120ae2BF34ae49aF52452FAe8989f015627eb"
    ],
-   "updated": "2026-12-06T09:39:50.774Z"
+   "updated": "2026-12-06T15:42:38.874Z"
   },
   "decisions": [
    {
@@ -4148,7 +4222,7 @@
   "minedRejections": 1,
   "attempts": 7
  },
- "logLines": 484,
+ "logLines": 488,
  "ens": {
   "root": "dayahead.eth",
   "rootRecords": [
@@ -4175,7 +4249,7 @@
    {
     "name": "dayahead.eth",
     "key": "dayahead.next",
-    "value": "demo"
+    "value": "auto-20261210"
    },
    {
     "name": "dayahead.eth",
