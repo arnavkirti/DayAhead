@@ -8,7 +8,7 @@ const STACK: [string, string][] = [
   ['Bloxchain 2.0.2 (BasicAccount + GuardController)', 'governance: per-function, per-target whitelists enforced on chain'],
   ['viem 2.58 · zod 4 · React 19', 'typed chain access, validated LLM output, this page'],
   ['Solidity 0.8.26 · Foundry', 'CapacityCredit (ERC-20 + delivery window), Redeemer, BidCapHook'],
-  ['Groq (llama-3.3-70b)', 'the agents’ reasoning and the gateway’s completions'],
+  ['Groq (openai/gpt-oss-120b)', 'the agents’ reasoning and the gateway’s completions'],
 ];
 
 export function Stack({ totals, root, generatedAt, logLines }: { totals: Snapshot['totals']; root: string; generatedAt: number; logLines: number }) {
