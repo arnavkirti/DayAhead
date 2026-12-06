@@ -509,20 +509,34 @@ export function ExternalBidders({ external }: { external?: Snapshot['external'] 
       </p>
       <div style={{ overflowX: 'auto' }}>
         <table style={{ marginTop: 10 }}>
-          <thead><tr><th>buyer</th><th>day</th><th className="right">credits</th><th className="right">deposit</th><th /></tr></thead>
+          <thead>
+            <tr><th>buyer</th><th>day</th><th className="right">bid</th><th className="right">deposit</th><th>clearing</th><th>outcome</th><th /></tr>
+          </thead>
           <tbody>
             {external.bids.map((b, i) => (
               <tr key={`${b.buyer}-${i}`}>
                 <td className="mono">{short(b.buyer)}</td>
                 <td className="mono dim">{b.day.replace('.dayahead.eth', '')}</td>
-                <td className="mono right">{b.credits}</td>
+                <td className="mono right">{b.credits} @ {b.ceilingEth?.toExponential(2)}</td>
                 <td className="mono right">{b.depositEth.toFixed(5)}</td>
+                <td className="mono dim">{b.clearingEth ? b.clearingEth.toExponential(2) : '—'}</td>
+                <td className="mono" style={{ color: b.status === 'unclaimed' ? 'var(--amber)' : 'var(--dim)' }}>
+                  {b.status === 'unclaimed' ? 'filled, not claimed' : b.status === 'claimed' ? 'filled and claimed' : b.status === 'none' ? 'refundable, never claimed' : 'unreadable'}
+                </td>
                 <td>{b.tx ? <a className="mono" style={{ fontSize: 11 }} href={unhex(b.tx)} target="_blank" rel="noreferrer">tx</a> : null}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {external.bids.some((b) => b.status === 'unclaimed') && (
+        <p className="dimmer" style={{ fontSize: 11.5, marginTop: 10 }}>
+          The outside bid filled and was never collected: that wallet holds{' '}
+          {external.bids.map((b) => (b.buyerCredits ?? 0).toFixed(2)).join(' / ')} credits, and the auction still holds{' '}
+          {external.bids.map((b) => (b.auctionUnclaimed ?? 0).toFixed(2)).join(' / ')} — both read from the credit token when
+          this page was built. A market has to cope with a buyer who does not come back for its goods.
+        </p>
+      )}
     </div>
   );
 }

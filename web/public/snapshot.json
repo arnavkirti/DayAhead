@@ -1,5 +1,5 @@
 {
- "generatedAt": 1796550886,
+ "generatedAt": 1796553513,
  "chainId": 11155111,
  "root": "dayahead.eth",
  "totals": {
@@ -2576,350 +2576,6 @@
  ],
  "agents": [
   {
-   "agent": "research",
-   "bids": [
-    {
-     "agent": "research",
-     "kind": "daily-brief",
-     "credits": 300,
-     "maxPriceEth": 0.00005,
-     "amountEth": 0.015,
-     "bidId": "3",
-     "tx": "https://sepolia.etherscan.io/tx/0x0d90fcb5c76778f290922290db8ec614242f257a947801931773c82187fe5838",
-     "day": "auto-20261205"
-    },
-    {
-     "agent": "research",
-     "kind": "daily-brief",
-     "credits": 300,
-     "maxPriceEth": 0.00005,
-     "amountEth": 0.015,
-     "bidId": "2",
-     "tx": "https://sepolia.etherscan.io/tx/0xe703f5f5097dd0d01d3ab996733a68dcd1b5f99ab3bd6a079ad064d7ee448d84",
-     "day": "auto-20261205b"
-    },
-    {
-     "agent": "research",
-     "kind": "daily-brief",
-     "credits": 300,
-     "maxPriceEth": 0.00004,
-     "amountEth": 0.011999999999999999,
-     "bidId": "2",
-     "tx": "https://sepolia.etherscan.io/tx/0xa59c4cd66347382f3d1739ca1eb2a85d2773865bacc57c78292af40c52f7ff64",
-     "day": "auto-20261205c"
-    },
-    {
-     "agent": "research",
-     "kind": "daily-brief",
-     "credits": 300,
-     "maxPriceEth": 0.00005,
-     "amountEth": 0.015,
-     "bidId": "3",
-     "tx": "https://sepolia.etherscan.io/tx/0x8e9d1555ba01103628236ed45040e28d1cbd6330f688a2ee2ef0556b4b0bcc5d",
-     "day": "auto-20261206"
-    },
-    {
-     "agent": "research",
-     "kind": "daily-brief",
-     "credits": 300,
-     "maxPriceEth": 0.00003,
-     "amountEth": 0.009,
-     "bidId": "0",
-     "tx": "https://sepolia.etherscan.io/tx/0x578b95ff649e43316c753b6ff4ca722fbadc051940246619057255d74f365a82",
-     "day": "test-5"
-    },
-    {
-     "agent": "research",
-     "kind": "backfill",
-     "credits": 400,
-     "maxPriceEth": 0.000018,
-     "amountEth": 0.007199999999999999,
-     "bidId": "3",
-     "tx": "https://sepolia.etherscan.io/tx/0xe4c3a13439600a130ad297c5f309f7b1b8065d63dd0a602ac4149696201dd0a1",
-     "day": "test-5"
-    },
-    {
-     "agent": "research",
-     "kind": "daily-brief",
-     "credits": 300,
-     "maxPriceEth": 0.00002,
-     "amountEth": 0.005999999999999999,
-     "bidId": "2",
-     "tx": "https://sepolia.etherscan.io/tx/0xd8be1256faa439c1f670c3a640d843ceb662a580992ed2a388232a2b16efe089",
-     "day": "test-6"
-    },
-    {
-     "agent": "research",
-     "kind": "backfill",
-     "credits": 400,
-     "maxPriceEth": 0.000015,
-     "amountEth": 0.005999999999999999,
-     "bidId": "3",
-     "tx": "https://sepolia.etherscan.io/tx/0xfe86e3ef971670a446a56ae539aeb482091ae3cc6a1b98aaecbbbd91cdd3b769",
-     "day": "test-6"
-    },
-    {
-     "agent": "research",
-     "kind": "backfill",
-     "credits": 100,
-     "maxPriceEth": 0.00002,
-     "amountEth": 0.001999999999999999,
-     "bidId": "3",
-     "tx": "https://sepolia.etherscan.io/tx/0x97675fb3d7333d77e3f1fd197273082d84d408ce74e2c5aee71fb85069353165",
-     "day": "test-7"
-    },
-    {
-     "agent": "research",
-     "kind": "daily-brief",
-     "credits": 185,
-     "maxPriceEth": 0.00006,
-     "amountEth": 0.011099999999999999,
-     "bidId": "2",
-     "tx": "https://sepolia.etherscan.io/tx/0x719ada3138fe75a96a73509afb3e269b683c6574ad0a564665fc9f8e4c813992",
-     "day": "test-8"
-    },
-    {
-     "agent": "research",
-     "kind": "daily-brief",
-     "credits": 300,
-     "maxPriceEth": 0.00005,
-     "amountEth": 0.015,
-     "bidId": "0",
-     "tx": "https://sepolia.etherscan.io/tx/0xe34c6671a404fff89dd882fc6d79a1f56df73aa3f74170ec6f1b47190cb90086",
-     "day": "test-11"
-    },
-    {
-     "agent": "research",
-     "kind": "daily-brief",
-     "credits": 300,
-     "maxPriceEth": 0.000045,
-     "amountEth": 0.0135,
-     "bidId": "0",
-     "tx": "https://sepolia.etherscan.io/tx/0x693a9917bd530892d61cf68e2beef42561a6cc307474e520842b0c653f230f86",
-     "day": "test-12"
-    },
-    {
-     "agent": "research",
-     "kind": "prove-escalation",
-     "credits": 1000,
-     "maxPriceEth": 0.0000104,
-     "amountEth": 0.0104,
-     "bidId": "0",
-     "tx": "https://sepolia.etherscan.io/tx/0xe9e6b0882d447f9d85b722f58a61133d3a453cf52acf24cfb1d40f2e6049eae3",
-     "day": "test-15"
-    },
-    {
-     "agent": "research",
-     "kind": "prove-escalation",
-     "credits": 1000,
-     "maxPriceEth": 0.0000104,
-     "amountEth": 0.0104,
-     "bidId": "0",
-     "tx": "https://sepolia.etherscan.io/tx/0x4a8af47b380df55d90a3e00b407ea1dc44ea53334c0f51d38c70582eadda85c4",
-     "day": "test-16"
-    }
-   ],
-   "redeems": [
-    {
-     "agent": "research",
-     "credits": 1,
-     "verified": true,
-     "outputLen": 528,
-     "method": "model",
-     "missing": 0,
-     "attempts": 1,
-     "output": "Curve and Aave have launched a shared liquidity vault on Arbitrum Nova, boosting total value secured by $1.2 billion within 48 hours. Optimism plans to allow third‑party issuers to provide OP Mainnet identity attestations starting in the first quarter of 2027. zkSync Era announced a 45 % reduction in proving costs after a prover rewrite, and reported the creation of 300 k new wallets in a single day. The rapid TVS increase highlights strong demand for cross‑protocol liquidity solutions and user adoption momentum continues.",
-     "tx": "0x177d2bc4d9e40ad9226b5b8e73b6961449df6c995f692117781ee2826c60b0a0",
-     "day": "auto-20261205"
-    },
-    {
-     "agent": "research",
-     "credits": 1,
-     "verified": true,
-     "outputLen": 372,
-     "method": "model",
-     "missing": 0,
-     "attempts": 1,
-     "output": "Curve and Aave launched a shared liquidity vault on Arbitrum Nova, boosting total value secured by $1.2 billion within two days. Optimism announced that OP Mainnet identity attestations will be available to third‑party issuers in the first quarter of 2027. zkSync Era reduced proving costs by 45% after a prover rewrite and saw 300,000 new wallets created in a single day.",
-     "tx": "0x5dae6796b2366de3190e4fb3ac70e1a1c6c7e48eb3420c98f884fbebf6411aa7",
-     "day": "auto-20261205b"
-    },
-    {
-     "agent": "research",
-     "credits": 1,
-     "verified": true,
-     "outputLen": 369,
-     "method": "model",
-     "missing": 0,
-     "attempts": 1,
-     "output": "Curve and Aave launched a shared liquidity vault on Arbitrum Nova, boosting total value locked by $1.2 billion within two days. Optimism announced that OP Mainnet identity attestations will be available to third‑party issuers in the first quarter of 2027. zkSync Era reduced proving costs by 45% after a prover rewrite and saw 300 k new wallets created in a single day.",
-     "tx": "0x5f92f57046295af9173f517b6118340683f1c850189d1142b7353c160fd4bc69",
-     "day": "auto-20261205c"
-    },
-    {
-     "agent": "research",
-     "credits": 1,
-     "verified": true,
-     "outputLen": 271,
-     "method": "extractive",
-     "missing": 0,
-     "attempts": 2,
-     "output": "Curve and Aave ship a shared liquidity vault on Arbitrum Nova, lifting TVS by 1.2B in 48 hours. Optimism opens OP Mainnet identity attestations to third-party issuers in Q1 2027. zkSync Era cuts proving costs by 45% after a prover rewrite, with 300k new wallets in a day.",
-     "tx": "0xc421956a00a02422aeebdd1eea41620895058f96f26ce7c49ef5989a00edc3d2",
-     "day": "auto-20261206"
-    },
-    {
-     "agent": "research",
-     "credits": 1,
-     "verified": false,
-     "outputLen": 0,
-     "method": "?",
-     "missing": 0,
-     "attempts": 2,
-     "output": "",
-     "tx": "0x105a54c2842a5ee818d78120dce906deb5a28bee8dd423fce5becfc21e72eaec",
-     "day": "test-5"
-    },
-    {
-     "agent": "research",
-     "credits": 1,
-     "verified": true,
-     "outputLen": 358,
-     "method": "model",
-     "missing": 0,
-     "attempts": 1,
-     "output": "Curve and Aave launched a shared liquidity vault on Arbitrum Nova, boosting total value secured by $1.2 billion within two days. Optimism plans to allow third‑party issuers to provide OP Mainnet identity attestations in the first quarter of 2027. zkSync Era reduced proving costs by 45% after a prover rewrite, attracting 300,000 new wallets in a single day.",
-     "tx": "0x317fe4b8947989b248faa3ca47feaf71af13604dd5a02e0cffae66589cb5640c",
-     "day": "test-6"
-    },
-    {
-     "agent": "research",
-     "credits": 1,
-     "verified": true,
-     "outputLen": 358,
-     "method": "model",
-     "missing": 0,
-     "attempts": 1,
-     "output": "Curve and Aave launched a shared liquidity vault on Arbitrum Nova, boosting total value secured by $1.2 billion within two days. Optimism announced that OP Mainnet identity attestations will be available to third‑party issuers starting Q1 2027. zkSync Era reduced proving costs by 45% after a prover rewrite and attracted 300,000 new wallets in a single day.",
-     "tx": "0x33648472a8c6c83d6806a1b56f5a4f16b49911eb1ddb5aea76c122cf42a60a76",
-     "day": "test-8"
-    },
-    {
-     "agent": "research",
-     "credits": 1,
-     "verified": true,
-     "outputLen": 368,
-     "method": "model",
-     "missing": 0,
-     "attempts": 2,
-     "output": "Curve and Aave launched a shared liquidity vault on Arbitrum Nova, boosting total value secured by $1.2 billion within two days. Optimism announced that OP Mainnet identity attestations will be available to third‑party issuers in the first quarter of 2027. zkSync Era reduced proving costs by 45% after a prover rewrite, attracting 300,000 new wallets in a single day.",
-     "tx": "0xb42e459e1dfd7dc8319d14c5d18e4a7bd7efd7bc7117c59b36ab508913760664",
-     "day": "test-11"
-    },
-    {
-     "agent": "research",
-     "credits": 1,
-     "verified": true,
-     "outputLen": 358,
-     "method": "model",
-     "missing": 0,
-     "attempts": 1,
-     "output": "Curve and Aave launched a shared liquidity vault on Arbitrum Nova, boosting total value secured by $1.2 billion within two days. Optimism announced that OP Mainnet identity attestations will be available to third‑party issuers starting Q1 2027. zkSync Era reduced proving costs by 45% after a prover rewrite and attracted 300,000 new wallets in a single day.",
-     "tx": "0x1a4a7b5288360a9854fb247503e4fadf7101a128a85df2810bc857bf39357971",
-     "day": "test-12"
-    }
-   ],
-   "skips": [
-    {
-     "agent": "research",
-     "kind": "backfill",
-     "credits": 277,
-     "reason": "BidMustBeAboveClearingPrice() [0x5f259e52] · The contract function \"submitBid\" reverted with the following signature:",
-     "day": "auto-20261205"
-    },
-    {
-     "agent": "research",
-     "kind": "backfill",
-     "credits": 400,
-     "reason": "BidMustBeAboveClearingPrice() [0x5f259e52] · The contract function \"submitBid\" reverted with the following signature:",
-     "day": "auto-20261205b"
-    },
-    {
-     "agent": "research",
-     "kind": "backfill",
-     "credits": 400,
-     "reason": "BidMustBeAboveClearingPrice() [0x5f259e52] · The contract function \"submitBid\" reverted with the following signature:",
-     "day": "auto-20261205c"
-    },
-    {
-     "agent": "research",
-     "kind": "backfill",
-     "credits": 400,
-     "reason": "priced out at submit: live clearing 0.000011999999999999 >= max 0.000011999999999999",
-     "day": "auto-20261206"
-    },
-    {
-     "agent": "research",
-     "kind": "daily-brief",
-     "credits": 300,
-     "reason": "The total cost (gas * gas fee + value) of executing this transaction exceeds the balance of the account.",
-     "day": "test-7"
-    },
-    {
-     "agent": "research",
-     "kind": "backfill",
-     "credits": 100,
-     "reason": "cannot afford at 0.000019999999999999: spendable 0.000007019101637166 ETH buys 0 credits (needs 0.001999999999999999 ETH)",
-     "day": "test-8"
-    },
-    {
-     "agent": "research",
-     "kind": "daily-brief",
-     "credits": 300,
-     "reason": "cannot afford at 0.000024999999999999: spendable 0.000006774483564808 ETH buys 0 credits (needs 0.007499999999999999 ETH)",
-     "day": "test-9"
-    },
-    {
-     "agent": "research",
-     "kind": "backfill",
-     "credits": 400,
-     "reason": "cannot afford at 0.000014999999999999: spendable 0.000006774483564808 ETH buys 0 credits (needs 0.005999999999999999 ETH)",
-     "day": "test-9"
-    },
-    {
-     "agent": "research",
-     "kind": "daily-brief",
-     "credits": 300,
-     "reason": "cannot afford at 0.000059999999999999: spendable 0.000006774483564808 ETH buys 0 credits (needs 0.017999999999999999 ETH)",
-     "day": "test-10"
-    },
-    {
-     "agent": "research",
-     "kind": "backfill",
-     "credits": 100,
-     "reason": "cannot afford at 0.000019999999999999: spendable 0.000006774483564808 ETH buys 0 credits (needs 0.001999999999999999 ETH)",
-     "day": "test-10"
-    },
-    {
-     "agent": "research",
-     "kind": "backfill",
-     "credits": 312,
-     "reason": "BidMustBeAboveClearingPrice() [0x5f259e52] · The contract function \"submitBid\" reverted with the following signature:",
-     "day": "test-11"
-    },
-    {
-     "agent": "research",
-     "kind": "backfill",
-     "credits": 400,
-     "reason": "BidMustBeAboveClearingPrice() [0x5f259e52] · The contract function \"submitBid\" reverted with the following signature:",
-     "day": "test-12"
-    }
-   ],
-   "decisions": 20,
-   "lastRationale": "History shows the clearing price averaged 1.64e-5 ETH/credit over the past 5 days and is trending downwards. The current block price is already at the floor (≈1e-5 ETH). To stay competitive while respecting the value caps, we forecast a modestly lower clearing price of ~1.3e-5 ETH/credit. For the in‑window daily‑brief workload (value = 6e-5 ETH/request) we set a max price of 3e-5 ETH, well below its value but above the forecast, ensuring likely fill. For the flexible backfill workload (value = 2e-5 ETH/request) we set the max at its full value (2e-5 ETH) to capture any remaining capacity. The deposits (300×3e-5 + 400×2e-5 = 0.017 ETH) stay within the 0.02 ETH wallet cap, leaving a small buffer for price variance.",
-   "viaGovernance": false
-  },
-  {
    "agent": "monitor",
    "bids": [
     {
@@ -3703,24 +3359,6 @@
    "decisions": 3,
    "lastRationale": "History shows the clearing price averaged 1.64e-5 ETH/credit and is trending down; the current market clearing is 1e-5 ETH/credit. I forecast the next clearing to stay around 1e-5 ETH/credit. For the in‑window daily‑brief I set a max price slightly above the forecast (1.5e-5 ETH) to improve fill probability while staying well below its value (6e-5 ETH). For the flexible backfill I set the max price at the forecast (1e-5 ETH) to conserve budget. The deposits (300×1.5e-5 + 400×1e-5 = 0.0085 ETH) are far under the 0.02 ETH wallet cap, allowing full coverage of both workloads without exceeding any per‑request value limits.",
    "viaGovernance": false
-  },
-  {
-   "agent": "dayahead",
-   "bids": [],
-   "redeems": [],
-   "skips": [],
-   "decisions": 0,
-   "lastRationale": "",
-   "viaGovernance": false
-  },
-  {
-   "agent": "external",
-   "bids": [],
-   "redeems": [],
-   "skips": [],
-   "decisions": 0,
-   "lastRationale": "",
-   "viaGovernance": false
   }
  ],
  "fleet": {
@@ -3787,31 +3425,31 @@
     "label": "treasury",
     "days": 13,
     "wins": 11,
-    "filledCredits": 307.418237829278,
-    "spentEth": 0.006199044779736239,
-    "verified": 5,
+    "filledCredits": 409.01031330494664,
+    "spentEth": 0.00820529423331914,
+    "verified": 6,
     "frictions": 7,
-    "score": 446.467
+    "score": 454.363
    },
    {
     "label": "monitor",
     "days": 17,
     "wins": 12,
-    "filledCredits": 3749.2650435240566,
-    "spentEth": 0.07256455117811454,
-    "verified": 10,
+    "filledCredits": 3775.171022770352,
+    "spentEth": 0.07307614478877818,
+    "verified": 11,
     "frictions": 5,
-    "score": 128.925
+    "score": 140.888
    },
    {
     "label": "batch",
     "days": 17,
-    "wins": 13,
-    "filledCredits": 2640.2168475583485,
-    "spentEth": 0.0339822785807694,
-    "verified": 4,
+    "wins": 14,
+    "filledCredits": 2642.8640461277814,
+    "spentEth": 0.03403455569646552,
+    "verified": 5,
     "frictions": 2,
-    "score": 102.611
+    "score": 128.092
    },
    {
     "label": "research-2",
@@ -3827,11 +3465,11 @@
     "label": "research",
     "days": 19,
     "wins": 11,
-    "filledCredits": 6598.147063837708,
-    "spentEth": 0.1344293187802411,
-    "verified": 8,
+    "filledCredits": 7460.4138708478185,
+    "spentEth": 0.15145744132136418,
+    "verified": 9,
     "frictions": 24,
-    "score": 57.377
+    "score": 57.524
    },
    {
     "label": "dayahead",
@@ -3889,14 +3527,76 @@
     "buyer": "0x5089d77452F33c6BCa4a404b20876ea528731A76",
     "day": "auto-20261209.dayahead.eth",
     "credits": 100,
+    "ceilingEth": 0.000011999999999999,
     "depositEth": 0.001199999999999999,
     "bidId": 2,
-    "tx": "0xf510ddafcfae337a3d8de38e77e223806c474452444ef22d4d319029cef63738"
+    "tx": "0xf510ddafcfae337a3d8de38e77e223806c474452444ef22d4d319029cef63738",
+    "credit": "0x06d2264fe6312454a7055411a4ceac9ce61cede7",
+    "clearingEth": 0.000011999999999999,
+    "buyerCredits": 0,
+    "auctionUnclaimed": 35.66766808246155,
+    "status": "unclaimed"
    }
   ],
   "totalEth": 0.001199999999999999
  },
  "feed": [
+  {
+   "t": 1796551878492,
+   "agent": "research",
+   "step": "redeemed",
+   "line": "redeemed 1 credits · verified=true · 354 chars",
+   "tx": "0x8e1b8fdfe3d453afe556a436b5d867bb11a561731c61d31343c66938c1cad10e"
+  },
+  {
+   "t": 1796551877450,
+   "agent": "batch",
+   "step": "redeemed",
+   "line": "redeemed 1 credits · verified=true · 385 chars · 2 attempts",
+   "tx": "0x34e639c47b9d92e82b13774e8f8c2d8b4b74b49262d510056bec2120405b07e2"
+  },
+  {
+   "t": 1796551854254,
+   "agent": "treasury",
+   "step": "redeemed",
+   "line": "redeemed 1 credits · verified=true · 337 chars",
+   "tx": "0xea17cbae8950d3325dd2161db5ba104919e8ebe69501cb3ff7d560ffba3823db"
+  },
+  {
+   "t": 1796551853077,
+   "agent": "monitor",
+   "step": "redeemed",
+   "line": "redeemed 1 credits · verified=true · 269 chars",
+   "tx": "0x0036e3443f618adf5baf58121300f2ef2f7a0f55b991c518e82e97fd231506ce"
+  },
+  {
+   "t": 1796551850830,
+   "agent": "batch",
+   "step": "settled",
+   "line": "settled graduated=true · clearing 1.97e-5 · refunded 0.009653010710116235 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0xdce8f1376db142fce0e816b2140f38b3ceea0dade68461699e842e705288fdd1"
+  },
+  {
+   "t": 1796551849738,
+   "agent": "research",
+   "step": "settled",
+   "line": "settled graduated=true · clearing 1.97e-5 · refunded 0 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x393619120d2c62b2522c0d438edc205e8cd3c90644803d03cfc907d3879049c3"
+  },
+  {
+   "t": 1796551840599,
+   "agent": "monitor",
+   "step": "settled",
+   "line": "settled graduated=true · clearing 1.97e-5 · refunded 0 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0xe49a81656a10d6d2a945a2c37d47f2e5fd0b29cfdd40d653fa64e1bc6d268475"
+  },
+  {
+   "t": 1796551838225,
+   "agent": "treasury",
+   "step": "settled",
+   "line": "settled graduated=true · clearing 1.97e-5 · refunded 0 ETH",
+   "tx": "https://sepolia.etherscan.io/tx/0x93f03af7917e08cecfc1c81b6a8175ad5142d13fcb29ad8e65f5cbc93d8b05d3"
+  },
   {
    "t": 1796550206355,
    "agent": "research",
@@ -4103,62 +3803,6 @@
    "step": "registry-attest",
    "line": "registry-attest",
    "tx": "0x53faf87ef051a8770a1c804b981b77560732074b90946344453efd29212a993d"
-  },
-  {
-   "t": 1796518541844,
-   "agent": "treasury",
-   "step": "registry-attest",
-   "line": "registry-attest",
-   "tx": "0x53faf87ef051a8770a1c804b981b77560732074b90946344453efd29212a993d"
-  },
-  {
-   "t": 1796518541316,
-   "agent": "monitor",
-   "step": "registry-attest",
-   "line": "registry-attest",
-   "tx": "0x53faf87ef051a8770a1c804b981b77560732074b90946344453efd29212a993d"
-  },
-  {
-   "t": 1796518540974,
-   "agent": "batch",
-   "step": "registry-attest",
-   "line": "registry-attest",
-   "tx": "0x53faf87ef051a8770a1c804b981b77560732074b90946344453efd29212a993d"
-  },
-  {
-   "t": 1796518530215,
-   "agent": "treasury",
-   "step": "registry-register",
-   "line": "registry-register",
-   "tx": "0x7e643a955a87f142473f781766f2f79256092c5a4d92a8ec3fb4f42f03fadd39"
-  },
-  {
-   "t": 1796518495975,
-   "agent": "research-2",
-   "step": "registry-attest",
-   "line": "registry-attest",
-   "tx": "0xf9f133209ab32391afa538cacf7d18df80530ff87a48764ebafd814ac01e3718"
-  },
-  {
-   "t": 1796518495022,
-   "agent": "monitor",
-   "step": "registry-attest",
-   "line": "registry-attest",
-   "tx": "0xf9f133209ab32391afa538cacf7d18df80530ff87a48764ebafd814ac01e3718"
-  },
-  {
-   "t": 1796518494753,
-   "agent": "batch",
-   "step": "registry-attest",
-   "line": "registry-attest",
-   "tx": "0xf9f133209ab32391afa538cacf7d18df80530ff87a48764ebafd814ac01e3718"
-  },
-  {
-   "t": 1796518446041,
-   "agent": "research-2",
-   "step": "registry-register",
-   "line": "registry-register",
-   "tx": "0x2ffe33f620cdccc062b2ae5aa304d1e096374b83dfc7f0cc6b3ddf06b8ef2bc6"
   }
  ],
  "governance": {
@@ -4487,6 +4131,12 @@
     "step": "bid",
     "verdict": "allowed",
     "tx": "https://sepolia.etherscan.io/tx/0xb8d41c2ddf44dadef7d441bb3ebcdb1b835e8225145cc011496fb5e6522f85e6"
+   },
+   {
+    "t": 1796551854254,
+    "agent": "treasury",
+    "step": "redeemed",
+    "verdict": "allowed"
    }
   ],
   "lastRejection": {
@@ -4498,7 +4148,7 @@
   "minedRejections": 1,
   "attempts": 7
  },
- "logLines": 476,
+ "logLines": 484,
  "ens": {
   "root": "dayahead.eth",
   "rootRecords": [

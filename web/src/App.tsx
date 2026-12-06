@@ -89,6 +89,7 @@ export default function App() {
             <Mechanism />
             <Market snaps={snap.days} />
             <Agents agents={snap.agents} url={snap.governance.gateway} />
+            <ExternalBidders external={snap.external} />
             {snap.fleet && <Fleet fleet={snap.fleet} />}
             <Governance gov={snap.governance} days={snap.days} />
             <History days={snap.days} />

@@ -11,6 +11,7 @@ import { accountAbi } from '../shared/abis';
 import { inChunks } from '../shared/logs';
 import { agentView, feed, lastRejection, q96ToEthNum, rejections, runs, totals, type LogEntry } from '../shared/panel';
 import { guardDecisions } from '../shared/guardlog';
+import { erc20Abi } from 'viem';
 import { scoreAgents } from '../shared/fleet';
 import { gc, owner, account, SUBMIT_BID, SPEND } from '../governance/blox';
 import { readPublishedPolicy } from '../governance/policy';
@@ -220,11 +221,37 @@ const fleet = {
 // Outside participants: wallets that are not in the fleet, have no profile and no model. Counted apart from our agents,
 // because "our agents bid" and "a stranger bid" are different claims.
 const externalBids = log.filter((e) => e.step === 'external-bid');
+// An outside bid needs an outcome, not just a deposit: a judge asks "so what happened to it?". The answer is on
+// chain — what the auction still holds in credits, and what the buyer holds — and it is read here rather than asserted
+// in a caption. `unclaimed` means the bid filled and nobody has collected the tokens; `lost` means the auction cleared
+// above it and the currency is still withdrawable by that address.
+// Look the day up in the built day list, which is where the credit token and auction address live. (The run objects
+// carry the log, not the chain reads, and looking there produced "unknown" for every outcome.)
+const dayByName = new Map(days.map((d) => [d.name, d]));
+const erc20Balance = async (token: string | undefined, who: string) => {
+  if (!token) return null;
+  try { return Number(await publicClient.readContract({ address: token as `0x${string}`, abi: erc20Abi, functionName: 'balanceOf', args: [who as `0x${string}`] }) as bigint) / 1e18; }
+  catch { return null; }
+};
 const external = {
   bidders: [...new Set(externalBids.map((e) => String(e.buyer)))],
-  bids: externalBids.map((e) => ({
-    buyer: String(e.buyer), day: String(e.day), credits: Number(e.credits ?? 0),
-    depositEth: Number(e.depositEth ?? 0), bidId: Number(e.bidId ?? 0), tx: e.txHash as string | undefined,
+  bids: await Promise.all(externalBids.map(async (e) => {
+    const buyer = String(e.buyer);
+    const dayName = String(e.day);
+    const day = dayByName.get(dayName);
+    const credit = day?.chain?.credit as string | undefined;
+    const auction = day?.auction;
+    const [held, unclaimed] = await Promise.all([
+      erc20Balance(credit, buyer),
+      erc20Balance(credit, auction ?? ''),
+    ]);
+    return {
+      buyer, day: dayName, credits: Number(e.credits ?? 0), ceilingEth: Number(e.ceilingEth ?? 0),
+      depositEth: Number(e.depositEth ?? 0), bidId: Number(e.bidId ?? 0), tx: e.txHash as string | undefined,
+      credit, clearingEth: Number(day?.chain?.clearingEth ?? 0),
+      buyerCredits: held, auctionUnclaimed: unclaimed,
+      status: held === null || unclaimed === null ? 'unknown' : held > 0 ? 'claimed' : unclaimed > 0 ? 'unclaimed' : 'none',
+    };
   })),
   totalEth: externalBids.reduce((a, e) => a + Number(e.depositEth ?? 0), 0),
 };
@@ -236,7 +263,9 @@ const snap = {
   root: ROOT,
   totals: { ...totals(rs, log), rejections: log.filter((e) => e.step === 'rejection-demo').length },
   days,
-  agents: agentView(rs, log),
+  // Agent cards are for agents in the fleet. The outside buyer and the day-level log lines are not agents with a
+  // persona and a decision, and rendering them as cards produced a "No decision recorded" panel with nothing behind it.
+  agents: agentView(rs, log).filter((a) => fleetLive.includes(a.agent)),
   fleet,
   external,
   feed: feed(log, 40),
