@@ -12,7 +12,7 @@ Video: **<https://youtu.be/MZB5nXUdt0Q>** — the same claims below, shown end t
 ## 0. Run it yourself, in one command — 6 min, no keys
 
 ```bash
-git clone --recurse-submodules https://github.com/arnavkirti/DayAhead && cd DayAhead
+git clone https://github.com/arnavkirti/DayAhead && cd DayAhead
 npm install && npm run demo
 ```
 
@@ -136,7 +136,7 @@ checkable without running anything.
 ## If you want to run it
 
 ```bash
-git clone --recurse-submodules https://github.com/arnavkirti/DayAhead
+git clone https://github.com/arnavkirti/DayAhead
 npm install
 npm run demo                  # a whole delivery day on a fork of Sepolia: no keys, about six minutes
 npm test                      # 85 tests, no network

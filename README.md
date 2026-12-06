@@ -141,7 +141,7 @@ of a real deployment — read it as a demo choice, not a recommendation. To revo
 ## Run order
 
 ```bash
-git clone --recurse-submodules <repo> && cd dayahead
+git clone https://github.com/arnavkirti/DayAhead && cd DayAhead
 cp .env.example .env                                  # fill it in; fund every key with Sepolia ETH
 npm install && npm run typecheck && npm run test:guardrails
 npm run contracts:build && npm run contracts:test      # forge build + forge test
