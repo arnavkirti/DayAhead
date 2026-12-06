@@ -203,6 +203,18 @@ const fleet = {
       txHash: e.txHash as string | undefined })),
 };
 
+// Outside participants: wallets that are not in the fleet, have no profile and no model. Counted apart from our agents,
+// because "our agents bid" and "a stranger bid" are different claims.
+const externalBids = log.filter((e) => e.step === 'external-bid');
+const external = {
+  bidders: [...new Set(externalBids.map((e) => String(e.buyer)))],
+  bids: externalBids.map((e) => ({
+    buyer: String(e.buyer), day: String(e.day), credits: Number(e.credits ?? 0),
+    depositEth: Number(e.depositEth ?? 0), bidId: Number(e.bidId ?? 0), tx: e.txHash as string | undefined,
+  })),
+  totalEth: externalBids.reduce((a, e) => a + Number(e.depositEth ?? 0), 0),
+};
+
 const rejection = lastRejection(log);
 const snap = {
   generatedAt: Math.floor(Date.now() / 1000),
@@ -212,6 +224,7 @@ const snap = {
   days,
   agents: agentView(rs, log),
   fleet,
+  external,
   feed: feed(log, 40),
   governance: { ...gov, decisions: guardDecisions(log), lastRejection: rejection, minedRejections: rejections(log).length,
     attempts: log.filter((e) => e.step === 'rejection-demo').length },

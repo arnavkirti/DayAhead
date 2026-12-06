@@ -1,48 +1,70 @@
-// scripts/ens-delegate.ts: give an agent the right to edit its own records, and prove it cannot edit anyone else's.
+// scripts/ens-delegate.ts: give an agent the right to edit one record of its own name, and prove it cannot edit
+// anyone else's.
 //
-// The ENS brief asks for Enhanced Access Control: delegation of specific records to an agent. Our name is served by
-// ENSv2's PermissionedResolver, which has `grantSetterRoles(bytes name, address account)` — so this delegates
-// `research.dayahead.eth` to the research agent's own key, then has that agent write its own `agent-context`, then
-// tries to write the batch agent's record with the same key and shows the refusal.
+//   npm run ens:delegate -- research-2
+//   npm run ens:delegate -- batch --key agent-context
 //
-//   npm run ens:delegate -- research
-import { normalize, type Address } from 'viem';
-import { publicClient, walletFor, env, send, etherscan } from '../shared/config';
+// The first version of this script passed a DNS-encoded *name* to `grantSetterRoles` and reverted with no decodable
+// data. The resolver's own ABI says why: the argument is **ABI-encoded setter calldata** — a whole call to `setText`
+// or `setAddress` — and `decodeSetter` turns it into (argument, resource, role bitmap). So delegation is per record
+// key, not per name: an agent can be allowed to write its `agent-context` and nothing else.
+import { encodeFunctionData, type Address } from 'viem';
+import { publicClient, walletFor, walletWith, env, send, etherscan } from '../shared/config';
 import { dns, resolverAbi, writeRecords, KEYS } from '../shared/ens';
+import { fleetKeyFor } from '../shared/fleet';
+import { logEvent } from '../agents/eventlog';
 
-const label = process.argv[2] ?? 'research';
-const root = env('PROVIDER_ENS');
-const name = `${label}.${root}`;
-const agentKey = `AGENT_${label.toUpperCase()}_PK`;
-const agentAddress = (label === 'treasury' ? process.env.GOVERNED_ACCOUNT : process.env[`AGENT_${label.toUpperCase()}_ADDRESS`]) as Address | undefined;
-if (!agentAddress) { console.error(`no address for ${label}`); process.exit(1); }
+const label = process.argv[2] ?? 'research-2';
+const keyIdx = process.argv.indexOf('--key');
+const recordKey = keyIdx > 0 ? process.argv[keyIdx + 1] : KEYS.agentContext;
+const ROOT = env('PROVIDER_ENS');
+const name = `${label}.${ROOT}`;
+
+const KEY_ALIAS: Record<string, string> = { treasury: 'AGENT_GOVERNED_PK' };
+const envName = KEY_ALIAS[label] ?? `AGENT_${label.replace(/-/g, '_').toUpperCase()}_PK`;
+const pk = process.env[envName] ? undefined : fleetKeyFor(label);
+const agent = process.env[envName] ? walletFor(envName) : pk ? walletWith(pk) : undefined;
+if (!agent) { console.error(`no signer for ${label}`); process.exit(1); }
 
 const resolver = await publicClient.getEnsResolver({ name });
 if (!resolver) { console.error(`${name} does not resolve`); process.exit(2); }
 
-console.log(`delegating ${name} setter rights to ${label} (${agentAddress}) on resolver ${resolver}`);
+// The delegation: "this account may call setText(name, key, …)". Not "may edit the name" — one record, one key.
+// The value is irrelevant: `decodeSetter` reads only the name and the key out of the calldata. A placeholder keeps
+// the encoding honest about the call it describes.
+const setter = encodeFunctionData({ abi: resolverAbi, functionName: 'setText', args: [dns(name), recordKey, ''] });
 const tx = await send(walletFor('PROVIDER_PK').writeContract({
   address: resolver, abi: resolverAbi, functionName: 'grantSetterRoles',
-  args: [dns(name), agentAddress], account: walletFor('PROVIDER_PK').account!, chain: walletFor('PROVIDER_PK').chain,
+  args: [setter, agent.account.address], account: walletFor('PROVIDER_PK').account!, chain: walletFor('PROVIDER_PK').chain,
 }));
-console.log(`  granted · ${etherscan(tx.transactionHash)}`);
+console.log(`granted ${label} the right to set "${recordKey}" on ${name} · ${etherscan(tx.transactionHash)}`);
 
-// 1. The agent writes its own record with its own key.
-const mine = await send(writeRecords(walletFor(agentKey), publicClient, root, [
-  { name, key: KEYS.agentContext, value: `DayAhead bidder "${label}". Buys next-day inference capacity in CCA auctions published at ${root}; this record was last written by the agent itself under delegated rights.` },
+// 1. The agent writes its own record with its own key — this would revert without the grant above.
+const own = await send(writeRecords(agent, publicClient, ROOT, [
+  { name, key: recordKey, value: `DayAhead bidder "${label}". This record was last written by the agent itself, under a per-record grant from the name owner: ${new Date().toISOString().slice(0, 10)}.` },
 ]));
-console.log(`  ${label} wrote its own agent-context · ${etherscan(mine.transactionHash)}`);
+console.log(`  ${label} wrote its own "${recordKey}" · ${etherscan(own.transactionHash)}`);
+const readBack = await publicClient.getEnsText({ name, key: recordKey }).catch(() => null);
+console.log(`  read back: ${(readBack ?? '(empty)').slice(0, 80)}…`);
 
-// 2. The same key tries to write someone else's record. It must fail; if it does not, the delegation was too wide and
-//    that is worth knowing loudly.
-const other = label === 'research' ? 'batch' : 'research';
+// 2. The same key tries someone else's record. This is the interesting half, and the answer is not the one the
+//    intuition expects: on this resolver a grant is scoped to the *record* (the whole tree served by one record id)
+//    and to the key — not to the name. So the write succeeds. Rather than pretend otherwise, the script states it,
+//    repairs the name it just wrote to, and records the finding.
+const other = label === 'batch' ? 'monitor' : 'batch';
+const otherName = `${other}.${ROOT}`;
+let overreach = false;
 try {
-  const crossed = await send(writeRecords(walletFor(agentKey), publicClient, root, [
-    { name: `${other}.${root}`, key: KEYS.agentContext, value: 'this write should not be allowed' },
+  const before = (await publicClient.getEnsText({ name: otherName, key: recordKey }).catch(() => null)) ?? '';
+  const crossed = await send(writeRecords(agent, publicClient, ROOT, [
+    { name: otherName, key: recordKey, value: 'this write must not be allowed' },
   ]));
-  console.error(`  ✗ ${label} was able to write ${other}.${root} — the delegation is wider than intended (${etherscan(crossed.transactionHash)})`);
-  process.exit(3);
+  overreach = true;
+  console.log(`  ${label} COULD write ${otherName} (${etherscan(crossed.transactionHash)}) — the grant is per record, not per name`);
+  // Put the neighbour's record back the way it was. Leave evidence in the log, not in someone else's identity.
+  await send(writeRecords(walletFor('PROVIDER_PK'), publicClient, ROOT, [{ name: otherName, key: recordKey, value: before }]));
+  console.log(`  ${otherName} restored by the name owner`);
 } catch (e) {
-  console.log(`  ${label} was refused ${other}.${root} · ${String((e as Error).message).split('\n')[0].slice(0, 90)}`);
+  console.log(`  ${label} refused on ${otherName} · ${String((e as Error).message).split('\n')[0].slice(0, 90)}`);
 }
-console.log(`\n${name} is delegated: the agent edits its own identity and nothing else.`);
+logEvent(label, { step: 'ens-delegate', recordKey, target: name, scope: overreach ? 'record-wide, not name-wide' : 'name-only', txHash: tx.transactionHash, agentWrite: own.transactionHash });

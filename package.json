@@ -41,7 +41,9 @@
     "fleet:prune": "tsx --env-file-if-exists=.env scripts/fleet-prune.ts",
     "fleet:cycle": "tsx --env-file-if-exists=.env scripts/fleet-cycle.ts",
     "fleet:repair": "tsx --env-file-if-exists=.env scripts/fleet-repair.ts",
-    "registry": "tsx --env-file-if-exists=.env scripts/registry.ts"
+    "registry": "tsx --env-file-if-exists=.env scripts/registry.ts",
+    "ens:accounts": "tsx --env-file-if-exists=.env scripts/ens-accounts.ts",
+    "external:bid": "tsx --env-file-if-exists=.env scripts/external-bid.ts"
   },
   "dependencies": {
     "@bloxchain/contracts": "2.0.0",

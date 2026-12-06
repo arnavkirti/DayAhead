@@ -34,10 +34,10 @@ The market over MCP (three read-only tools): `POST /mcp` on the gateway, adverti
 
 | Leg | State |
 | --- | --- |
-| CCA auction created, funded, graduated | working: 17 of 21 days graduated, 0.3057 ETH raised and 0.1378 ETH refunded in total |
+| CCA auction created, funded, graduated | working: 18 of 22 days graduated, 0.3174 ETH raised and 0.1378 ETH refunded in total |
 | Agents discover the day from ENS, no hardcoded addresses | working |
 | LLM picks tiers, guardrails enforce the value cap and budget | working; deposit sizing fixed after test-4; 85 tests over strategies, guardrails, rate limits, the panel, the gateway views and the gateway's own HTTP routes |
-| Exit, claim, spend a credit, receive a completion | working: 28 completions, 27 coverage-verified, the odd one out reported as unverified |
+| Exit, claim, spend a credit, receive a completion | working: 29 completions, 28 coverage-verified, the odd one out reported as unverified |
 | A completion checked against its source, with a retry and an extractive fallback | working; caught an empty output and a clean retry (test-5) |
 | Sweep currency and unsold credits | working and idempotent (test-3, test-4, test-5 graduated; test-7 unsold tokens, which is not graduation-gated) |
 | `BidCapHook` anti-hoarding | live on test-5: published as `dayahead.hook`, three bids validated |

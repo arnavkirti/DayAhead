@@ -272,3 +272,24 @@ setter rights) is reachable only by guessing selectors or reading the implementa
 The practical consequence for anyone building per-record delegation, which the ENS hackathon brief asks for directly:
 you can write records as the name owner, and you cannot discover how to delegate that right to an agent. A published
 interface, or a verified implementation, would turn a research project into an afternoon.
+
+## 20. Record delegation in ENSv2 is per record, not per name
+
+The brief asks for Enhanced Access Control: delegate the right to edit specific records to an agent. The mechanism
+exists — `grantSetterRoles(bytes setter, address account)`, where `setter` is *ABI-encoded setter calldata* rather than a
+name, which is not obvious from the signature and cost us a revert with no decodable data (§19).
+
+What it grants is narrower than "this name" and wider than "this name's key". `decodeSetter` maps the calldata to
+`(argument, resource, roleBitmap)` where `resource` is the **record id** the name is served by — and one record serves
+the whole subtree. So after granting `research-2` the right to set `agent-context` on
+`research-2.dayahead.eth`, the same key could write `agent-context` on `batch.dayahead.eth`, and it did.
+
+Observed on Sepolia: grant `0x98fdd3a0…`, the agent writing its own record `0xc54df68d…`, the agent writing its
+neighbour's `0xed976fb8…`. The neighbour's record was restored by the name owner, and the write is in the log.
+
+Two consequences worth stating plainly for anyone building agent fleets this way:
+
+1. Delegating a record key delegates it across every name in the record. If agents must not be able to rewrite each
+   other's identity, either give each agent its own record (its own resolver) or keep the delegated key unimportant.
+2. A per-name grant would need the resource to be the name's node rather than the record id. As it stands, "each agent
+   edits its own identity and nothing else" is not expressible with this interface.

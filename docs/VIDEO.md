@@ -173,3 +173,85 @@ or drop it onto the timeline as an image; do not retype the numbers, they are th
 2. Fix the auto-captions — the hashes and "Bloxchain" will be mangled.
 3. Put the link at the top of `README.md`, in `JUDGES.md`, and in the submission form.
 4. Keep `docs/VIDEO.md` and the recorded video in sync: if a number changes in the repo, say so on screen.
+
+---
+
+## The edit, step by step
+
+You have raw capture at the end of recording. This is the order that gets a finished 2:45 out of it in about 90 minutes.
+
+### 1. Gather the pieces into one bin (5 min)
+
+| Piece | Where it comes from |
+| --- | --- |
+| Screen capture | OBS `.mkv` → remux to `.mp4` (OBS: *File → Remux Recordings*; do not lose the last frames to a bad container) |
+| Six product stills | `docs/brand/screens/01-hero.png` … `06-history.png` — already captured at 1440×950 @2× |
+| Cover | `docs/brand/cover-16x9.png` |
+| Logo | `docs/brand/logo-512.png` (also `docs/logo.svg` for any size) |
+| End card | `docs/end-card.svg` |
+| Architecture diagram | `docs/architecture.svg` |
+
+### 2. Cut the spine first (25 min)
+
+Put the capture on the timeline and **cut before you decorate**. In order: cold open → market → ENS → credit life →
+leash → your screenshot of the fleet graph → losing bid → audit → what runs. Use **hard cuts only** (`Ctrl/Cmd+B` in
+Resolve and CapCut). Delete every "okay, let me just…" pause — judges forgive a jump cut, they do not forgive 8 seconds
+of you finding a window.
+
+Target marks: **0:12, 0:34, 0:52, 1:12, 1:34, 1:52, 2:10, 2:26, 2:45**. If a section runs long, cut the losing-bid
+shot, never the leash or the market.
+
+### 3. Make the screen stills move (10 min)
+
+Static screenshots are what makes a hackathon video look like homework. For each still:
+
+- **Scale 100 → 106%** over the length of its stretch (Resolve: keyframe *Zoom* on the Inspector; CapCut: *Keyframe →
+  Scale*). Slow enough that you cannot see it start.
+- **One push-in per claim**: at the moment you say "the guard refuses", scale to 135% centred on the ratio bar for 1.2 s,
+  then back. Two push-ins per still is already too many.
+- **Never** scale a screenshot above 150% — the mono text turns to mush at 1080p.
+
+### 4. Text on screen (15 min)
+
+Three cards total, each 1.2 s, on `#08090a`, one line of mono, mint `#7ef0b0` for the emphasised value:
+
+| When | Text |
+| --- | --- |
+| 0:06 | `21 auctions · 18 graduated · 0.3174 ETH` |
+| 1:12 | `the same call, twice: refused, then allowed` |
+| 2:26 | `nobody at the keyboard` |
+
+Then **lower thirds** on the three hash moments (shot 5, 7, 8), bottom-left, `tx 0x283b5749… · Sepolia`, 2 s, no fade.
+The page font is the system mono; use `SF Mono`/`JetBrains Mono` at 28 pt on a 1080p timeline.
+
+### 5. Sound (10 min)
+
+- Music: one quiet ambient bed, **−28 dB**, ducked a further 6 dB under speech. Fade in over 1 s, out over 2 s.
+- Voice: record it **after** the picture is locked, reading to the cut — not live over the capture. One take per shot is
+  fine; the narration is short.
+- Room tone under any silence longer than half a second, or the jump cuts will click.
+
+### 6. Export (5 min)
+
+`1920×1080 · 60 fps · H.264 · 16–20 Mbps · AAC 192 kbps · MP4`. Nothing else. No HDR, no 4K (it triples the upload and
+ETHGlobal re-encodes anyway), no vertical.
+
+### 7. Upload (5 min)
+
+Unlisted on YouTube, chapters in the description at the nine marks above, then **fix the captions by hand** — every hash
+and the word "Bloxchain" will be mangled. Paste the link into the ETHGlobal form, `README.md` and `JUDGES.md`.
+
+### Where each still lands
+
+| Still | Shot | Motion |
+| --- | --- | --- |
+| `01-hero.png` | 1 · cold open | 100 → 104%, no push-in |
+| `02-market.png` | 2 · the market | push-in to the clearing column at "sold a thousand credits" |
+| `03-agents.png` | 6 · the AI, driven by you | none — you are clicking here, not showing a still |
+| `04-governance.png` | 5 · the leash | push-in to the policy transition pair, then to the ratio bar |
+| `05-fleet.png` | between 5 and 6 | 100 → 108% on the tree; hold 4 s so a judge can read the generations |
+| `06-history.png` | 7 · losing | push-in on the row whose clearing equals the raised bid |
+
+If you want one extra beat that no other team will have: park on `05-fleet.png`, say *"our cheapest-per-completion agent
+was retired by the loop and its replacement traded the next day"*, and cut. Four seconds, and it is the most
+differentiated sentence in the whole submission.

@@ -491,6 +491,42 @@ function CreditLife({ days }: { days: Run[] }) {
 }
 
 /* 04 — the four agents */
+/** Outside participants: wallets we do not run. Small on purpose — one row per outside bid, no decoration. */
+export function ExternalBidders({ external }: { external?: Snapshot['external'] }) {
+  if (!external || external.bids.length === 0) return null;
+  return (
+    <div className="card" style={{ marginTop: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+        <h3 style={{ margin: 0 }}>Buyers we do not run</h3>
+        <span className="mono dim" style={{ fontSize: 11.5 }}>
+          {external.bidders.length} wallet{external.bidders.length === 1 ? '' : 's'} · {external.totalEth.toFixed(4)} ETH committed
+        </span>
+      </div>
+      <p style={{ marginTop: 8 }}>
+        Every other bid on this page comes from an agent with a profile and a model. These do not: a wallet generated for
+        the purpose, funded, registered with the bid-cap hook like anyone else, reading the day from the ENS name and
+        bidding at the clearing plus a tick. Nothing privileged, nothing signed by us.
+      </p>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ marginTop: 10 }}>
+          <thead><tr><th>buyer</th><th>day</th><th className="right">credits</th><th className="right">deposit</th><th /></tr></thead>
+          <tbody>
+            {external.bids.map((b, i) => (
+              <tr key={`${b.buyer}-${i}`}>
+                <td className="mono">{short(b.buyer)}</td>
+                <td className="mono dim">{b.day.replace('.dayahead.eth', '')}</td>
+                <td className="mono right">{b.credits}</td>
+                <td className="mono right">{b.depositEth.toFixed(5)}</td>
+                <td>{b.tx ? <a className="mono" style={{ fontSize: 11 }} href={unhex(b.tx)} target="_blank" rel="noreferrer">tx</a> : null}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 export function Agents({ agents, url }: { agents: Snapshot['agents']; url?: string }) {
   const role: Record<string, string> = {
     research: 'newsletter desk', batch: 'archive batch job', monitor: 'alert watcher', treasury: 'governed treasury',

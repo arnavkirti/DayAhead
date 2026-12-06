@@ -5,6 +5,9 @@ import { normalize, packetToBytes } from 'viem/ens';
 
 export const resolverAbi = parseAbi([
   'function setText(bytes name, string key, string value)',
+  // ENSIP-24 data records: the same shape, with bytes as the value. This is where ENSIP-28 (owned accounts) and
+  // ENSIP-31 (payment preferences) live.
+  'function setData(bytes name, string key, bytes value)',
   'function setAddress(bytes name, uint256 coinType, bytes addressBytes)',
   'function multicall(bytes[] data) returns (bytes[])',
   'function grantSetterRoles(bytes setter, address account)',
@@ -47,6 +50,12 @@ export const KEYS = {
   agentRegistration: (registry: string, agentId: number | string) => `agent-registration[${registry}][${agentId}]`,
   /** Where the registry lives, so a reader does not have to decode it out of a key. */
   registry: 'dayahead.registry',
+  /** ENSIP-28: the accounts a name controls on a chain, plus the consent proof for each. */
+  accounts: (chainId: number) => `accounts[${chainId}]`,
+  accountsChains: 'accounts-chains',
+  accountProof: (chainId: number, account: string) => `accounts[${chainId}][${account.toLowerCase()}]`,
+  /** ENSIP-31: accepted assets, concatenated as ERC-7930 entries. */
+  paymentPreference: 'payment-preference',
   // A readable copy of the treasurer's guard policy; the account's own whitelist is the authority.
   policyAccount: 'dayahead.policy.account',
   policyBid: 'dayahead.policy.bid',
@@ -63,14 +72,20 @@ export const KEYS = {
   agentEndpoint: (protocol: string) => `agent-endpoint[${protocol}]`,
 } as const;
 
-export type Rec = { name: string; key: string; value: string } | { name: string; addr: Address };
+export type Rec =
+  | { name: string; key: string; value: string }
+  | { name: string; addr: Address }
+  /** ENSIP-24 data record: bytes written with setData rather than setText. */
+  | { name: string; dataKey: string; data: Hex };
 
 export async function writeRecords(wallet: WalletClient, client: PublicClient, root: string, recs: Rec[]) {
   const resolver = await client.getEnsResolver({ name: normalize(root) }); // look it up fresh, never hardcode
   const calls = recs.map((r) =>
     'addr' in r
       ? encodeFunctionData({ abi: resolverAbi, functionName: 'setAddress', args: [dns(r.name), 60n, r.addr] })
-      : encodeFunctionData({ abi: resolverAbi, functionName: 'setText', args: [dns(r.name), r.key, r.value] }),
+      : 'data' in r
+        ? encodeFunctionData({ abi: resolverAbi, functionName: 'setData', args: [dns(r.name), r.dataKey, r.data] })
+        : encodeFunctionData({ abi: resolverAbi, functionName: 'setText', args: [dns(r.name), r.key, r.value] }),
   );
   return wallet.writeContract({
     address: resolver, abi: resolverAbi, functionName: 'multicall', args: [calls],

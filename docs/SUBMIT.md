@@ -38,6 +38,9 @@ Feedback Form including the link to your FEEDBACK.md." Missing it can disqualify
 | Repo | `https://github.com/arnavkirti/DayAhead` (public — verify before submitting) |
 | Live demo | `https://dayahead.vercel.app` (gateway: `https://dayahead-gateway.onrender.com/healthz`) |
 | Video | the 2:45 recording, uploaded to ETHGlobal's own field (not only YouTube) |
+| Cover | `docs/brand/cover-16x9.png` |
+| Logo | `docs/brand/logo-512.png` |
+| Screenshots | `docs/brand/screens/01-hero.png` … `06-history.png` |
 
 ---
 

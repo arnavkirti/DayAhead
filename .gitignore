@@ -28,3 +28,4 @@ dist-web/
 # the gateway's job table: runtime state, not source
 .gateway-jobs.json
 .fleet-keys.json
+.external-keys.json

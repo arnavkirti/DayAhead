@@ -2,7 +2,7 @@
 import './styles.css';
 import { useSnapshot } from './useSnapshot';
 import { Footer, Stack } from './footer';
-import { Agents, Feed, Fleet, Governance, History, Learnings, LiveBand, Market, Mechanism, Problem } from './sections';
+import { Agents, ExternalBidders, Feed, Fleet, Governance, History, Learnings, LiveBand, Market, Mechanism, Problem } from './sections';
 
 export default function App() {
   const { snap, error } = useSnapshot();

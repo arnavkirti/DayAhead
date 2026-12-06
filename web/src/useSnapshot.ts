@@ -28,6 +28,9 @@ export type Snapshot = {
     graduatedDays: number; creditsClaimed: number; completions: number; verifiedCompletions: number; rejections: number; skipped: number };
   days: Run[];
   /** The fleet as the root name publishes it, plus the ranking computed from the log. */
+  /** Wallets that bid without being our agents: no profile, no model, nothing in the fleet. */
+  external?: { bidders: string[]; totalEth: number;
+    bids: { buyer: string; day: string; credits: number; depositEth: number; bidId: number; tx?: string }[] };
   fleet?: { root: string;
     registry?: { address: string | null; interop: string; chainId: number;
       members: { label: string; agentId: number | null; attested: boolean }[] };
