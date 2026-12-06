@@ -11,6 +11,20 @@ export const resolverAbi = parseAbi([
 ]);
 export const dns = (name: string): Hex => toHex(packetToBytes(normalize(name)));
 
+/**
+ * ENSIP-25 identifies a registry by its ERC-7930 interoperable address rather than a bare contract address, so the
+ * same key works across chains: version(2) | chain type(2) | chain reference(length-prefixed) | address
+ * (length-prefixed). For EVM the chain type is 0x0000 and the reference is the EIP-155 chain id in as few bytes as
+ * the id needs — Sepolia's 11155111 is three: 0xaa36a7.
+ */
+export function erc7930(chainId: number, address: Address): string {
+  const hex = address.toLowerCase().replace(/^0x/, '');
+  let id = BigInt(chainId).toString(16);
+  if (id.length % 2) id = `0${id}`;
+  const refLen = (id.length / 2).toString(16).padStart(2, '0');
+  return `0x00010000${refLen}${id}14${hex}`;
+}
+
 /** Text-record keys. `agent-context` comes from ENSIP-26 (draft); the rest are DayAhead's own. */
 export const KEYS = {
   description: 'description',
@@ -29,6 +43,10 @@ export const KEYS = {
   /** Which generation of its role this agent is, and the name it was spawned under. */
   agentGeneration: 'agent-generation',
   agentParent: 'agent-parent',
+  /** ENSIP-25: `agent-registration[<registry ERC-7930>][<agentId>]` = "1" attests name ↔ registry entry. */
+  agentRegistration: (registry: string, agentId: number | string) => `agent-registration[${registry}][${agentId}]`,
+  /** Where the registry lives, so a reader does not have to decode it out of a key. */
+  registry: 'dayahead.registry',
   // A readable copy of the treasurer's guard policy; the account's own whitelist is the authority.
   policyAccount: 'dayahead.policy.account',
   policyBid: 'dayahead.policy.bid',

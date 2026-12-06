@@ -1,5 +1,5 @@
 {
- "generatedAt": 1796517398,
+ "generatedAt": 1796519185,
  "chainId": 11155111,
  "root": "dayahead.eth",
  "totals": {
@@ -159,12 +159,7 @@
     "requiredEth": 0.005,
     "floorEth": 0.00001,
     "credit": "0x6800529db307815d78005ca19577cbeb01ecc95c",
-    "curve": [
-     {
-      "block": 12276365,
-      "clearingEth": 0.00001
-     }
-    ],
+    "curve": [],
     "rule": {
      "reserveEth": 0.005,
      "floorEth": 0.000009999999999999,
@@ -331,12 +326,7 @@
     "requiredEth": 0.005,
     "floorEth": 0.00001,
     "credit": "0x8cce354150493ab22e23247a7762941075318777",
-    "curve": [
-     {
-      "block": 12276543,
-      "clearingEth": 0.00001
-     }
-    ],
+    "curve": [],
     "rule": {
      "reserveEth": 0.005,
      "floorEth": 0.000009999999999999,
@@ -3716,6 +3706,33 @@
  ],
  "fleet": {
   "root": "dayahead.eth",
+  "registry": {
+   "address": "0xbdd6d6b145dcf01a473219364a1cc733fb45b12e",
+   "interop": "0x0001000003aa36a714bdd6d6b145dcf01a473219364a1cc733fb45b12e",
+   "chainId": 11155111,
+   "members": [
+    {
+     "label": "batch",
+     "agentId": 1,
+     "attested": true
+    },
+    {
+     "label": "monitor",
+     "agentId": 2,
+     "attested": true
+    },
+    {
+     "label": "treasury",
+     "agentId": 4,
+     "attested": true
+    },
+    {
+     "label": "research-2",
+     "agentId": 3,
+     "attested": true
+    }
+   ]
+  },
   "members": [
    {
     "label": "batch",
@@ -3825,6 +3842,76 @@
   ]
  },
  "feed": [
+  {
+   "t": 1796518542203,
+   "agent": "research-2",
+   "step": "registry-attest",
+   "line": "registry-attest",
+   "tx": "0x53faf87ef051a8770a1c804b981b77560732074b90946344453efd29212a993d"
+  },
+  {
+   "t": 1796518541844,
+   "agent": "treasury",
+   "step": "registry-attest",
+   "line": "registry-attest",
+   "tx": "0x53faf87ef051a8770a1c804b981b77560732074b90946344453efd29212a993d"
+  },
+  {
+   "t": 1796518541316,
+   "agent": "monitor",
+   "step": "registry-attest",
+   "line": "registry-attest",
+   "tx": "0x53faf87ef051a8770a1c804b981b77560732074b90946344453efd29212a993d"
+  },
+  {
+   "t": 1796518540974,
+   "agent": "batch",
+   "step": "registry-attest",
+   "line": "registry-attest",
+   "tx": "0x53faf87ef051a8770a1c804b981b77560732074b90946344453efd29212a993d"
+  },
+  {
+   "t": 1796518530215,
+   "agent": "treasury",
+   "step": "registry-register",
+   "line": "registry-register",
+   "tx": "0x7e643a955a87f142473f781766f2f79256092c5a4d92a8ec3fb4f42f03fadd39"
+  },
+  {
+   "t": 1796518495975,
+   "agent": "research-2",
+   "step": "registry-attest",
+   "line": "registry-attest",
+   "tx": "0xf9f133209ab32391afa538cacf7d18df80530ff87a48764ebafd814ac01e3718"
+  },
+  {
+   "t": 1796518495022,
+   "agent": "monitor",
+   "step": "registry-attest",
+   "line": "registry-attest",
+   "tx": "0xf9f133209ab32391afa538cacf7d18df80530ff87a48764ebafd814ac01e3718"
+  },
+  {
+   "t": 1796518494753,
+   "agent": "batch",
+   "step": "registry-attest",
+   "line": "registry-attest",
+   "tx": "0xf9f133209ab32391afa538cacf7d18df80530ff87a48764ebafd814ac01e3718"
+  },
+  {
+   "t": 1796518446041,
+   "agent": "research-2",
+   "step": "registry-register",
+   "line": "registry-register",
+   "tx": "0x2ffe33f620cdccc062b2ae5aa304d1e096374b83dfc7f0cc6b3ddf06b8ef2bc6"
+  },
+  {
+   "t": 1796518431456,
+   "agent": "monitor",
+   "step": "registry-register",
+   "line": "registry-register",
+   "tx": "0xa3de44d81a6c82a13a64a5e010fbbef306e9ab3f2b6519e81b19b6475508f647"
+  },
   {
    "t": 1796516575697,
    "agent": "research-2",
@@ -4017,74 +4104,6 @@
    "step": "redeemed",
    "line": "redeemed 1 credits · verified=true · 271 chars · 2 attempts",
    "tx": "0xc421956a00a02422aeebdd1eea41620895058f96f26ce7c49ef5989a00edc3d2"
-  },
-  {
-   "t": 1796511510493,
-   "agent": "monitor",
-   "step": "redeemed",
-   "line": "redeemed 1 credits · verified=true · 241 chars · 2 attempts",
-   "tx": "0x3164997f9c4aa67976ef94b528a189351427880971f9f385df52e7b5ad80b8a9"
-  },
-  {
-   "t": 1796511510212,
-   "agent": "batch",
-   "step": "redeemed",
-   "line": "redeemed 1 credits · verified=true · 314 chars",
-   "tx": "0x5ed53dccc80af879231a0bd48d4321a884c6c2d87b5f303a010039022bdee540"
-  },
-  {
-   "t": 1796511506795,
-   "agent": "treasury",
-   "step": "redeemed",
-   "line": "redeemed 1 credits · verified=true · 293 chars",
-   "tx": "0x1ceffcd0af1f3dce97f51c69dc302acfdeed43b5d30e8a77216e2ff419f89495"
-  },
-  {
-   "t": 1796511457803,
-   "agent": "batch",
-   "step": "settled",
-   "line": "settled graduated=true · clearing 2.35e-5 · refunded 0.009640402010050249 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0x18607c5aabaee74f1c2ab714d46689bf17856c9322ae50ae7ef4354207665839"
-  },
-  {
-   "t": 1796511423282,
-   "agent": "treasury",
-   "step": "settled",
-   "line": "settled graduated=true · clearing 2.35e-5 · refunded 0.003310980345891893 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0x7567d231d702b7a133779b867474dfb20953426a2c1e20370b5d9097776484e7"
-  },
-  {
-   "t": 1796511423196,
-   "agent": "monitor",
-   "step": "settled",
-   "line": "settled graduated=true · clearing 2.35e-5 · refunded 0 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0x0193b3ae6c54d1b010857bd56efea05b3191641f0dfd2b259acc290dd539444a"
-  },
-  {
-   "t": 1796511423026,
-   "agent": "research",
-   "step": "settled",
-   "line": "settled graduated=true · clearing 2.35e-5 · refunded 0 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0xf42942079bc2bb9df9295943b95bc056c968e38d8a5a86a341a0a798492737c0"
-  },
-  {
-   "t": 1796509959299,
-   "agent": "treasury",
-   "step": "bid",
-   "line": "bid 4 · risk-notes 150 credits at 2.35e-5 · 0.003524999999999999 ETH",
-   "tx": "https://sepolia.etherscan.io/tx/0x480608ea105422907590350974a7a6a33e280cf5a89d42ff794d3486516b4c6a"
-  },
-  {
-   "t": 1796509829890,
-   "agent": "treasury",
-   "step": "guardrail",
-   "line": "guardrail — clearing moved under the bid; retrying once at 0.000023499999999999 (was 0.000011999999999999)"
-  },
-  {
-   "t": 1796509793364,
-   "agent": "batch",
-   "step": "bid-update",
-   "line": "BidMustBeAboveClearingPrice() [0x5f259e52] · The contract function \"submitBid\" reverted with the following signature:"
   }
  ],
  "governance": {
@@ -4415,7 +4434,7 @@
   "minedRejections": 1,
   "attempts": 7
  },
- "logLines": 435,
+ "logLines": 445,
  "ens": {
   "root": "dayahead.eth",
   "rootRecords": [
@@ -4448,6 +4467,11 @@
     "name": "dayahead.eth",
     "key": "dayahead.agents",
     "value": "batch,monitor,treasury,research-2"
+   },
+   {
+    "name": "dayahead.eth",
+    "key": "dayahead.registry",
+    "value": "0xBDd6d6b145dcF01A473219364a1cc733fB45B12E on chain 11155111 · 0x0001000003aa36a714bdd6d6b145dcf01a473219364a1cc733fb45b12e"
    }
   ]
  }

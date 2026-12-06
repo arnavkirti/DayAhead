@@ -128,13 +128,37 @@ const gov = {
 
 // Exactly the records a stranger would read, so the console can show the discovery step instead of describing it.
 const ensText = async (name: string, key: string) => publicClient.getEnsText({ name, key }).catch(() => null);
+
+// The registry assigns ids in order; the author's name is enough to recover an id, which is what a verifier coming
+// from the name side needs.
+const REGISTRY_ABI = [
+  { type: 'function', name: 'nextAgentId', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'getAgent', stateMutability: 'view', inputs: [{ name: 'agentId', type: 'uint256' }], outputs: [{ type: 'tuple', components: [{ name: 'owner', type: 'address' }, { name: 'agentURI', type: 'string' }, { name: 'ensName', type: 'string' }, { name: 'registeredAt', type: 'uint64' }] }] },
+] as const;
+async function readRegistryId(label: string): Promise<number | null> {
+  const reg = process.env.AGENT_REGISTRY;
+  if (!reg) return null;
+  // A throttled RPC must not read as "this agent is unregistered": that is the difference between a missing
+  // attestation and a failed lookup, and the page would state the wrong one.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const next = Number(await publicClient.readContract({ address: reg as `0x${string}`, abi: REGISTRY_ABI, functionName: 'nextAgentId' }));
+      for (let id = 1; id < next; id++) {
+        const a = await publicClient.readContract({ address: reg as `0x${string}`, abi: REGISTRY_ABI, functionName: 'getAgent', args: [BigInt(id)] });
+        if (a.agentURI === `${label}.${ROOT}`) return id;
+      }
+      return null;
+    } catch { await new Promise((r) => setTimeout(r, 1200 * (attempt + 1))); }
+  }
+  return null;
+}
 const ensRecords = async (name: string, keys: string[]) => {
   const values = await Promise.all(keys.map((k) => ensText(name, k)));
   return keys.map((k, i) => ({ name, key: k, value: values[i] })).filter((r) => r.value !== null);
 };
 const ens = {
   root: ROOT,
-  rootRecords: await ensRecords(ROOT, [KEYS.description, KEYS.url, KEYS.gateway, KEYS.redeemer, KEYS.next, KEYS.agents]),
+  rootRecords: await ensRecords(ROOT, [KEYS.description, KEYS.url, KEYS.gateway, KEYS.redeemer, KEYS.next, KEYS.agents, KEYS.registry]),
 };
 
 // The fleet: the root's list is the authority for who is in it, the agents' own records say why, and the ranking is
@@ -142,8 +166,26 @@ const ens = {
 // which is the honest thing to show for a name that exists but has not traded.
 const fleetList = (await ensText(ROOT, KEYS.agents)) ?? '';
 const fleetLive = fleetList.split(',').map((s) => s.trim()).filter(Boolean);
+const registryRecord = (await ensText(ROOT, KEYS.registry)) ?? '';
+const registryAddr = (process.env.AGENT_REGISTRY ?? '').toLowerCase();
+// The record carries the plain address and the ERC-7930 form; the longer hex run is the interoperable one, and it
+// is the one the attestation key is built from.
+const interop = (registryRecord.match(/0x[0-9a-f]+/gi) ?? []).sort((a, b) => b.length - a.length)[0] ?? '';
 const fleet = {
   root: ROOT,
+  // ENSIP-25 in one object: the registry as an ERC-7930 address, and per agent the id it was given plus whether the
+  // name owner's attestation is actually there. A missing tick means the claim exists in the registry but the name
+  // has not agreed to it, which is exactly the distinction the ENSIP exists to make.
+  registry: {
+    address: registryAddr || null,
+    interop,
+    chainId: 11155111,
+    members: await Promise.all(fleetLive.map(async (label) => {
+      const id = await readRegistryId(label);
+      const attested = interop && id ? !!(await ensText(`${label}.${ROOT}`, KEYS.agentRegistration(interop, id))) : false;
+      return { label, agentId: id ?? null, attested };
+    })),
+  },
   members: await Promise.all(
     fleetLive.map(async (label) => ({
       label,

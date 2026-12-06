@@ -1,0 +1,19 @@
+{
+ "deployBlock": 12279164,
+ "batch": {
+  "agentId": 1,
+  "name": "batch.dayahead.eth"
+ },
+ "monitor": {
+  "agentId": 2,
+  "name": "monitor.dayahead.eth"
+ },
+ "research-2": {
+  "agentId": 3,
+  "name": "research-2.dayahead.eth"
+ },
+ "treasury": {
+  "agentId": 4,
+  "name": "treasury.dayahead.eth"
+ }
+}

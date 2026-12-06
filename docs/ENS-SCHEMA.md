@@ -66,6 +66,30 @@ gains `agent-status: pruned` plus a context record naming the reason and the suc
 regrow its role as a new generation. It refuses to act when no agent is below the fleet median, and refuses to prune
 an agent with less than two days of evidence — an evolutionary loop that cannot find a loser should do nothing.
 
+## The registry link (ENSIP-25)
+
+An ENS name that only *claims* to be an agent is a claim. ENSIP-25 makes it verifiable from both directions: the
+registry entry names its ENS name, and the ENS name carries a text record whose key contains the registry and the
+agent id.
+
+| record | on | value |
+| --- | --- | --- |
+| `dayahead.registry` | the root | the registry contract and its ERC-7930 interoperable address |
+| `agent-registration[<registry>][<agentId>]` | each agent's name | `1` — an attestation by the name owner |
+
+`<registry>` is the ERC-7930 address, not the bare contract address: version `0x0001`, chain type `0000` for EVM, the
+EIP-155 chain id length-prefixed, then the address. Sepolia's chain id needs three bytes, so DayAhead's key is
+
+```
+agent-registration[0x0001000003aa36a714bdd6d6b145dcf01a473219364a1cc733fb45b12e][1]
+```
+
+The registry itself is `AgentRegistry` at `0xBDd6d6b145dcF01A473219364a1cc733fB45B12E` — a minimal registry with the
+shape this ENSIP expects: an id per agent that never repeats, a URI, a declared ENS name, and an owner who alone can
+change them. Each agent registered **itself**, so the entry's owner is the agent's own account, not the provider. It is
+not the canonical ERC-8004 deployment, and the record key says which registry is meant precisely so that distinction
+survives.
+
 ## Delivery-day subnames
 
 `test-16.dayahead.eth`, `auto-20261205.dayahead.eth`, …

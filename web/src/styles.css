@@ -180,3 +180,31 @@ ul.audit li::marker { color: var(--mint); }
 .life-step:first-child { border-left-color: var(--mint); }
 .life-arrow { position: absolute; right: -10px; top: 8px; color: var(--dimmer); font-size: 11px; }
 @media (max-width: 860px) { .life-steps { grid-template-columns: 1fr 1fr; } .life-arrow { display: none; } }
+
+/* fleet graph: the subtree, drawn from the snapshot — a node exists because the name resolves */
+.fleet-graph { width: 100%; height: auto; margin: 4px 0 18px; overflow: visible; }
+.fleet-graph .node { fill: var(--panel); stroke: var(--line-2); stroke-width: 1; }
+.fleet-graph .node-root { fill: var(--panel-2); stroke: rgba(126, 240, 176, 0.55); }
+.fleet-graph .node-title { fill: var(--text); font-family: var(--mono); font-size: 13px; letter-spacing: 0.01em; }
+.fleet-graph .node-sub { fill: var(--dim); font-family: var(--mono); font-size: 10.5px; }
+.fleet-graph .node-gen { fill: var(--dimmer); font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; }
+.fleet-graph .node-score { fill: var(--mint); font-family: var(--mono); font-size: 10.5px; }
+.fleet-graph .bar-bg { fill: rgba(255, 255, 255, 0.07); }
+.fleet-graph .bar-fill { fill: var(--mint); opacity: 0.85; }
+.fleet-graph .struck { fill: var(--dimmer); text-decoration: line-through; }
+.fleet-graph .node-pruned .node { fill: rgba(13, 15, 17, 0.6); stroke-dasharray: 3 3; }
+.fleet-graph .dot { fill: var(--mint); animation: fleet-pulse 2.6s ease-in-out infinite; }
+.fleet-graph .edge-live { stroke-dasharray: 5 7; animation: fleet-flow 3.2s linear infinite; }
+.fleet-graph .node-pruned .dot { animation: none; }
+@keyframes fleet-flow { to { stroke-dashoffset: -96; } }
+@keyframes fleet-pulse { 0%, 100% { opacity: 0.35; r: 3; } 50% { opacity: 1; r: 4.4; } }
+
+/* a ratio bar: one look tells you whether the guard says yes or no most of the time */
+.ratio { display: flex; height: 8px; border-radius: 2px; overflow: hidden; margin: 10px 0 6px; background: rgba(255,255,255,0.06); }
+.ratio i { display: block; height: 100%; }
+.ratio .yes { background: var(--mint); opacity: 0.85; }
+.ratio .no { background: var(--red); opacity: 0.75; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fleet-graph .dot, .fleet-graph .edge-live { animation: none; }
+}

@@ -29,6 +29,8 @@ export type Snapshot = {
   days: Run[];
   /** The fleet as the root name publishes it, plus the ranking computed from the log. */
   fleet?: { root: string;
+    registry?: { address: string | null; interop: string; chainId: number;
+      members: { label: string; agentId: number | null; attested: boolean }[] };
     members: { label: string; name: string; status: string; generation: number; address: string | null }[];
     ranking: { label: string; days: number; wins: number; verified: number; spentEth: number; score: number; frictions: number }[];
     episodes: { t: number; agent: string; step: 'fleet-spawn' | 'fleet-prune' | 'fleet-repair'; role: string; why?: string; note?: string; fundedEth?: number; txHash?: string }[] };

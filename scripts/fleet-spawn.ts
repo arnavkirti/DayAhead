@@ -11,8 +11,15 @@ import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { formatEther, parseEther } from 'viem';
 import { publicClient, walletFor, env, send, etherscan } from '../shared/config';
-import { writeRecords, KEYS, type Rec } from '../shared/ens';
+import { writeRecords, KEYS, erc7930, type Rec } from '../shared/ens';
 import { hookAbi } from '../shared/abis';
+
+// The subset of the agent registry this script needs. Kept here rather than in shared/abis.ts because only a spawn
+// touches it.
+const registryAbi = [
+  { type: 'function', name: 'nextAgentId', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'register', stateMutability: 'nonpayable', inputs: [{ name: 'agentURI', type: 'string' }, { name: 'ensName', type: 'string' }], outputs: [{ name: 'agentId', type: 'uint256' }] },
+] as const;
 import { FLEET_KEYS_FILE, generationOf, nextLabel, roleOf } from '../shared/fleet';
 import { logEvent } from '../agents/eventlog';
 
@@ -74,6 +81,19 @@ if (!existsSync(profilePath)) {
   console.log(`  profile agents/profiles/${label}.json derived from ${role}.json`);
 }
 
+// Register the new agent in the on-chain registry too, so ENSIP-25 attestation is part of being spawned rather than
+// a step someone remembers later. The id is predictable: the registry counts up from 1 and never reuses.
+let agentId: number | undefined;
+const registry = process.env.AGENT_REGISTRY as `0x${string}` | undefined;
+if (registry) {
+  agentId = Number(await publicClient.readContract({ address: registry, abi: registryAbi, functionName: 'nextAgentId' }));
+  const rx = await send(wallet.writeContract({
+    address: registry, abi: registryAbi, functionName: 'register',
+    args: [`${label}.${ROOT}`, `${label}.${ROOT}`], account: wallet.account!, chain: wallet.chain,
+  }));
+  console.log(`  registered as agent ${agentId} · ${etherscan(rx.transactionHash)}`);
+}
+
 const mcp = `${(process.env.GATEWAY_PUBLIC_URL ?? '').replace(/\/$/, '')}/mcp`;
 const recs: Rec[] = [
   { name, addr: account.address },
@@ -87,10 +107,11 @@ const recs: Rec[] = [
   { name, key: KEYS.agentGeneration, value: String(generationOf(label)) },
   { name, key: KEYS.agentParent, value: ROOT },
   { name, key: KEYS.agentEndpoint('mcp'), value: mcp },
+  ...(agentId ? [{ name, key: KEYS.agentRegistration(erc7930(11155111, registry!), agentId), value: '1' } as Rec] : []),
   { name: ROOT, key: KEYS.agents, value: [...live, label].join(',') },
 ];
 const r = await send(writeRecords(provider, publicClient, ROOT, recs));
 console.log(`  ${name} published, fleet now: ${[...live, label].join(',')} · ${etherscan(r.transactionHash)}`);
 
-logEvent(label, { step: 'fleet-spawn', role: roleOf(label), generation: generationOf(label), parent: ROOT, fundedEth: Number(fundEth), txHash: r.transactionHash, fleet: [...live, label] });
+logEvent(label, { step: 'fleet-spawn', agentId, role: roleOf(label), generation: generationOf(label), parent: ROOT, fundedEth: Number(fundEth), txHash: r.transactionHash, fleet: [...live, label] });
 console.log(`\nnext: npm run agent -- ${label}`);

@@ -5,6 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {CapacityCredit} from "../src/CapacityCredit.sol";
 import {Redeemer} from "../src/Redeemer.sol";
 import {BidCapHook} from "../src/BidCapHook.sol";
+import {AgentRegistry} from "../src/AgentRegistry.sol";
 
 contract DayAheadTest is Test {
     address provider = address(0xA11CE);
@@ -93,5 +94,51 @@ contract DayAheadTest is Test {
         vm.prank(auctionA);
         vm.expectRevert(abi.encodeWithSelector(BidCapHook.NotRegisteredAgent.selector, agent));
         hook.validate(0, 1, agent, agent, "");
+    }
+}
+
+// ---- AgentRegistry ---------------------------------------------------------------------------------------------
+contract AgentRegistryTest is Test {
+    AgentRegistry reg;
+
+    function setUp() public { reg = new AgentRegistry(); }
+
+    function testIdsStartAtOneAndNeverRepeat() public {
+        uint256 a = reg.register("research.dayahead.eth", "research.dayahead.eth");
+        uint256 b = reg.register("batch.dayahead.eth", "batch.dayahead.eth");
+        assertEq(a, 1);
+        assertEq(b, 2);
+        assertEq(reg.nextAgentId(), 3);
+    }
+
+    function testRegisterRecordsOwnerUriAndName() public {
+        uint256 id = reg.register("research.dayahead.eth", "research.dayahead.eth");
+        AgentRegistry.Agent memory a = reg.getAgent(id);
+        assertEq(a.owner, address(this));
+        assertEq(a.agentURI, "research.dayahead.eth");
+        assertEq(a.ensName, "research.dayahead.eth");
+        assertEq(reg.ownerOf(id), address(this));
+    }
+
+    function testEmptyUriIsRefused() public {
+        vm.expectRevert(AgentRegistry.EmptyURI.selector);
+        reg.register("", "x.eth");
+    }
+
+    function testOnlyOwnerCanChangeTheName() public {
+        uint256 id = reg.register("a.eth", "a.eth");
+        vm.prank(address(0xBEEF));
+        vm.expectRevert(abi.encodeWithSelector(AgentRegistry.NotAgentOwner.selector, id, address(0xBEEF)));
+        reg.setAgentENS(id, "b.eth");
+    }
+
+    function testUnknownAgentIsRefused() public {
+        vm.expectRevert(abi.encodeWithSelector(AgentRegistry.UnknownAgent.selector, 42));
+        reg.getAgent(42);
+    }
+
+    function testRegistrationKeyMatchesEnsip25() public {
+        string memory k = reg.registrationKey("0x0001000003aa36a71400000000000000000000000000000000000000ff", 167);
+        assertEq(k, "agent-registration[0x0001000003aa36a71400000000000000000000000000000000000000ff][167]");
     }
 }

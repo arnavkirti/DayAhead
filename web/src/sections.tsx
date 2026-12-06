@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Run, Snapshot } from './useSnapshot';
 import { jsonOrThrow, useLiveDay, useSnapshot } from './useSnapshot';
+import { FleetGraph } from './fleet-graph';
 
 const eth = (n?: number, d = 6) => (n === undefined ? '—' : n.toFixed(d));
 const exp = (n?: number) => (n === undefined ? '—' : n.toExponential(2));
@@ -583,6 +584,23 @@ function GuardTrail({ decisions }: { decisions: GuardRow[] }) {
   return (
     <div className="card" style={{ marginTop: 18 }}>
       <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.08em' }}>EVERY DECISION THE GUARD MADE · {decisions.length}</div>
+      {/* The ratio, drawn: how often the leash says yes. A policy that never refuses is not a policy. */}
+      {(() => {
+        const yes = decisions.filter((d) => d.verdict === 'allowed').length;
+        const no = decisions.filter((d) => d.verdict === 'refused').length;
+        const total = Math.max(1, yes + no);
+        return (
+          <>
+            <div className="ratio" role="img" aria-label={`${yes} allowed, ${no} refused`}>
+              <i className="yes" style={{ width: `${(yes / total) * 100}%` }} />
+              <i className="no" style={{ width: `${(no / total) * 100}%` }} />
+            </div>
+            <div className="mono dim" style={{ fontSize: 11 }}>
+              {yes} allowed · {no} refused · the guard refuses {Math.round((no / total) * 100)}% of what it is asked
+            </div>
+          </>
+        );
+      })()}
       <div style={{ overflowX: 'auto' }}>
       <table style={{ marginTop: 10 }}>
         <thead><tr><th>when</th><th>call</th><th>verdict</th><th>target</th><th /></tr></thead>
@@ -616,21 +634,26 @@ function LiveGateway({ url }: { url?: string }) {
   const [busy, setBusy] = useState(false);
   if (!url) return null;
 
+  // A 402 is the gateway working, not the gateway failing: it is the price being quoted. The previous version ran the
+  // response through jsonOrThrow, which throws on any non-2xx, so a correct answer was displayed as "unreachable".
   const ask = async () => {
     setBusy(true);
     setJob('asking…');
+    const started = performance.now();
     try {
       const r = await fetch(`${url}/v1/jobs`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ agent: '0xbE73855F65DaD63F4306aAA824bA25bd7E2B0417', prompt: 'a 0.25-credit probe', credits: '0.25' }),
       });
-      const j = await jsonOrThrow(r);
+      const body = await r.json().catch(() => ({}));
+      const ms = Math.round(performance.now() - started);
       setJob(r.status === 402
-        ? `402 · pay ${j.pay.amount} wei of ${short(j.pay.credit)} to ${short(j.pay.redeemer)} via ${j.pay.fn}`
-        : `${r.status} · ${JSON.stringify(j).slice(0, 160)}`);
+        ? `402 payment required · ${body?.pay?.amount} base units of ${short(body?.pay?.credit)} to ${short(body?.pay?.redeemer)} · ${ms} ms ✓`
+        : `${r.status} · ${JSON.stringify(body).slice(0, 140)} · ${ms} ms`);
     } catch (e) {
-      setJob(`unreachable · ${String(e).slice(0, 120)}`);
+      const ms = Math.round(performance.now() - started);
+      setJob(`no answer after ${ms} ms · ${String(e).slice(0, 90)} — a free instance sleeps; press again`);
     }
     setBusy(false);
   };
@@ -650,15 +673,26 @@ function LiveGateway({ url }: { url?: string }) {
           className="day-btn"
           onClick={async () => {
             setHealth('checking…');
-            try { const r = await fetch(`${url}/healthz`); setHealth(JSON.stringify(await r.json())); }
-            catch (e) { setHealth(`unreachable · ${String(e).slice(0, 100)}`); }
+            const started = performance.now();
+            try {
+              const j = await jsonOrThrow(await fetch(`${url}/healthz`));
+              setHealth(`200 · ${Math.round(performance.now() - started)} ms · ${JSON.stringify(j)}`);
+            } catch (e) {
+              // One retry, because the first request to a sleeping free instance is often the one that dies.
+              try {
+                const j = await jsonOrThrow(await fetch(`${url}/healthz`, { cache: 'no-store' }));
+                setHealth(`200 · ${Math.round(performance.now() - started)} ms (after retry) · ${JSON.stringify(j)}`);
+              } catch {
+                setHealth(`no answer after ${Math.round(performance.now() - started)} ms · ${String(e).slice(0, 80)}`);
+              }
+            }
           }}
         >GET /healthz</button>
         <button className="day-btn" onClick={ask} disabled={busy}>POST /v1/jobs</button>
         <span className="mono dim" style={{ fontSize: 11.5, overflowWrap: 'anywhere' }}>{health ?? ''}</span>
       </div>
       {job && (
-        <div className="mono" style={{ fontSize: 11.5, marginTop: 10, color: job.startsWith('402') ? 'var(--mint)' : 'var(--amber)', overflowWrap: 'anywhere' }}>
+        <div className="mono" style={{ fontSize: 11.5, marginTop: 10, color: job.startsWith('402') || job.includes('✓') ? 'var(--mint)' : 'var(--amber)', overflowWrap: 'anywhere' }}>
           {job}
         </div>
       )}
@@ -811,14 +845,16 @@ export function Fleet({ fleet }: { fleet: Snapshot['fleet'] }) {
         title="A fleet that is pruned, not described"
         sub={`The agents are a subtree of ${fleet.root}: each one is a name with an address, a generation and a status. The ranking is computed from the agents' own log — verified completions per ETH spent — and the loop retires the weakest and grows a fresh generation of the same role in its place.`}
       />
+      <FleetGraph fleet={fleet} />
       <div className="tbl-wrap">
         <table className="tbl-title">
           <thead>
-            <tr><th>agent</th><th>status</th><th>gen</th><th>days</th><th>verified</th><th>spent</th><th>score</th></tr>
+            <tr><th>agent</th><th>status</th><th>gen</th><th>days</th><th>verified</th><th>spent</th><th>score</th><th>registry</th></tr>
           </thead>
           <tbody>
             {fleet.members.map((m) => {
               const r = byLabel.get(m.label);
+              const registry = fleet.registry?.members.find((x) => x.label === m.label);
               return (
                 <tr key={m.label}>
                   <td className="mono">{m.label}</td>
@@ -828,6 +864,7 @@ export function Fleet({ fleet }: { fleet: Snapshot['fleet'] }) {
                   <td className="dim">{r?.verified ?? 0}</td>
                   <td className="dim mono">{r ? r.spentEth.toFixed(5) : '—'}</td>
                   <td className="mono">{r ? r.score.toFixed(1) : '—'}</td>
+                  <td className="mono dim">{registry?.agentId ? `#${registry.agentId}${registry.attested ? ' ✓' : ''}` : '—'}</td>
                 </tr>
               );
             })}

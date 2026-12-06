@@ -47,7 +47,7 @@ transaction of its own yet.
 | **Publish what an agent does and how to reach it over MCP or A2A** | **met** — `agent-context` and `agent-endpoint[mcp]` published on the root and all four agents; the MCP server is live with three read-only tools | `provider/mcp.ts`, `scripts/publish-agent-endpoints.ts` |
 | **Manage the fleet as a subtree: spawn agents, prune the weak** | **met** — ranking from the log (verified per ETH), `fleet:prune` retires the weakest with a reason on chain, `fleet:spawn` funds and registers a new generation that then bid, graduated and verified a completion | `shared/fleet.ts`, `scripts/fleet-*.ts`, `docs/RUNS.md` |
 | **Enhanced Access Control: delegate record rights to an agent** | **gap (attempted)** — see below | `scripts/ens-delegate.ts` |
-| **Link the name to an onchain agent registry (ENSIP-25)** | **gap** — ERC-8004 has no deployment at the canonical address on Sepolia; a record pointing at nothing would be a lie | — |
+| **Link the name to an onchain agent registry (ENSIP-25)** | **met** — `AgentRegistry` deployed on Sepolia, each of the four live agents registered itself, and every name carries `agent-registration[<ERC-7930>][<id>] = "1"`; both directions read back clean | `contracts/src/AgentRegistry.sol`, `scripts/registry.ts`, `docs/ENS-SCHEMA.md` |
 | **List owned accounts with each account's signed consent (ENSIP-28)** | **gap** — data records; the resolver is a UUPS proxy whose implementation ABI is not discoverable, and `data()` reverts on the signatures we tried | — |
 | **Declare accepted assets and chains (ENSIP-31)** | **gap** — same data-record dependency | — |
 
