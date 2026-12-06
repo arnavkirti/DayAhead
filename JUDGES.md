@@ -77,7 +77,7 @@ this page's claims without trusting the page.
 
 ## What is actually proven, and what is not
 
-**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 21 delivery days, 18 of them
+**Proven** (each row links a transaction or a run in [`docs/RUNS.md`](docs/RUNS.md)): 21 delivery days, 17 of them
 graduating, 0.2964 ETH raised and 0.1358 ETH refunded in total; 57 bids from four agents plus one buyer that is not an
 agent; both CCA exit paths; a governed bid, exit, claim and spend through a Bloxchain account; a mined rejection; a
 non-graduating day with four refunds; fractional credits spent at wei precision; 29 completions, 28 of them
